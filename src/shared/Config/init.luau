@@ -1,0 +1,16 @@
+--!strict
+-- All tunable numbers live under Config. Game logic must read from here,
+-- never hard-code a value that someone might want to tune.
+
+local Config = {
+	Economy = require(script.Economy),
+	Save = require(script.Save),
+	Plots = require(script.Plots),
+	Net = require(script.Net),
+	UI = require(script.UI),
+	Input = require(script.Input),
+	Progression = require(script.Progression),
+	Audio = require(script.Audio),
+}
+
+return Config

@@ -1,6 +1,6 @@
 # PCFlipTycoon: Game Design Document (Stages 1–3)
 
-Status: DRAFT v0.1, awaiting owner approval. Values marked *(tune)* are starting points that the balance simulation (M12) will confirm or change. Every tunable number lives in `src/shared/Config` (see section 9).
+Status: v0.2, approved by the owner on 2026-12-20 (names OK for now; may change after review of §6.2). Values marked *(tune)* are starting points that the balance simulation (M12) will confirm or change. Every tunable number lives in `src/shared/Config` (see section 9).
 
 Working title: PCFlipTycoon. All brands, sites and suppliers are fictional.
 
@@ -342,7 +342,8 @@ Transaction: `{ t: number, kind: string, amount: number, note: string }`.
 - `DataService`: profiles, session locks, migrations, autosave, BindToClose.
 - `PlotService`: assigns one of 6 plots, clones the bedroom template, owns plot attributes and access checks (only the owner can change things on a plot).
 - `CatalogService`: serves PartCatalog read-only data to the client on join.
-- `InventoryService`: cash changes (single writer), parts, boxes, trash.
+- `WalletService` (built in M1): the single writer for cash, with ledger entries.
+- `InventoryService`: parts, boxes, trash (cash goes through `WalletService`).
 - `MarketService`: feed generation, refresh timer, buy, good-deal takeover, fault rolling.
 - `DeliveryService`: orders, timers, box spawns.
 - `BuildService`: build state, install and remove with rules check, POST and fault symptoms.
@@ -508,17 +509,19 @@ Key starting values (*tune*):
 
 ## 13. Input, UI scaling, platforms
 
-- PC, mobile and controller. UI uses `UIScale` on a root frame based on screen size and the user's UI scale setting.
-- Touch targets ≥ 44 px (minimum button height 44 px at scale 1).
+- PC, mobile and controller. Each anchored HUD group gets its own `UIScale` (so corner groups stay in their corners), from screen size (design 1280×720, clamped 0.6–1.25) times the user's UI scale setting. On touch the scale never drops below 0.8.
+- Touch targets ≥ 44 px (HUD buttons are 56 units, so ≥ 44 px at the touch minimum).
+- The top-right corner holds no buttons: Roblox's player list sits there and takes clicks. Menu buttons go in a vertical rail on the left edge.
 - Interactions use **ProximityPrompts** (desk, box, bench, slots via click detectors where needed, door).
-- Input is bound through a single input module. **Decision pending (Q2):** ContextActionService (per CLAUDE.md) vs the Input Action System (Roblox's current recommendation, ContextActionService is being sunset).
+- **Decided:** input uses the **Input Action System** (InputContext / InputAction / InputBinding, one binding per device), built at runtime from `Config.Input` by `InputController`. `Workspace.PlayerScriptsUseInputActionSystem` is Enabled.
+- **Decided:** audio uses classic `Sound` objects with Music and SFX `SoundGroup`s; every ID lives in `SoundConfig` with a description.
 - `UserInputService.PreferredInput` chooses button prompts (keyboard labels, gamepad glyphs, touch buttons).
 
 ---
 
 ## 14. Non-goals (early game)
 
-- No monetisation (no game passes, dev products or premium features) in Stages 1–3.
+- No monetisation (no game passes, dev products or premium features) in Stages 1–3. The design stays open for a few game passes later (e.g. 2x cash, faster delivery): cash income goes through `WalletService` and delivery times through `Config`, so a multiplier can be added in one place. Not built.
 - No trading between players and no player-to-player sales.
 - No storefront mechanics (teaser only).
 - Visiting: other players can walk into a plot and look, but cannot touch items (server rejects non-owners).

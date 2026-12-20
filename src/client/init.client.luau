@@ -1,1 +1,58 @@
-print("Hello world, from client!")
+--!strict
+-- Client entry point. Shows the loading screen first, builds the HUD while the
+-- server loads the player's save, applies their settings, then fades in.
+
+if not game:IsLoaded() then
+	game.Loaded:Wait()
+end
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Types = require(Shared.Types)
+
+local Controllers = script:WaitForChild("Controllers")
+local LoadingController = require(Controllers.LoadingController)
+LoadingController.show()
+
+local Components = require(script.UI.Components)
+local UIController = require(Controllers.UIController)
+local SoundController = require(Controllers.SoundController)
+local InputController = require(Controllers.InputController)
+local ClientState = require(Controllers.ClientState)
+local ToastController = require(Controllers.ToastController)
+local HudController = require(Controllers.HudController)
+local SettingsController = require(Controllers.SettingsController)
+
+UIController.init()
+SoundController.init()
+Components.setSoundHooks(function()
+	SoundController.playUi("Click")
+end, function()
+	SoundController.playUi("Hover")
+end)
+InputController.init()
+ToastController.init()
+HudController.init()
+SettingsController.init()
+HudController.setSettingsHandler(SettingsController.toggle)
+
+local function applySettings(settings: Types.Settings)
+	SoundController.setVolumes(settings.musicVolume, settings.sfxVolume)
+	UIController.setUserScale(settings.uiScale)
+end
+ClientState.SettingsChanged:Connect(applySettings)
+
+local loaded = ClientState.load(Config.UI.LoadingMaxSeconds)
+applySettings(ClientState.settings)
+
+HudController.start()
+SoundController.playMusic(Config.Audio.MusicKey)
+LoadingController.finish()
+
+if not loaded then
+	ToastController.show("Couldn't reach the server. Some things may not work. Try rejoining.", "Error")
+elseif ClientState.temporary then
+	ToastController.show("Your save couldn't load. Progress this session won't be saved.", "Warning")
+end

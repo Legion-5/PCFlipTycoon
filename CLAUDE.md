@@ -20,14 +20,14 @@ The player starts as a broke teenager in a small bedroom with an old desktop and
 - The code lives in a private GitHub repo (Legion-5/PCFlipTycoon). At the start of every session, pull the latest changes. After each milestone (or when I say I'm stopping), commit with a clear message and push.
 
 ## Tech rules
-- --!strict in every file. Layout: src/server (Services), src/client (Controllers, UI), src/shared (Config, Types, Util). One module per system.
+- --!strict in every file (except vendored third-party code in src/server/Vendor, kept unchanged). Layout: src/server (Services), src/client (Controllers, UI), src/shared (Config, Types, Util). One module per system.
 - The server is in charge: it owns cash, inventory, listings and offers, and it checks every RemoteEvent and RemoteFunction (argument types, rate limits, ownership, distance). Never trust the client with prices or money.
 - Saving: ProfileStore (or an equivalent session-locked DataStore wrapper) with a versioned schema and a migration function. Autosave, save on leave, and handle BindToClose.
 - Every number you might tune (prices, timers, offer odds, XP curve, unlock costs) lives in src/shared/Config. No magic numbers in game logic.
 - Parts come from data: a PartCatalog module defines every part with id, category, brand, name, tier, base value, wattage, socket, RAM type, form factor, performance score and rarity.
 - Use FICTIONAL brand, product and website names only (no real hardware brands or real marketplaces).
 - Placeholder art uses Parts and unions, but it should look intentional: one palette, correct scale, good lighting. Put every new model in a clearly named folder (e.g. ReplicatedStorage.Assets) so we can swap in real meshes later. Don't overwrite existing models.
-- Must work on PC, mobile and controller: UI scales, touch targets are at least 44px, interactions use ProximityPrompts, and input goes through ContextActionService.
+- Must work on PC, mobile and controller: UI scales, touch targets are at least 44px, interactions use ProximityPrompts, and input goes through the Input Action System (InputContext / InputAction / InputBinding, one binding per device), not ContextActionService. Workspace.PlayerScriptsUseInputActionSystem is Enabled in the place.
 - Up to 6 players per server, each given their own plot. Other players can visit and look but can't touch your things.
 
 ## Stage 1: The Bedroom (first ~20 minutes)

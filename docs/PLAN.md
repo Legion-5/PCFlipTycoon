@@ -6,31 +6,34 @@ The design is in `docs/GDD.md`. Milestones follow the order in CLAUDE.md. After 
 
 ---
 
-## M0 · Project setup and design docs — 🟨 waiting for owner approval
+## M0 · Project setup and design docs — ✅
 - ✅ CLAUDE.md committed (`e8c97d2`), launcher .bat files committed (`41b56b6`)
 - ✅ Existing place inspected (empty Baseplate template plus Rojo stub scripts)
 - ✅ `docs/GDD.md`, `docs/PLAN.md`, `docs/CHANGELOG.md`, `docs/KNOWN_ISSUES.md` drafted
-- ⬜ Owner answers the questions below and approves the GDD and plan
+- ✅ Owner answered the questions (see the end of this file) and approved the GDD and plan
 - ⏸ Push to GitHub: this Claude Code session can't authenticate to GitHub (see KNOWN_ISSUES). The owner pushes for now.
 
-## M1 · Project skeleton and saving — ⬜
-1. Folder layout: `src/server/Services`, `src/client/Controllers`, `src/client/UI`, `src/shared/{Config,Types,Util}`. Replace the Rojo `Hello` stubs with `Boot` entry scripts (the stubs are ours to replace; nothing else in the place changes).
-2. Util: `Trove` (cleanup), `Signal`, `RateLimit` (token bucket), `Format` (money, time), `Tween` helpers.
-3. `Net`: server creates remotes under `ReplicatedStorage.Remotes` at runtime; typed wrappers with argument validators.
-4. `Config` modules with every tunable from GDD §9. `Theme` (HUD and retro tokens). `SoundConfig` with placeholder IDs.
-5. `DataService`: session-locked profiles (see Q1), schema v1 from GDD §6.9, `Migrations` table, autosave 30 s, save on leave, `BindToClose`, key `User_<UserId>`, never overwrite on load failure.
-6. `PlotService`: 6 plot slots (`Workspace.Plots`), assigns on join, frees on leave, `OwnerUserId` attribute, `isOwner(player, instance)` helper.
-7. Client: loading screen, HUD shell (cash, rating, level bar), toast queue, settings panel (music / SFX / UI scale, saved to profile).
-8. Studio: a plain plot base template (`ReplicatedStorage.Assets.Templates.PlotBase`) and 6 plot markers.
+## M1 · Project skeleton and saving — 🟨 built and self-tested, waiting for the owner's playtest
+1. ✅ Folder layout: `src/server/{Services,Data,Util,Vendor}`, `src/client/{Controllers,UI}`, `src/shared/{Config,Util}`. Server and client entry scripts rewritten. ⬜ `src/shared/Hello.luau` still to delete (see KNOWN_ISSUES).
+2. ✅ Util: `Trove`, `Signal`, `Guard` (argument checks), `Format`, `TweenUtil`; server `RateLimiter` (token bucket).
+3. ✅ `Net` + server `NetServer`: remotes created at runtime under `ReplicatedStorage.Remotes`; every handler goes rate limit → validator → handler, and rejections are counted.
+4. ✅ `Config` (Economy, Save, Plots, Net, UI, Input, Progression, Audio), `Theme`, `SoundConfig` (Creator Store IDs with descriptions), `Types`, `Progression`.
+5. ✅ `DataService` on vendored ProfileStore (Apache-2.0): session lock, schema v1, `Migrations` (run on a copy, never saves half-migrated data), autosave 30 s, save on leave, BindToClose (handled by ProfileStore), key `User_<UserId>`, temporary profile with a warning toast when loading fails.
+6. ✅ `WalletService`: the only code that changes cash; ledger entries, lifetime earnings, `CashChanged` signal. (M2's `InventoryService` handles parts only.)
+7. ✅ `PlotService`: 6 plots, claim on join, release on leave, `OwnerUserId` attribute, sign shows the owner, spawn on own plot, `isOwner` helper.
+8. ✅ Client: loading screen (fades out once data is loaded and the character is on the plot), HUD (cash with count-up and floating +$/−$, level and XP bar, rating), left menu rail with settings, toast queue (3 visible), settings panel (music / SFX / UI scale, saved to the profile), Input Action System contexts (`Menu.Back` = Backspace / gamepad B), music and UI sounds.
+9. ✅ Studio: `ReplicatedStorage.Assets.Templates.PlotBase` and `Workspace.Plots.Plot1–6`.
+10. ✅ Studio-only `DebugService` (`DebugHook` BindableFunction) for MCP tests.
 
 **Done when:** join → loading screen → spawn on own plot, HUD shows $150. Cash change via a test command persists across rejoin. Two clients get two plots. Leaving and `BindToClose` save without errors.
+**Self-test results:** see CHANGELOG. Rejoin persistence and the two-client test need Studio API access turned on and a multi-client test (owner playtest steps in CHANGELOG).
 
 ## M2 · Part catalog and inventory — ⬜
 1. `PartCatalog` with all Stage 1–3 parts (≈ 60 parts, 8 categories, tiers 1–4, fictional brands per GDD §6.2).
 2. `Types` for PartDef, PartInstance, Build, Listing, Order, Offer, Profile.
 3. `Valuation` (pure): market value, condition multipliers, benchmark score.
 4. `Compatibility` (pure): every rule in GDD §5.4 with reason text.
-5. `InventoryService`: add/remove part instances, single cash writer with ledger entries.
+5. `InventoryService`: add/remove part instances (cash goes through M1's `WalletService`).
 6. Unit tests for `Valuation` and `Compatibility` (run through Studio MCP).
 
 **Done when:** tests pass; inventory survives rejoin; a debug command grants parts.
@@ -73,9 +76,13 @@ Tween everything, hover and press states, particles, sounds for every action, mo
 
 ---
 
-## Questions for the owner (answer before M1)
+## Questions for the owner — answered 2026-12-20
 
-1. **Saving library.** CLAUDE.md asks for ProfileStore or an equivalent. My recommendation: vendor ProfileStore (open source, MIT) as a ModuleScript file under `src/server/Vendor/ProfileStore.luau`, so it's managed by Rojo with no new mapping. Alternative: write our own session-lock wrapper. OK to vendor ProfileStore?
+**Answers:** (1) Yes, vendor ProfileStore at `src/server/Vendor/ProfileStore.luau`. (2) Use the Input Action System; CLAUDE.md updated; the owner enabled `Workspace.PlayerScriptsUseInputActionSystem`. (3) Classic `Sound` for now. (4) Pick free Creator Store sounds and list every ID in SoundConfig with a description. (5) Names are fine for now. (6) Studio edits are OK, but only inside our own clearly named folders, never touching anything outside them. (7) No monetisation in Stages 1–3; keep the design open for a few game passes later (e.g. 2x cash, faster delivery), not built.
+
+Correction: ProfileStore's license is **Apache-2.0**, not MIT as written in Q1 below. The license text is in `third_party/ProfileStore.LICENSE`.
+
+1. **Saving library.** CLAUDE.md asks for ProfileStore or an equivalent. My recommendation: vendor ProfileStore (open source) as a ModuleScript file under `src/server/Vendor/ProfileStore.luau`, so it's managed by Rojo with no new mapping. Alternative: write our own session-lock wrapper. OK to vendor ProfileStore?
 2. **Input.** CLAUDE.md says ContextActionService. Roblox's current guidance is that ContextActionService is being sunset in favour of the **Input Action System** (InputContext / InputAction), which handles keyboard, gamepad and touch in one binding. My recommendation: use the Input Action System. That needs one Studio setting only you can flip (`Workspace.PlayerScriptsUseInputActionSystem = Enabled`). Switch, or keep ContextActionService as written?
 3. **Audio.** Roblox now recommends the new Audio API (AudioPlayer, Wire, AudioEmitter); the classic `Sound` object still works and is not deprecated. My recommendation: keep classic `Sound` for this early game (simpler, fits the SoundConfig ID list), revisit later. OK?
 4. **Sound IDs.** I can't upload audio. Should I pick free-to-use sounds from the Roblox Creator Store (I'll list them in SoundConfig for you to check), or will you or your collaborator upload your own?
