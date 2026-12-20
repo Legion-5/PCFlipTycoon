@@ -1,0 +1,542 @@
+# PCFlipTycoon: Game Design Document (Stages 1–3)
+
+Status: DRAFT v0.1, awaiting owner approval. Values marked *(tune)* are starting points that the balance simulation (M12) will confirm or change. Every tunable number lives in `src/shared/Config` (see section 9).
+
+Working title: PCFlipTycoon. All brands, sites and suppliers are fictional.
+
+---
+
+## 1. Pitch
+
+You are a broke teenager with $150, an old desktop and a bedroom. You shop a second-hand marketplace on your in-game PC, wait for parcels, build working computers by hand, haggle with buyers and reinvest. Stages 1–3 cover the bedroom, the garage, and your first supplier contract. A storefront teaser closes the early game.
+
+Target feel: calm, readable tycoon rhythm with a satisfying hands-on loop (buy → unbox → build → test → sell). Quality bar: front-page tycoons such as "Build an AI".
+
+## 2. Pillars
+
+1. **Hands-on first.** Almost every action is physical: you carry boxes, open them, click parts into slots, press the power button.
+2. **Find the fault.** Bad listings hide faults. Good play is detective work: swap parts, test, learn which seller to trust.
+3. **Honest pricing.** Buyers respond to price in a readable way. Pricing above market gets fewer offers. Overselling and scams cost reputation.
+4. **Calm rhythm.** Short timers, no punishing fail states, a clear objective at all times. Never a softlock.
+
+## 3. Player journey (target timings)
+
+| Milestone | Target time | Notes |
+|---|---|---|
+| First purchase | < 60 s | Cheap RAM stick or junk PC, shown in tutorial |
+| First PC built and listed | ~ 3–4 min | Tutorial path |
+| First PC sold | ~ 5 min | One NPC offer accepted |
+| Level 5 + rating ≥ 3.5★ | ~ 20 min | Garage prerequisites |
+| Garage unlock event | 25–35 min | Phone message, fly-through, plot expands |
+| Supplier email | 60–90 min | Reputation threshold |
+| Storefront teaser | End of Stage 3 | "Coming soon" |
+
+## 4. Core loop (Stage 1)
+
+```
+Marketplace listing ──buy──► Delivery timer ──► Box at door ──carry──► Bench
+      ▲                                                             │
+      │                                                             ▼
+ Reinvest cash ◄── Pickup ◄── Accept offer ◄── Offers ◄── List PC ◄── Build ◄── Open box + parts
+                                                             │
+                                                        Power On (POST)
+```
+
+## 5. Systems
+
+### 5.1 Economy
+- Money is **integer dollars** (no floats). Server is the only writer.
+- Starting cash: **$150**. Starting inventory: none. The old desktop in the bedroom is a permanent prop and the Stage 1 test rig (no sale).
+- Sources: sales of PCs and parts, junk-lot strip sales (Stage 2), supplier resales (Stage 3), neighbour side jobs.
+- Sinks: marketplace purchases, refurb consumables, upgrades, contract payments. Shipping is free and the garage unlock costs nothing (it is gated by progress, see 10).
+
+**Cheapest buildable PC** (the softlock reference): motherboard + CPU with stock cooler + RAM + storage + PSU + case, no GPU (iGPU) ≈ **$90** *(tune)*.
+
+**Market value formula**
+
+```
+market = round( Σ partValue(p) × conditionMult(p) × (1 + buildBonus) × marketNoise )
+partValue(p)   = catalog.baseValue(p) (tier-scaled, see 6.2)
+conditionMult  = Broken 0.15 | Poor 0.50 | Fair 0.75 | Good 0.90 | Mint 1.00
+buildBonus     = cableMgmt (0–5%) + cleaned (0–4%) + fresh paste (0–3%)
+marketNoise    = 1 ± 10% per listing, drawn once per PC, drifts ±3% per in-game hour
+PC value adds a chassis premium of 0–8 % for case quality  *(tune)*
+```
+
+A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds the fault)*, and it can be returned by a buyer (rating hit). Faults are found by testing before sale; a tested clean PC gets the full value.
+
+**Performance score** (POST benchmark and buyer pricing): `score = 0.55·CPU.perf + 0.35·GPU.perf (0 if iGPU) + 0.10·RAM.perf`, scaled 0–1000. Score maps to the "tier" label shown to buyers.
+
+### 5.2 Marketplace (KerbSide)
+- Feed holds **24 listings**. Filters: category (CPU, Motherboard, RAM, GPU, Storage, PSU, Case, Cooler, Junk PC, Lots (Stage 2)). Sort: price, newest.
+- Every listing: icon, title, price, displayed condition (Broken/Poor/Fair/Good/Mint), seller name and rating (1–5★), time posted.
+- **Refresh:** every **90 s** a batch of 4–6 listings expire and 4–6 new ones are added (stock rolls weighted by unlocked categories).
+- **Good deals get taken:** a listing priced < 70 % of market by a seller rated ≥ 3.5★ has a **time-to-live of 60–150 s**. If you have not bought it, an "other buyer" takes it (toast "Gone: someone else bought that").
+- **Misleading listings:** the displayed condition may be **one tier better** than the true condition. Chance = `0.35 × (1 − sellerRating/5)`. The true condition is only revealed after the part is opened/tested.
+- **Faults:** a true-fault roll per listing: 6 % base, up to 22 % at 1★ sellers. Fault types: `NoBoot` (RAM, PSU, Motherboard), `Artifacting` (GPU), `RandomShutdown` (CPU thermal, PSU).
+- Buying: a confirm dialog shows price and delivery time. Server checks cash, stock and ownership, then creates an **Order**.
+
+### 5.3 Delivery and boxes
+- Delivery timer: **20–45 s** *(upgrade in Stage 2: −25 % per level, 2 levels)*.
+- Arrival: doorbell sound, a toast, and a box spawns at the bedroom door (box size matches item: small (parts), medium (PC parts like cases), large (junk PCs)).
+- **Carry pose:** press prompt to pick up; player holds box with carry animation, speed reduced to 70 %. One box at a time in Stage 1; hand cart in Stage 2 carries 3.
+- **Open:** at a bench, prompt "Open box": tape-rip sound, flaps tween open (0.5 s), part pops out with a small bounce. Box is then marked empty.
+- **Empty box:** prompt "Trash (+$2)". Recycling refund is a small reward, not a sink.
+
+### 5.4 Building
+- **Bench** holds an open PC case (the "build case"). Prompt "Build" enters **build mode**: camera tweens to the case, HUD shows the part tray and checklist.
+- Parts in hand: compatible slots glow green, incompatible show red on hover.
+- **Click or tap a slot** to install: snap tween (0.25 s), click sound, small sparks for a good seat.
+- **Install order:** Motherboard → CPU → Cooler → RAM → GPU → Storage → PSU → close panel. A step is locked until the previous required step is done.
+- **Compatibility rules** (each failure gives a plain-English reason):
+  - CPU socket must equal motherboard socket. *"This CPU uses SKT-BR2. Your board takes SKT-AX1."*
+  - Cooler: must support the CPU socket. *"Frostline cooler doesn't fit SKT-BR2."*
+  - RAM type must equal the board's RAM type (DDR2/DDR3/DDR4). Slot count: no more sticks than slots. *"Board has 2 slots and 2 are full."*
+  - GPU needs a PCIe x16 slot (every board Stage 1–3 has one) and must fit the case's length. *"Card is 280 mm; this case takes 240 mm."*
+  - Storage: SATA port count. *"Board has no free SATA port."*
+  - Form factor: board must fit the case (ATX case takes ATX, mATX, ITX; mATX case takes mATX, ITX; ITX case takes ITX).
+  - PSU: wattage must cover total draw × 1.2 headroom. *"Needs 412 W; this PSU gives 350 W."*
+  - Close panel only when the PSU is in.
+- **Remove:** click an installed part to pull it back (part returns to hand). Removing is free and instant (with a short tween).
+- **Sockets exist on the case model** as named attachment points so Stage 1 placeholder art and later real meshes can both use them.
+
+### 5.5 Testing (POST)
+- "Power On" button on the case or the PC desk (prompt). Sequence (about 6 s):
+  1. Fans spin up (tween + sound), PSU beep.
+  2. Monitor: BIOS-style screen (retro font, boot log lines).
+  3. POST beep (single = OK, long/double = RAM or GPU fault).
+  4. Desktop or error screen.
+  5. Benchmark score counter ticks up to the score.
+- **Faults and symptoms**:
+  - `NoBoot`: black screen, no POST, fans stop after 2 s. Fix by swapping the RAM/PSU/board.
+  - `Artifacting`: coloured blocks on screen during the benchmark; score reads ~60 % lower.
+  - `RandomShutdown`: after 4–15 s the PC cuts out; restart needed; repeat of the fault on each boot with 35 % chance.
+- The player **finds the fault by swapping parts** (remove → test with a spare part from inventory). No hidden trick: a symptom list in the PC app "Diagnostics" hints which part groups to suspect.
+- Stage 2: the part-tester bench tests one part's health before installing.
+
+### 5.6 Listings (selling)
+- **My Listings** app: PCs and parts you are selling. Each listing: title (auto), tested status, market estimate, your asking price, offers count.
+- **Asking price slider:** from 40 % to 200 % of market. Market is marked on the slider with a tick and label ("Market $112"). Price above 110 % of market shows a warning label "Few buyers at this price".
+- Listing slots: **2** in Stage 1; upgrades add more in Stage 2 (5 → 8 → 12).
+- A listing stays active for **8 minutes** of play or until sold, then expires to the "Stored" state (can relist free).
+
+### 5.7 Offers and negotiation
+- Offers arrive via timers. Base interval per listing: 25–60 s. Price multiplier: `interval × (1 + max(0, ask/market − 1) × 2.5)`. Pricing at 150 % market roughly doubles the wait.
+- Offer chance per tick scales down above market and up at or below market.
+- **Buyer types** (hidden patience 0–100 per buyer):
+
+| Type | Offer vs market | Behaviour | Share of offers |
+|---|---|---|---|
+| Lowballer | 60–75 % | Starts far low; counters with small moves | 25 % |
+| Fair | 85–100 % | Reasonable; accepts near-market counters | 35 % |
+| Impatient | 80–95 % | Times out after 45 s; accept fast for a bonus | 15 % |
+| Collector | 110–130 % of market (score ≥ 600 only) | Rare, buys high-score builds | 5 % |
+| Scammer | Near market | Asks you to ship first and pay after. Accepting = PC lost, no money, rating −1★ | 20 % |
+
+- **Actions:** Accept (instant), Counter (enter a number; buyer answers accept / counter-back / walk away), Decline.
+- **Counter logic:** each buyer has a hidden floor = market × floor ratio (Lowballer 0.70, Fair 0.88, Impatient 0.85, Collector 1.00). If the counter ≥ floor, the buyer accepts with probability `patience/100`. Otherwise they counter back halfway toward your price, and patience drops 15–25 points. Patience ≤ 0 → walk away.
+- **Scammer tell:** the message says "ship first, pay on arrival". The game teaches: toast on decline ("Good call. Scammers ask you to ship first.") and a one-time tutorial tip.
+- **Accepting:** the buyer walks to the front door, carries the PC away (see 5.8), cash popup, cha-ching, reputation update.
+
+### 5.8 Pickup and reputation
+- NPC walks in via the front door, picks up the PC (carry anim), exits. Pickup time: 8–15 s.
+- Cash popup: floating "+$". Sell SFX.
+- **Seller Rating** (1–5★, starts at 3.0):
+  - Honest listing (tested, condition as displayed): +0.05
+  - Undisclosed fault sold (buyer returns it): −0.25
+  - Scam accepted: −0.4
+  - Fast delivery (< 1 min after accept): +0.02
+  - Collector sale: +0.1
+  - Rating is clamped and shown as stars with half-steps.
+- Your rating affects buyers only: higher rating means slightly more frequent offers (+5 % per star above 3). Misleading marketplace listings depend on the *seller's* rating, not yours.
+
+### 5.9 Progression
+- **XP sources:** list a PC +5; a sale +round(sale/10); a build completed +15; POST success +10; first-time tutorial steps +10 each; neighbour side job +10.
+- **Level curve:** `xpForLevel(n) = round(40 × (n − 1)^1.6)` cumulative *(tune)*. Level 5 ≈ 370 XP, Level 9 ≈ 1,110 XP.
+- **Pacing check:** one bedroom PC cycle (buy → build → test → list → sell) earns about 40 XP and takes 3–4 min, plus about 70 XP from the tutorial. That gives Level 5 and 6–7 sales at about 25–30 min. With 2+ garage benches the XP rate roughly doubles, so Level 9 lands at about 60–80 min. M12 verifies this.
+- **Unlocks by level:**
+  - L1: CPU, Motherboard, RAM, Storage, PSU (tiers 1)
+  - L2: Cooler, Case; tier-2 parts
+  - L3: GPU (tier 1 & 2)
+  - L4: Junk PCs (whole machines)
+  - L5: Garage unlock prerequisite (also needs rating ≥ 3.5★ and 6 sales)
+  - L6+: tier 3 parts; lots (Stage 2)
+  - L9: supplier prerequisite
+- Seller Rating and XP are separate: XP is for unlocks; rating is for trust and offers.
+
+### 5.10 Onboarding (tutorial)
+- First join: loading screen → short intro camera → bedroom. A skip button is always visible ("Skip tutorial").
+- Steps, one instruction at a time, with arrow beams and highlight outlines:
+  1. Use the PC (ProximityPrompt on desk).
+  2. Buy a junk PC listing (highlights it in the feed).
+  3. Pick up the box when the doorbell rings.
+  4. Open the box and install the missing RAM stick. The tutorial junk PC arrives with its RAM stick loose in the box ("seller pulled it out"), so no second purchase is needed (see 6.4).
+  5. Boot it (Power On).
+  6. List it.
+  7. Accept an offer.
+- After the tutorial: **objective tracker** in the top-left corner: one active goal with a short hint (e.g., "Build your next PC: buy a CPU ($24)").
+- The tutorial state is saved so it resumes after rejoin.
+
+### 5.11 Offline earnings
+- While the player is away, each active listing can accumulate offers at the same rates, capped: **max 3 pending offers per listing, max 8 total**, and only from the last **2 hours**.
+- Offers queue as "unread". On join: a **"While you were away"** window lists offers received and their best value. No money is paid automatically; the player still accepts each offer.
+- If the player has nothing listed, nothing accrues.
+
+### 5.12 Softlock prevention
+- Check each time cash changes: if `cash + sellable inventory value < cheapest buildable PC ($90)`, the **neighbour side job board** appears on the PC desktop as a "Jobs" app icon and a toast suggests it.
+- Side job "Fix the neighbour's PC": a short fault-finding task using the same POST and part swap; pays **$55**, +10 XP, once per 3 minutes. Repeatable.
+- Shelf or box clutter can never block: trash is always available.
+
+---
+
+## 6. Data model
+
+### 6.1 PartCatalog (static, in `src/shared/PartCatalog.luau`)
+
+```lua
+export type Category = "CPU" | "Motherboard" | "RAM" | "GPU" | "Storage" | "PSU" | "Case" | "Cooler" | "JunkPC" | "Lot"
+export type Condition = "Broken" | "Poor" | "Fair" | "Good" | "Mint"
+export type Rarity = "Common" | "Uncommon" | "Rare" | "Epic"
+
+export type PartDef = {
+    id: string,            -- "cpu_quorin_duet_e6300"
+    category: Category,
+    brand: string,         -- fictional
+    name: string,
+    tier: number,          -- 1..4
+    baseValue: number,     -- dollars at Good condition
+    wattage: number,       -- TDP or draw; 0 for passive
+    socket: string?,       -- CPU, Motherboard cooler support
+    ramType: string?,      -- "DDR2" | "DDR3" | "DDR4"
+    ramSlots: number?,     -- Motherboard
+    sataPorts: number?,    -- Motherboard
+    formFactor: string?,   -- "ATX" | "mATX" | "ITX"
+    lengthMm: number?,     -- GPU, and Case max GPU length
+    perf: number,          -- 0–100 performance score
+    rarity: Rarity,
+    iconId: string,        -- placeholder icon key
+    modelName: string,     -- ReplicatedStorage.Assets.Parts.<modelName>
+    unlockLevel: number,
+}
+```
+
+Only valid properties per category are set; the rules engine (6.5) reads these fields and does not hard-code brands.
+
+### 6.2 Brands (fictional)
+- CPUs: **Quorin**, **Halvex**. Model names are invented (no real model numbers).
+- Motherboards: **Ostrava**, **Brackline**.
+- RAM: **Dynamo**, **Kettra**.
+- GPUs: **Zephra**, **Brightline**.
+- Storage: **Stackr** (HDD/SSD)
+- PSU: **Voltic**
+- Cases/coolers: **Tower Works**, **Frostline**.
+- Marketplace: **KerbSide**. Suppliers (Stage 3): **Halden Components**, **Quayside Parts Co**, **Brackwater Surplus**.
+
+Sockets: `SKT-AX1` (Quorin / Ostrava, DDR2 and DDR3), `SKT-BR2` (Halvex / Brackline, DDR3 and DDR4). Stage 3 adds `SKT-CR3` for tier 4.
+
+### 6.3 Part examples (full list in M2)
+
+| id | category | name | tier | base | W | socket | RAM | perf | rarity |
+|---|---|---|---|---|---|---|---|---|---|
+| cpu_quorin_duet_d210 | CPU | Duet D2-210 | 1 | 14 | 65 | SKT-AX1 | – | 18 | Common |
+| cpu_quorin_quadline_q9 | CPU | Quadline Q9 | 2 | 48 | 95 | SKT-AX1 | – | 46 | Uncommon |
+| cpu_halvex_tri_t300 | CPU | Tri T-300 | 2 | 40 | 95 | SKT-BR2 | – | 42 | Uncommon |
+| mb_ostrava_bx45_ddr2 | Motherboard | BX45 (DDR2) | 1 | 22 | 15 | SKT-AX1 | DDR2×2 | – | Common |
+| ram_dynamo_2g_ddr2 | RAM | 2 GB DDR2 | 1 | 9 | 4 | – | DDR2 | 10 | Common |
+| gpu_zephra_z430 | GPU | Z430 | 1 | 26 | 49 | – | – | 22 | Common |
+| psu_voltic_350 | PSU | 350 W | 1 | 15 | 0 | – | – | – | Common |
+
+The DDR2 rows are the Stage 1 starter tier. Storage, cases, coolers and the rest follow the same schema.
+
+### 6.4 Junk PCs
+A junk PC is a **listing kind** whose content is a list of `PartInstance` (see 6.6). Each junk PC has at least one **deliberate gap** (missing RAM, or missing PSU). Example: "Tower PC, DDR3 board + CPU + PSU, **no RAM**, Poor condition, $64, rated 3.5★". The tutorial's junk PC is a fixed listing whose RAM stick ships loose in the same box, so the player can finish the tutorial on the starting $150 with money left over.
+
+### 6.5 Compatibility rules
+Pure function `Compatibility.check(build, candidatePart, slot) → (ok, reasonText)` in `src/shared/`. It reads PartCatalog fields only, so Stage 2–3 parts need no code change.
+
+### 6.6 PartInstance (runtime item)
+```lua
+export type PartInstance = {
+    uid: string,           -- server-generated GUID
+    partId: string,
+    condition: Condition,  -- displayed
+    trueCondition: Condition, -- hidden until tested
+    faults: { string },    -- hidden; "NoBoot" | "Artifacting" | "RandomShutdown" | "Capacitor" (Stage 2)
+    cleanliness: number,   -- 0–100 (Stage 2 refurb)
+    pasteFresh: boolean,   -- Stage 2 refurb
+    cableManaged: boolean, -- build quality, set during build
+    sourceListingId: string?,
+}
+```
+
+### 6.7 Build
+```lua
+export type Build = {
+    id: string,
+    benchId: string,
+    caseUid: string?,
+    slots: { [string]: string? },  -- slotName -> PartInstance uid
+    poweredOn: boolean,
+    lastTestScore: number?,
+    cableManaged: boolean,
+    cleaned: boolean,
+}
+```
+
+### 6.8 Listing, Order, Offer
+```lua
+export type Listing = {         -- marketplace (world-wide feed) entry
+    id: string, kind: "Part" | "JunkPC",
+    partId: string?, contents: { string }?,
+    displayedCondition: Condition,
+    price: number, sellerRating: number,
+    postedAt: number, expiresAt: number,
+    faultRolled: boolean,
+}
+export type Order = { id: string, listingId: string, arriveAt: number, status: "Pending" | "Delivered" | "Opened", boxType: string }
+export type Offer = {
+    id: string, listingUid: string, buyerType: string,
+    patience: number, price: number, state: "Open" | "Countered" | "Accepted" | "Declined" | "Expired",
+    sentAt: number, expiresAt: number,
+}
+```
+Listings created by the player are **PlayerListing** (`{ uid, pcUid|partUid, askPrice, marketAtList, offers, state }`).
+
+### 6.9 Profile (saved, schema v1)
+```lua
+export type Profile = {
+    schema: number,             -- 1
+    cash: number,
+    lifetimeEarned: number,
+    lifetimeSales: number,
+    xp: number,
+    rating: number,             -- 3.0 start
+    inventory: { [string]: PartInstance },  -- uid -> instance
+    builds: { Build },
+    orders: { Order },
+    playerListings: { PlayerListing },
+    offers: { Offer },
+    ledger: { Transaction },    -- last 200, for Bank
+    unlocks: { [string]: boolean },   -- "Garage", "Supplier", ...
+    tutorialStep: number,       -- 0 = not started, 99 = done/skipped
+    settings: { musicVol: number, sfxVol: number, uiScale: number },
+    lastSeen: number,
+    flags: { [string]: boolean }, -- one-time tips shown, etc.
+}
+```
+Stage 2–3 add `garage`, `benches`, `shelves`, `contracts`, etc. via migration v2, v3.
+
+Transaction: `{ t: number, kind: string, amount: number, note: string }`.
+
+### 6.10 Saving
+- ProfileStore-style **session lock**: one live session per key, autosave every 30 s (and on significant change, debounced), save on leave, `game:BindToClose` flushes all profiles and waits up to 25 s.
+- Key: `"User_" .. player.UserId` (matches the Roblox user-ID-in-key pattern for right-to-be-forgotten; see Roblox best practices).
+- Schema version field and a `Migrations[n]` table. Failing to load a profile → player gets a "data unavailable, playing temporarily" banner and nothing is saved over the real data (no overwrite on error).
+
+---
+
+## 7. Server services and client controllers
+
+### Server (`src/server`)
+- `Boot` (entry): wires services, creates remotes, starts the loop.
+- `DataService`: profiles, session locks, migrations, autosave, BindToClose.
+- `PlotService`: assigns one of 6 plots, clones the bedroom template, owns plot attributes and access checks (only the owner can change things on a plot).
+- `CatalogService`: serves PartCatalog read-only data to the client on join.
+- `InventoryService`: cash changes (single writer), parts, boxes, trash.
+- `MarketService`: feed generation, refresh timer, buy, good-deal takeover, fault rolling.
+- `DeliveryService`: orders, timers, box spawns.
+- `BuildService`: build state, install and remove with rules check, POST and fault symptoms.
+- `ListingService`: player listings, asking price validation.
+- `BuyerService`: offer timers, buyer types, counters, pickup.
+- `ProgressionService`: XP, levels, unlocks, rating.
+- `TutorialService`, `OfflineService`, `SideJobService`, plus later `GarageService`, `RefurbService`, `JunkService`, `ContractService`.
+
+### Client (`src/client`)
+- `Controllers`: `Boot`, `PCController` (camera tween, desktop open/close), `DesktopController` (windows, taskbar), `BuildController`, `DeliveryController` (carry, open), `CashPopupController`, `TutorialController`, `ObjectiveController`, `SettingsController`, `ToastController`.
+- `UI`: screens built from `Theme` components.
+- Client never sends prices or money. It sends intents: "buy listing X", "accept offer Y", "install part Z in slot S".
+
+### Shared (`src/shared`)
+- `Config` (all tunables), `Types`, `Theme`, `SoundConfig` (sound IDs), `PartCatalog`, `Compatibility`, `Valuation` (market and benchmark formulas, pure), `Util` (Trove/Maid, Signal wrapper, Format, Tween helper, RateLimit), `Net` (typed remote wrappers).
+
+### Remotes and validation
+- Remotes created by the server under `ReplicatedStorage.Remotes` (runtime, not Rojo).
+- Every incoming request goes through `Net.validate(schema)` for argument types, then `RateLimit` (token bucket per player per action), then ownership and distance checks (player within 12 studs of the bench or PC).
+- Server never trusts client-sent money or values; the client only sends IDs and choices.
+
+---
+
+## 8. UI screens
+
+**Shared HUD (modern style)**
+1. Loading screen (logo, progress, tip)
+2. HUD top bar: cash (animated count), rating stars, level and XP bar
+3. Objective tracker (top-left, collapsible)
+4. Toast stack (bottom-centre, queued, max 3 visible)
+5. Floating "+$" numbers (world-space and HUD)
+6. Settings panel: music volume, SFX volume, UI scale (50–120 %)
+7. "While you were away" summary window
+8. Tutorial overlay: one-line instruction card with Skip
+9. Prompt card for "Build / Open / Pick up"
+10. Confirm dialog (buy, sell, cancel contract)
+
+**In-game desktop (retro style, full-screen on monitor)**
+11. Boot screen and boot sound
+12. Desktop: icons, taskbar, clock, draggable windows
+13. Marketplace: category tabs, sort, feed list, listing detail panel, Buy button
+14. My Listings: list rows, asking-price slider with market tick, offers count, Relist
+15. Messages: buyer chat list, chat thread with Accept / Counter / Decline, counter entry box
+16. Bank: balance, transaction list, earnings sparkline (last 24 in-game hours)
+17. Diagnostics (Stage 1 help): symptom to suspect-group hint
+18. Jobs (neighbour side job board, appears when softlock threshold hit)
+19. Power button and BIOS/POST screen
+
+**Build mode (world UI)**
+20. Build HUD: part tray, checklist (order of steps with lock state), error/success message strip
+21. Slot highlights (green/red) and reason tooltip
+22. Exit build mode button
+
+**Stage 2**
+23. Garage unlock phone message (phone UI with notification)
+24. Shelf inventory panel (matches physical shelves, drag to shelf slot)
+25. Hand cart indicator
+26. Refurb station: scrub minigame, paste minigame, capacitor replacement
+27. Junk lot shop (bulk lots, mystery bundles)
+28. Part-tester bench panel
+29. Upgrades panel (delivery speed, listing slots, price insight charts)
+
+**Stage 3**
+30. Supplier email (phone or Messages)
+31. Contract builder: supplier, categories, quantity, frequency, discount %, length, cancellation penalty summary
+32. Pallet delivery notice and pallet view
+33. Storefront teaser: "Coming soon" card
+
+---
+
+## 9. Config (tunables)
+
+All values in `src/shared/Config` (one module per concern: `Config.Economy`, `Config.Marketplace`, `Config.Delivery`, `Config.Build`, `Config.Offers`, `Config.Progression`, `Config.Garage`, `Config.Supplier`, `Config.UI`, `Config.Save`). No numeric literals in game logic.
+
+Key starting values (*tune*):
+
+| Key | Value |
+|---|---|
+| Start cash | 150 |
+| Start rating | 3.0 |
+| Market refresh interval | 90 s |
+| Feed size | 24 |
+| Good-deal TTL | 60–150 s |
+| Delivery timer | 20–45 s |
+| Listing slots (Stage 1) | 2 |
+| Listing lifetime | 8 min |
+| Offer base interval | 25–60 s |
+| Impatient timeout | 45 s |
+| Neighbour job pay | $55, cooldown 3 min |
+| Trash refund | $2 |
+| PSU headroom | 1.2 |
+| Autosave | 30 s |
+| Offline cap | 2 h, 3/listing, 8 total |
+
+---
+
+## 10. Stage 2: The Garage
+
+**Unlock (event):** Garage unlock needs **Level 5, rating ≥ 3.5★, 6 lifetime sales**. The phone buzzes with a message from a relative (Aunt Rosa) offering her garage. The camera flies through the garage, then the plot grows to attach it (a second template, `Garage`, built in Studio, cloned on unlock and tween-in from the side).
+
+**Workbenches:** start with **2** (the bedroom bench plus one garage bench). Buy a 3rd for **$350**, 4th for **$600**. Each bench has its own build case.
+
+**Shelving:** base capacity **30 slots** for loose parts and boxes. Shelf unit **$150** adds 20 slots, up to 4 units (110 total). Shelf UI matches physical shelves (drag from inventory onto a shelf bay).
+
+**Hand cart:** **$120**. Carries up to **3 boxes** at once; boxes stack on the cart and are dropped at a bench or shelf.
+
+**Refurb station:** $3 consumables per use. Three minigames:
+- **Scrub (dust):** wipe the part's dust with a sweeping motion; reaching 100 % raises `cleanliness`. Condition up by one step after the part's cleanliness reaches 100 and no other faults.
+- **Paste:** spread a thin even line on the CPU; fresh paste adds the build bonus and lowers thermal `RandomShutdown` chance.
+- **Capacitor:** a bad capacitor (fault `Capacitor`) must be swapped; a replacement costs $6 and removes the fault.
+
+**Junk lots:** **$25 bulk e-waste lot** (3–6 parts, half broken) and **$60 mystery bundle** (tier 2 parts, 20 % fault chance). Strip lots at a bench for parts, sell spares individually.
+
+**Part-tester bench:** $200. Tests one part in 10 s and reveals its true condition and faults, no full build needed.
+
+**Upgrades:**
+- Faster delivery: −25 % timer per level, 2 levels ($180, $350).
+- Listing slots: 2 → 5 → 8 → 12 ($120, $240, $400).
+- Price insight: price history chart on each listing (unlock $200).
+
+**Stage 2 has no hard end.** Once the garage is unlocked, the objective tracker points at the Stage 3 requirements.
+
+---
+
+## 11. Stage 3: First supplier deal
+
+**Unlock:** rating ≥ **4.5★**, Level **9**, lifetime revenue ≥ **$3,000**, Garage owned. A **supplier email** from **Halden Components** (regional) arrives in Messages.
+
+**Contract builder** (a Stage 3 app in the desktop, plus the garage office):
+- Supplier: Halden Components (regional, cheap, slow), Quayside Parts Co (mid, better range), Brackwater Surplus (cheap, lots of Poor stock).
+- Categories: any of CPU, Motherboard, RAM, GPU, Storage, PSU, Case, Cooler.
+- Quantity per delivery: 10 / 25 / 50 items.
+- Delivery frequency: every 5 / 10 / 20 real minutes.
+- Discount: 5–15 % off catalogue base, scaled by supplier and contract length.
+- Length: 1 / 2 / 4 cycles.
+- Cancellation penalty: 25 % of remaining contract value.
+
+**Delivery:** each cycle a **pallet** arrives at the garage loading bay. Pallets hold the full quantity in boxes; unpack with the box flow (open each box) or leave on the pallet to sell as a bulk lot. Supplier stock is **Mint/New**, no faults, so it sells at the top of the value range; that is the business trade-off (you pay the discount, carry the inventory cost).
+
+**Money:** contract cost is charged per cycle. If cash is short, the contract pauses (not cancelled) with a warning. Penalty applies only if you cancel.
+
+**Stage 3 end: Storefront teaser.** A "Coming soon: your own store" card with a short camera pan over an empty shopfront (placeholder), marked "Coming soon". No Stage 4 mechanics.
+
+---
+
+## 12. Art direction and assets
+
+- **Palette (one, shared):** warm off-white walls `#EDE6DA`, desk oak `#8A5A3B`, carpet teal-grey `#4E6B72`, accent amber `#F2A33A`, cool screen blue `#2D5C8F`, success green `#3FA66B`, warning red `#D9534F`, ink `#1E2430`.
+- **Scale:** Roblox character scale (an R15 avatar is about 5 studs tall). Desk about 5 × 2.5 × 2.6 studs, PC case about 1 × 2 × 2 studs; parts are scaled up roughly 1.5× so they read and are easy to tap on mobile.
+- **Lighting:** warm daytime bedroom with a soft monitor glow; ShadowMap on, Bloom subtle, ColorCorrection neutral.
+- **Placeholder art:** Parts and unions with consistent materials. Every new model lives under `ReplicatedStorage.Assets` in named folders:
+  - `Assets.Parts` (one model per `modelName`, with attachments for sockets)
+  - `Assets.Boxes` (small, medium, large)
+  - `Assets.Templates` (Bedroom, Garage, PlotBase)
+  - `Assets.Props` (desk, monitor, bench, shelf, cart, doorbell, pallet)
+  - `Assets.NPC` (buyer rig variant)
+- Real meshes can replace any `Assets.*` model without code changes.
+- **Icons:** the marketplace uses a placeholder icon key set (`iconId`). Real icons later.
+- **Audio:** all IDs in `src/shared/SoundConfig`. Placeholders until the owner provides or approves Roblox audio IDs.
+- **Fonts:** the HUD uses Builder Sans; the desktop uses a monospace font (Roboto Mono or Code) inside a retro window frame.
+
+---
+
+## 13. Input, UI scaling, platforms
+
+- PC, mobile and controller. UI uses `UIScale` on a root frame based on screen size and the user's UI scale setting.
+- Touch targets ≥ 44 px (minimum button height 44 px at scale 1).
+- Interactions use **ProximityPrompts** (desk, box, bench, slots via click detectors where needed, door).
+- Input is bound through a single input module. **Decision pending (Q2):** ContextActionService (per CLAUDE.md) vs the Input Action System (Roblox's current recommendation, ContextActionService is being sunset).
+- `UserInputService.PreferredInput` chooses button prompts (keyboard labels, gamepad glyphs, touch buttons).
+
+---
+
+## 14. Non-goals (early game)
+
+- No monetisation (no game passes, dev products or premium features) in Stages 1–3.
+- No trading between players and no player-to-player sales.
+- No storefront mechanics (teaser only).
+- Visiting: other players can walk into a plot and look, but cannot touch items (server rejects non-owners).
+
+---
+
+## 15. Decisions made for the typical player (not yet approved)
+
+- Money is integer dollars. Ratings use half-star steps.
+- Marketplace feed of 24 listings, expiry and refresh as in 5.2.
+- Junk PCs always contain one deliberate gap so the tutorial can teach RAM/PSU installs.
+- The old desktop is a prop, not a sellable item.
+- Scammer offers are shown as normal offers with a "ship first" line. There's no scam detector to make it easy.
+- Garage unlock uses level, rating and sales count (not only cash) so pacing does not depend on a lucky week.
+- Neighbour side job is available only when stuck, so it never shows as a free money loop.
+
+---
+
+## 16. Open questions
+
+See `docs/PLAN.md` section "Questions for the owner". Nothing in Stages 1–3 is built until the owner approves the plan.
