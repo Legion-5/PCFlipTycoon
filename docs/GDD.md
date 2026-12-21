@@ -602,7 +602,7 @@ Key starting values (*tune*):
 
 ## 14. Non-goals (early game)
 
-- ~~No monetisation in Stages 1–3.~~ Changed 2026-12-20: monetisation is planned as PLAN M14, after the core game: game passes 2x Cash (149 R$), Express Delivery (49 R$), VIP Seller (199 R$), and a repeatable Extra Listing Slot developer product (15 R$ each, capped). Cash income goes through `WalletService` and delivery times through `Config`, so each multiplier is added in one place. No pay-to-skip and no random paid items.
+- ~~No monetisation in Stages 1–3.~~ Changed 2026-12-20: monetisation is planned as PLAN M14, after the core game: game passes 2x Cash (149 R$), Express Delivery (49 R$), and VIP Seller (199 R$). The repeatable Extra Listing Slot product (15 R$ each, capped) comes with the garage (U2, decided 2026-12-21), because one bench never fills two slots. Cash income goes through `WalletService` and delivery times through `Config`, so each multiplier is added in one place. No pay-to-skip and no random paid items.
 - No trading between players and no player-to-player sales.
 - No storefront mechanics (teaser only).
 - Visiting: other players can walk into a plot and look, but cannot touch items (server rejects non-owners).

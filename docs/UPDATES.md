@@ -54,6 +54,7 @@ Added 2026-12-20 (partner request). Ships before or with U2, because the garage 
 
 ## U2 · Garage (Stage 2) — ⬜ (was M9; GDD §10)
 Unlock event (phone message, fly-through, plot expands), 2 → 4 benches, shelving with capacity and matching shelf UI, hand cart, refurb station (scrub, paste, capacitor), junk lots and mystery bundles, part-tester bench, upgrades (delivery speed, listing slots, price-history insight). Schema migration. Unlock needs level 6, rating ≥ 3.5★ and seven sales, which lands at about 26 minutes in the M13 simulation. Add the garage's benches, slots and costs to `EconomySim`.
+**Extra Listing Slot** (developer product, 15 Robux each, moved here from M14 on 2026-12-21): +1 saved listing slot per purchase, at most 10. More benches finally fill the slots; check with `EconomySim`'s "+2 slots" run before selling it. A human creates the product on the Creator Dashboard. `ProcessReceipt` grants once per receipt (ids stored in the profile), saves before returning `PurchaseGranted` and refuses past the cap. Needs `purchases` and `boughtListingSlots` in the save, via the U2 migration.
 Effort: Opus **high** (new rules and saving changes).
 
 ## U3 · Suppliers (Stage 3) — ⬜ (was M10; GDD §11)

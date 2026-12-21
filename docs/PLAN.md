@@ -145,8 +145,8 @@ Use the R15 Animator with animation assets listed in `docs/ASSETS.md` (free Crea
 Started early: `Tests/EconomySim` covers the bedroom (Stage 1) with the selling rules and M8 tutorial, XP and job settings. Still to do: add the garage, suppliers and passes. Check that $3,000 revenue by 60–90 min still works at the new prices.
 `tools/` or a server-only test module that simulates a typical player using the real `Config` and `Valuation` and prints a timeline. Tune Config until: first purchase < 60 s, first sale ≈ 5 min, a satisfying level curve through the Stage 1 content, no softlock. (Garage 25–35 min and supplier 60–90 min targets apply when U2 and U3 ship.) Also simulate a player who owns the M14 passes (2x Cash, Express Delivery, extra slots) and check that free players are not left far behind.
 
-## M14 · Monetisation (game passes and developer products) — ⬜
-**From the M13 simulation, decide before building:** Extra Listing Slot has no effect in the bedroom, since one bench never fills two slots. Sell it only once the garage ships, or replace it. 2x Cash works but has little to buy in Stage 1.
+## M14 · Monetisation (game passes) — ⬜
+**Extra Listing Slot moved to the garage update** (owner decision 2026-12-21): in the M13 simulation one bench never fills two slots, so it would do nothing. See docs/UPDATES.md, U2. M14 is the three game passes. 2x Cash works but has little to buy in Stage 1.
 
 Added 2026-12-20 (partner request, confirmed by Legion; replaces the earlier "no monetisation in Stages 1–3" decision, see Questions answer 7). Prices are in Robux:
 
@@ -155,18 +155,15 @@ Added 2026-12-20 (partner request, confirmed by Legion; replaces the earlier "no
 | 2x Cash | Game pass | 149 | Doubles all sale income (applied in `WalletService`, not to refunds or debug grants) |
 | Express Delivery | Game pass | 49 | Deliveries arrive 50 % faster (stacks with the garage delivery upgrade once U2 ships) |
 | VIP Seller | Game pass | 199 | +10 % on NPC offer prices and a gold name tag |
-| Extra Listing Slot | Developer product (repeatable) | 15 each | +1 saved listing slot per purchase, capped at 10 bought slots |
 
-1. **Humans:** create the three passes and the developer product in the Creator Dashboard (the game is group-owned, so Robux go to the group), then give Claude the IDs.
-2. `Config.Monetisation`: pass and product IDs, prices for display, effect values, the slot cap. No IDs in scripts.
+1. **Humans:** create the three passes in the Creator Dashboard (the game is group-owned, so Robux go to the group), then give Claude the IDs.
+2. `Config.Monetisation`: pass IDs, prices for display, effect values. No IDs in scripts.
 3. `GamePassService` (server): checks ownership on join (`UserOwnsGamePassAsync`, cached, pcall with retry) and on `PromptGamePassPurchaseFinished`; exposes `has(player, passKey)` and player attributes for the client.
-4. `ProcessReceipt` handler for Extra Listing Slot: grants exactly once per receipt (purchase ids stored in the profile), saves before returning `PurchaseGranted`, and refuses past the cap.
-5. Hook effects into `WalletService` (2x), the delivery timer (Express), BuyerService offers (VIP), and listing slots.
-6. Client: a Store button on the HUD left rail opens a store panel (Theme style) with prompts through `MarketplaceService`; owned passes show "Owned".
-7. Policy: no pay-to-skip of the tutorial, no random paid items (no PolicyService odds needed). Test purchases in Studio (they're free there).
-8. Save schema: `purchases` (receipt ids) and `boughtListingSlots`, via a migration.
+4. Hook effects into `WalletService` (2x), the delivery timer (Express) and BuyerService offers (VIP).
+5. Client: a Store button on the HUD left rail opens a store panel (Theme style) with prompts through `MarketplaceService`; owned passes show "Owned".
+6. Policy: no pay-to-skip of the tutorial, no random paid items (no PolicyService odds needed). Test purchases in Studio (they're free there).
 
-**Done when:** each pass can be bought in a Studio test and takes effect immediately and after rejoin; a slot purchase is granted once even if the receipt is retried; free players see no ads or nags beyond the Store button.
+**Done when:** each pass can be bought in a Studio test and takes effect immediately and after rejoin; free players see no ads or nags beyond the Store button.
 
 ---
 
