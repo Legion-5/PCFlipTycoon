@@ -35,6 +35,5 @@
 - **Shift Lock must stay off** (`StarterPlayer.EnableMouseLockOption = false`), or Left Shift will both sprint and toggle mouse lock.
 - **Max players should be 6** (one plot each). It's a game setting (Game Settings → Places), not something our code controls. A 7th player gets no plot and a warning in the output.
 - **Loading screen starts from StarterPlayerScripts**, not ReplicatedFirst (ReplicatedFirst isn't mapped in Rojo). The default Roblox loading screen shows briefly first.
-- **Community sound IDs to check.** Several SoundConfig entries are community uploads (marked `source = "community"`). They loaded fine in testing, but please listen and swap any you don't like.
 - **Your save has Debug ledger entries** from the M1/M1.5 tests (cash is back at $150 and the inventory is empty). Harmless; they'll show in the Bank app's history.
 - **Top-right corner is unusable for buttons** because Roblox's player list sits there and takes clicks. HUD menu buttons go in the left rail.

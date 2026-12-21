@@ -79,19 +79,19 @@ Optional later: per-tier tints (via `ImageColor3`, no extra assets).
 | Unboxed part pop | opening a box (M4) | coloured block + name label | real part models from `Assets.Parts` (M5) | placeholder |
 
 ## Audio (M1, all free Creator Store, in `src/shared/SoundConfig.luau`)
-Every sound is currently a free Creator Store sound. Community uploads (marked in SoundConfig) need the owner's listen-check before release. No generation planned unless a sound can't be found for free.
+Every sound is currently a free Creator Store sound. **Owner listen-check 2026-12-21: all 8 community uploads approved, none replaced.** No generation planned unless a sound can't be found for free.
 
 | Key | Status | Note |
 |---|---|---|
 | UI.Click / Open / Close | final (Roblox) | |
-| UI.Hover | placeholder (community) | check |
+| UI.Hover | final (community, approved 2026-12-21) | |
 | UI.Toast / Error | final (ProSoundEffects) | |
-| UI.Success / LevelUp | placeholder (community) | check |
+| UI.Success / LevelUp | final (community, approved 2026-12-21) | |
 | UI.Cash | final (ProSoundEffects) | |
-| PC.* | chosen | M3 uses PowerButton (open/close PC), HardDrive and Startup (first boot); M6 adds PostBeep, PostBeepLong (same sound, slowed), Fan and ShortCircuit; ErrorBeeps is unused. Fan, HardDrive and ShortCircuit are community uploads |
-| Delivery.* | in use (M4) | Doorbell (3D at the door bell), BoxPickUp, BoxDrop, TapeRip (community, check), Trash |
+| PC.* | chosen | M3 uses PowerButton (open/close PC), HardDrive and Startup (first boot); M6 adds PostBeep, PostBeepLong (same sound, slowed), Fan and ShortCircuit; ErrorBeeps is unused. Fan, HardDrive and ShortCircuit are community uploads, approved 2026-12-21 |
+| Delivery.* | in use (M4) | Doorbell (3D at the door bell), BoxPickUp, BoxDrop, TapeRip (community, approved 2026-12-21), Trash |
 | Build.* | chosen | used from M5 |
-| Phone.Vibrate | chosen (community) | used from M9 |
+| Phone.Vibrate | chosen (community, approved 2026-12-21) | used from U1 (phone) |
 | Music.Bedroom / Garage | final (APM) | Garage used from M9 |
 
 ## Blender update · third contributor, when available

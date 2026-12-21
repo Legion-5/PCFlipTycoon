@@ -3,7 +3,8 @@
 --
 -- Source column:
 --   ProSoundEffects / APM / Roblox = libraries Roblox licenses for use in experiences.
---   Community = uploaded by a Creator Store user; check it before release.
+--   Community = uploaded by a Creator Store user. All eight were listened to and
+--   approved by the owner on 2026-12-21 (M11 sound check).
 -- All ids were free on the Creator Store on 2026-12-20.
 
 export type SoundDef = {
@@ -40,7 +41,7 @@ local PC: { [string]: SoundDef } = {
 	HardDrive = { id = rbx(70499877868060), volume = 0.35, source = "Community (mineblock16745)", description = "Hard drive spin up: plays during boot" },
 	PowerButton = { id = rbx(9119730203), volume = 0.5, source = "ProSoundEffects", description = "Switch, plastic radio button: power button press" },
 	Typing = { id = rbx(9116158538), volume = 0.3, source = "ProSoundEffects", description = "Keyboard Typing 3: short key clicks when using the PC" },
-	ShortCircuit = { id = rbx(90685318108666), volume = 0.5, source = "Community (re-upload, check)", description = "Electric current sparks: random shutdown fault" },
+	ShortCircuit = { id = rbx(90685318108666), volume = 0.5, source = "Community (re-upload)", description = "Electric current sparks: random shutdown fault" },
 }
 
 local Delivery: { [string]: SoundDef } = {
