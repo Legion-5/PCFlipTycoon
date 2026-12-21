@@ -22,6 +22,12 @@ local function accent(def: PartDef): Color3
 	return BuildLayout.BrandColor[def.brand] or DARK
 end
 
+-- The brand's second colour (the `index`th, round and round), or its main one.
+local function trim(def: PartDef, index: number?): Color3
+	local colors = BuildLayout.BrandTrim[def.brand]
+	return if colors then colors[((index or 1) - 1) % #colors + 1] else accent(def)
+end
+
 local function add(model: Model, name: string, size: Vector3, offset: CFrame, color: Color3, material: Enum.Material?, shape: Enum.PartType?): Part
 	local part = Instance.new("Part")
 	part.Name = name
@@ -86,15 +92,15 @@ builders.Case = function(m, def)
 	add(m, "Front", Vector3.new(size.X, size.Y, 0.08), CFrame.new(0, 0, -size.Z / 2 + 0.04), color, Enum.Material.Metal)
 	add(m, "Rear", Vector3.new(size.X, size.Y, 0.08), CFrame.new(0, 0, size.Z / 2 - 0.04), color, Enum.Material.Metal)
 	add(m, "Interior", Vector3.new(0.02, size.Y - 0.2, size.Z - 0.2), CFrame.new(size.X / 2 - 0.09, 0, 0), DARK)
-	fan(m, CFrame.new(0, size.Y * 0.2, size.Z / 2 - 0.1) * CFrame.Angles(0, -math.pi / 2, 0), 0.8, color)
+	fan(m, CFrame.new(0, size.Y * 0.2, size.Z / 2 - 0.1) * CFrame.Angles(0, -math.pi / 2, 0), 0.8, trim(def))
 	for i = 1, math.min(def.tier, 3) do
 		fan(m, CFrame.new(0, size.Y / 2 - 0.49 - (i - 1) * 0.74, -size.Z / 2 + 0.12)
-			* CFrame.Angles(0, math.pi / 2, 0), 0.68, color)
+			* CFrame.Angles(0, math.pi / 2, 0), 0.68, trim(def))
 	end
 	for _, z in { -0.46, 0.46 } do
 		add(m, "DriveRail", Vector3.new(0.7, 0.68, 0.035), CFrame.new(-size.X / 2 + 0.55, 0.43 - size.Y / 2, 0.6 - size.Z / 2 + z), DARK)
 	end
-	badge(add(m, "Trim", Vector3.new(0.035, 0.13, 0.65), CFrame.new(-size.X / 2, size.Y / 2 - 0.07, 0), color), def)
+	badge(add(m, "Trim", Vector3.new(0.035, 0.13, 0.65), CFrame.new(-size.X / 2, size.Y / 2 - 0.07, 0), trim(def)), def)
 	-- The glass side panel; only visible when the panel is closed.
 	local panel = add(m, "SidePanel", Vector3.new(0.06, size.Y - 0.1, size.Z - 0.1), CFrame.new(-size.X / 2 + 0.03, 0, 0), Color3.fromHex("9FC4D8"), Enum.Material.Glass)
 	panel.Transparency = 1
@@ -113,7 +119,7 @@ builders.Motherboard = function(m, def)
 	add(m, "Heatsink", Vector3.new(0.12, 0.3 * s, 0.55 * s), CFrame.new(-0.07, 0.62 * s, 0.85 * s), accent(def), Enum.Material.Metal)
 	for i = 0, 3 + def.tier do
 		add(m, "VRMFin", Vector3.new(0.08, 0.31 * s, 0.025),
-			CFrame.new(-0.15, 0.62 * s, (0.62 + i * 0.065) * s), METAL, Enum.Material.Metal)
+			CFrame.new(-0.15, 0.62 * s, (0.62 + i * 0.065) * s), if BuildLayout.BrandTrim[def.brand] then trim(def, i + 1) else METAL, Enum.Material.Metal)
 	end
 	badge(add(m, "BoardID", Vector3.new(0.025, 0.14 * s, 0.64 * s), CFrame.new(-0.05, 0.12 * s, 0.53 * s), DARK), def)
 	add(m, "Chipset", Vector3.new(0.1, 0.35 * s, 0.35 * s), CFrame.new(-0.06, -0.75 * s, -0.4 * s), accent(def), Enum.Material.Metal)
@@ -133,7 +139,7 @@ builders.CPU = function(m, def)
 	end
 	if def.includesCooler then
 		add(m, "StockCooler", Vector3.new(0.17, 0.43, 0.43), CFrame.new(-0.16, 0, 0), METAL, Enum.Material.Metal)
-		fan(m, CFrame.new(-0.27, 0, 0), 0.46, accent(def))
+		fan(m, CFrame.new(-0.27, 0, 0), 0.46, trim(def))
 	end
 	badge(add(m, "Mark", Vector3.new(0.01, 0.1, 0.26), CFrame.new(if def.includesCooler then -0.33 else -0.07, 0, 0), accent(def)), def)
 	return body
@@ -148,7 +154,7 @@ builders.Cooler = function(m, def)
 	for i = 1, count do
 		add(m, "Fin", Vector3.new(0.022, width, width), CFrame.new(0.15 - depth * (i - 0.5) / count, 0, 0), METAL, Enum.Material.Metal)
 	end
-	fan(m, CFrame.new(0.13 - depth, 0, 0), width, accent(def))
+	fan(m, CFrame.new(0.13 - depth, 0, 0), width, trim(def))
 	badge(add(m, "Cap", Vector3.new(depth, 0.03, width), CFrame.new(0.15 - depth / 2, width / 2, 0), accent(def)), def, Enum.NormalId.Top)
 	return body
 end
@@ -205,7 +211,7 @@ end
 
 builders.PSU = function(m, def)
 	local body = add(m, "Body", Vector3.new(0.9, 0.55, 0.95), CFrame.new(), accent(def), Enum.Material.Metal)
-	fan(m, CFrame.new(0, 0.29, 0) * CFrame.Angles(0, 0, -math.pi / 2), 0.72, METAL)
+	fan(m, CFrame.new(0, 0.29, 0) * CFrame.Angles(0, 0, -math.pi / 2), 0.72, trim(def))
 	for i = -3, 3 do
 		add(m, "Grille", Vector3.new(0.76, 0.02, 0.02), CFrame.new(0, 0.355, i * 0.1), DARK, Enum.Material.Metal)
 	end

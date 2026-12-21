@@ -31,6 +31,7 @@ export type PartDef = {
 	category: Category,
 	brand: string, -- fictional
 	name: string,
+	tag: string, -- plain English: "mid-range 2014 gaming card"
 	tier: number, -- 1..4
 	baseValue: number, -- dollars at Good condition
 	wattage: number, -- power draw in W (0 for cases and PSUs)

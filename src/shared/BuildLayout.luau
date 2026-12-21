@@ -25,21 +25,36 @@ BuildLayout.BoardSize = table.freeze({
 	ITX = Vector2.new(1.6, 1.6),
 } :: { [string]: Vector2 })
 
--- Brand colours (accents on boards, RAM heat spreaders, GPU shrouds...).
+-- Brand colours: main colour of the part, or of its shroud, spreader or label.
+-- They hint at the kind of company a brand jokes about, without copying anyone's
+-- exact shade (CLAUDE.md).
 BuildLayout.BrandColor = table.freeze({
-	["Toastwell"] = Color3.fromHex("3B6EA8"),
-	["Threadbare"] = Color3.fromHex("B5452F"),
-	["Rainbow Republic"] = Color3.fromHex("1E2430"),
-	["Dragonish"] = Color3.fromHex("8C1D1D"),
-	["Pirate Memory"] = Color3.fromHex("222222"),
-	["DownloadMore"] = Color3.fromHex("2E7D4F"),
-	["Restock Never"] = Color3.fromHex("1F1F1F"),
-	["Driverfire"] = Color3.fromHex("A83232"),
-	["Clickodeath"] = Color3.fromHex("9EA3A8"),
-	["Boomtronic"] = Color3.fromHex("2A2A2A"),
-	["Glass Oven"] = Color3.fromHex("2B2F36"),
-	["Hot Air Inc."] = Color3.fromHex("C9CCD1"),
+	["Toastwell"] = Color3.fromHex("3F87B8"), -- cool blue
+	["Threadbare"] = Color3.fromHex("C8622B"), -- burnt orange
+	["Rainbow Republic"] = Color3.fromHex("1F2F54"), -- navy
+	["Dragonish"] = Color3.fromHex("8C1D1D"), -- dark red
+	["Pirate Memory"] = Color3.fromHex("D9B12F"), -- yellow, on black labels
+	["DownloadMore"] = Color3.fromHex("3566B0"), -- blue
+	["Restock Never"] = Color3.fromHex("6A9F35"), -- leaf green
+	["Driverfire"] = Color3.fromHex("C24634"), -- warm red
+	["Clickodeath"] = Color3.fromHex("6F9464"), -- grey-green
+	["Boomtronic"] = Color3.fromHex("2A2A2A"), -- black
+	["Glass Oven"] = Color3.fromHex("E4E1EA"), -- white
+	["Hot Air Inc."] = Color3.fromHex("C9CCD1"), -- silver
 } :: { [string]: Color3 })
+
+-- Second colours, for fan hubs, trims and fins. Several are used in turn.
+BuildLayout.BrandTrim = table.freeze({
+	["Rainbow Republic"] = {
+		Color3.fromHex("D9534F"),
+		Color3.fromHex("E8C547"),
+		Color3.fromHex("3FA66B"),
+		Color3.fromHex("5B8DD6"),
+	},
+	["Boomtronic"] = { Color3.fromHex("E0972F") }, -- amber
+	["Glass Oven"] = { Color3.fromHex("7650A8") }, -- purple
+	["Hot Air Inc."] = { Color3.fromHex("8A63B8") }, -- light purple
+} :: { [string]: { Color3 } })
 
 -- Case space from the bench's CaseMount: the case is turned so its open side
 -- faces the bench's -Z end, where the build camera looks in from.

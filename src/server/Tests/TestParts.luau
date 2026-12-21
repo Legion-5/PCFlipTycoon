@@ -19,6 +19,7 @@ function TestParts.make(category: Types.Category, fields: { [string]: any }?): P
 		category = category,
 		brand = "Testco",
 		name = `Test {category} {counter}`,
+		tag = "test part",
 		tier = 1,
 		baseValue = 10,
 		wattage = 0,

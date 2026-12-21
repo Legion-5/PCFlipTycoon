@@ -81,9 +81,14 @@ local function categoryName(category: string): string
 	return category
 end
 
--- Key specs of one part, for the detail panel.
+-- "mid-range 2014 gaming card" -> "Mid-range 2014 gaming card"
+local function tagLine(def: Types.PartDef): string
+	return string.upper(string.sub(def.tag, 1, 1)) .. string.sub(def.tag, 2)
+end
+
+-- Tag and key specs of one part, for the detail panel.
 local function specLines(def: Types.PartDef): { string }
-	local lines = {}
+	local lines = { tagLine(def) }
 	local c = def.category
 	if c == "CPU" then
 		table.insert(lines, `Socket {def.socket}`)
@@ -390,7 +395,7 @@ local def: AppTypes.AppDef = {
 				for _, partId in view.partIds do
 					local partDef = PartCatalog.get(partId)
 					if partDef then
-						table.insert(infoLines, `- {PartCatalog.displayName(partDef)} ({partDef.category})`)
+						table.insert(infoLines, `{partDef.category}: {partDef.name}`)
 					end
 				end
 			else
@@ -565,6 +570,7 @@ local def: AppTypes.AppDef = {
 				BackgroundTransparency = 1,
 				Size = UDim2.new(1, -(textLeft + 110), 0, 24),
 				Position = UDim2.fromOffset(textLeft, 40),
+				ClipsDescendants = true, -- the tag gives way on narrow screens
 				Parent = row,
 			}, { Components.list(Enum.FillDirection.Horizontal, 10) })
 			local condition = Retro.label({
@@ -594,6 +600,19 @@ local def: AppTypes.AppDef = {
 			age.AutomaticSize = Enum.AutomaticSize.X
 			age.Parent = sub
 			ageLabels[view.id] = age
+			local partDef = if view.kind == "Part" then PartCatalog.get(view.partIds[1] or "") else nil
+			if partDef then
+				local tag = Retro.label({
+					name = "Tag",
+					text = tagLine(partDef),
+					size = UDim2.fromOffset(0, 24),
+					textSize = Retro.SmallText,
+					color = dimColor,
+					layoutOrder = 4,
+				})
+				tag.AutomaticSize = Enum.AutomaticSize.X
+				tag.Parent = sub
+			end
 			Retro.label({
 				name = "Price",
 				text = Format.money(view.price),

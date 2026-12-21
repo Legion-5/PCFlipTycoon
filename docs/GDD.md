@@ -212,6 +212,7 @@ export type PartDef = {
     category: Category,
     brand: string,         -- fictional
     name: string,
+    tag: string,           -- "mid-range 2014 gaming card"
     tier: number,          -- 1..4
     baseValue: number,     -- dollars at Good condition
     wattage: number,       -- power draw in W; 0 for cases and PSUs
@@ -241,24 +242,27 @@ Only valid properties per category are set; the rules engine (6.5) reads these f
 ### 6.2 Brands (fictional parodies, approved 2026-12-20; naming rule updated 2026-12-20)
 Each brand jokes about a reputation. Names follow the rule in CLAUDE.md: real-world **patterns**, never real names, near-misspellings, sound-alikes, logos or real model numbers.
 
-**Proposed naming (one sample per category; waiting for the owner's OK, not in the game yet).** The approved brand names stay; models, colours and tags change.
+All 67 parts are named this way (approved and rolled out 2026-12-21; `PartCatalog.luau` has the full list). `PartCatalog_Test` refuses real brand words and a list of real model numbers, and checks that names match the specs.
 
-| Category | Brand | Colour hint | Pattern | Now | Proposed sample | Tag |
-|---|---|---|---|---|---|---|
-| CPU | Toastwell | cool blue | T3 / T5 / T7 + four digits, K = fast | Corestack C7 | **T7-3780** | high-end 2012 quad-core |
-| CPU | Threadbare | burnt orange | cores + series number | Octa O-800 | **Bulk 8-Core 8290** | many-core 2012 budget chip |
-| Motherboard | Rainbow Republic | navy, multicolour trim | chipset letter + number + size | Ridge Pro | **Z95 Pro ATX** | enthusiast 2014 board |
-| RAM | Pirate Memory | black and yellow | line + size + DDR speed | 4 GB DDR3 | **Cutlass 4GB DDR3-1600** | everyday 2012 gaming RAM |
-| GPU | Restock Never | leaf green | RN + series number + memory | Tempest 760 | **RN 965 4GB** | mid-range 2014 gaming card |
-| GPU | Driverfire | warm red | D5 / D7 / D9 + number + memory | Blaze 56 | **D9 385 8GB** | power-hungry 2015 gaming card |
-| Storage | Clickodeath | grey and green | line + size + type | Spinner 500 GB HDD | **Spinner 500GB 7200RPM** | basic 2010 hard drive |
-| PSU | Boomtronic | black and amber | wattage + rating | Prime 650 W | **BT-650 650W Bronze** | solid 2013 gaming supply |
-| Case | Glass Oven | white and purple | GO + number + feature | Midi Tower | **GO-410 Window** | plain 2012 mid tower |
-| Cooler | Hot Air Inc. | silver and purple | line + fan size | Tower 120 | **Huff 120 Tower** | popular 2011 budget cooler |
+| Category | Brand | Colours | Pattern | Example | Tag |
+|---|---|---|---|---|---|
+| CPU | Toastwell | cool blue | T3 / T5 / T7 + four digits, K = fast (Duet = older) | T7-3780 | high-end 2012 quad-core |
+| CPU | Threadbare | burnt orange | Bulk + core count + four digits | Bulk 8-Core 8290 | many-core 2012 budget chip |
+| Motherboard | Rainbow Republic | navy, multicolour fins | chipset letter + number + line + size | Z95 Pro ATX | enthusiast 2014 board |
+| Motherboard | Dragonish | dark red | chipset letter + number + line + size | B155 Gaming ATX | gaming 2015 board |
+| RAM | Pirate Memory | yellow, black label | Cutlass + size + DDR speed | Cutlass 4GB DDR3-1600 | everyday 2012 gaming RAM |
+| RAM | DownloadMore | blue | Buffer + size + DDR speed | Buffer 8GB DDR3-1600 | roomy 2013 gaming RAM |
+| GPU | Restock Never | leaf green | RN + series number + memory | RN 975 4GB | mid-range 2014 gaming card |
+| GPU | Driverfire | warm red | D5 / D7 / D9 + number + memory | D9 388 8GB | power-hungry 2015 gaming card |
+| Storage | Clickodeath | grey-green label | Spinner (HDD) or Swift (SSD) + size + type | Spinner 500GB 7200RPM | basic 2010 hard drive |
+| PSU | Boomtronic | black, amber fan | BT + wattage + rating | BT-650 650W Bronze | solid 2013 gaming supply |
+| Case | Glass Oven | white, purple trim | GO + number + feature | GO-410 Window | plain 2012 mid tower |
+| Case | Hot Air Inc. | silver, purple trim | Vent + number + feature | Vent 240 Airflow | breezy 2013 compact case |
+| Cooler | Hot Air Inc. | silver, purple fan | Huff + fan size + type | Huff 120 Tower | popular 2011 budget cooler |
 
-"80+" is a certification trademark, so PSUs say only "Bronze" or "Gold". Ids stay the same.
+"80+" is a certification trademark, so PSUs say only "Bronze" or "Gold". Every part has a `tag` with its year, shown in KerbSide.
 
-**Current brands**
+**The brands**
 - CPUs: **Toastwell** (runs hot), **Threadbare** (endless cores, budget feel). Model names are invented.
 - Motherboards: **Rainbow Republic** (RGB on everything), **Dragonish** (gamer-dragon branding).
 - RAM: **Pirate Memory**, **DownloadMore** ("download more RAM").
@@ -276,28 +280,28 @@ Prices follow real used prices from December 2026; sources and estimates are in 
 
 | Category | Count | Tier 1 → tier 4 range | Notes |
 |---|---|---|---|
-| CPU | 14 | Duet D2-210 $6 / perf 18 → Octa O-900X $62 / perf 94 | Tier 1–2 ship with a stock cooler. Built-in graphics: Duet D2-210, Bi B-120, Corestack C5 / C7 / C9 |
-| Motherboard | 11 | Harbor 2 (DDR2, 2 slots, mATX) $30 → Summit (CR3, DDR4) $110 | |
+| CPU | 14 | Duet D7350 $6 / perf 18 → Bulk 8-Core 9390 $62 / perf 94 | Tier 1–2 ship with a stock cooler. Built-in graphics: Duet D7350, Bulk 2-Core 2190, T7-2750, T7-3780, T7-4890K |
+| Motherboard | 11 | G42 Basic (DDR2, 2 slots, mATX) $30 → X98 Deluxe (CR3, DDR4) $110 | |
 | RAM | 9 | 1 GB DDR2 $3 → 16 GB DDR4 $90 | per stick |
-| GPU | 8 | Glow 12 $14 → Cyclone X $84 / 290 mm / 250 W | Zephra Breeze/Gale/Tempest/Cyclone, Brightline Glow/Flare/Blaze/Nova |
-| Storage | 7 | Spinner 80 GB HDD $5 → Swift 1 TB SSD $75 | |
-| PSU | 7 | Basic 300 W $10 → Apex 850 W $50 | |
-| Case | 6 | Beige Box (mATX, 200 mm GPU) $10 → Titan (ATX, 360 mm) $70 | |
-| Cooler | 5 | Stock Fan AX $4 → Glacier 240 $45 | |
+| GPU | 8 | D5 215 $14 → RN 985 X $84 / 290 mm / 250 W | Restock Never RN, Driverfire D5/D7/D9 |
+| Storage | 7 | Spinner 80GB $5 → Swift 1TB SSD $75 | |
+| PSU | 7 | BT-300 $10 → BT-850 Gold $50 | |
+| Case | 6 | GO-110 Office (mATX, 200 mm GPU) $10 → Vent 910 (ATX, 360 mm) $70 | |
+| Cooler | 5 | Boxed Fan AX $4 → Huff 240 Liquid $45 | |
 
 Examples:
 
 | id | category | name | tier | base | W | socket | RAM | perf | rarity |
 |---|---|---|---|---|---|---|---|---|---|
-| cpu_quorin_duet_d210 | CPU | Duet D2-210 | 1 | 6 | 65 | SKT-AX1 | – | 18 | Common |
-| cpu_quorin_quadline_q9 | CPU | Quadline Q9 | 2 | 15 | 95 | SKT-AX1 | – | 46 | Uncommon |
-| cpu_halvex_tri_t300 | CPU | Tri T-300 | 2 | 12 | 95 | SKT-BR2 | – | 42 | Uncommon |
-| mb_ostrava_harbor2 | Motherboard | Harbor 2 | 1 | 30 | 15 | SKT-AX1 | DDR2×2 | – | Common |
-| ram_dynamo_2g_ddr2 | RAM | 2 GB DDR2 | 1 | 6 | 4 | – | DDR2 | 10 | Common |
-| gpu_zephra_breeze220 | GPU | Breeze 220 | 1 | 18 | 49 | – | – | 22 | Common |
-| psu_voltic_350 | PSU | Basic 350 W | 1 | 12 | 0 | – | – | – | Common |
+| cpu_quorin_duet_d210 | CPU | Duet D7350 | 1 | 6 | 65 | SKT-AX1 | – | 18 | Common |
+| cpu_quorin_quadline_q9 | CPU | T5-2580 | 2 | 15 | 95 | SKT-AX1 | – | 46 | Uncommon |
+| cpu_halvex_tri_t300 | CPU | Bulk 3-Core 3290 | 2 | 12 | 95 | SKT-BR2 | – | 42 | Uncommon |
+| mb_ostrava_harbor2 | Motherboard | G42 Basic mATX | 1 | 30 | 15 | SKT-AX1 | DDR2×2 | – | Common |
+| ram_dynamo_2g_ddr2 | RAM | Cutlass 2GB DDR2-800 | 1 | 6 | 4 | – | DDR2 | 10 | Common |
+| gpu_zephra_breeze220 | GPU | RN 225 1GB | 1 | 18 | 49 | – | – | 22 | Common |
+| psu_voltic_350 | PSU | BT-350 350W | 1 | 12 | 0 | – | – | – | Common |
 
-The cheapest complete PC (Beige Box + Harbor 2 + Duet D2-210 + 2 GB DDR2 + 80 GB HDD + 300 W) is $67 of parts at Good condition (needs 110 W with headroom). Unlock levels: tier 1 at L1, tier 2 at L3, tier 3 at L6, tier 4 at L9, the same for every category.
+The cheapest complete PC (GO-110 Office + G42 Basic + Duet D7350 + 2GB DDR2 + Spinner 80GB + BT-300) is $67 of parts at Good condition (needs 110 W with headroom). Unlock levels: tier 1 at L1, tier 2 at L3, tier 3 at L6, tier 4 at L9, the same for every category.
 
 ### 6.4 Junk PCs
 A junk PC is a **listing kind** whose content is a list of `PartInstance` (see 6.6). Each junk PC has at least one **deliberate gap** (missing RAM, or missing PSU). Parts inside are tier 2 at most and never above the player's level. Example: "Tower PC, DDR3 board + CPU + PSU, **no RAM**, Poor condition, $64, rated 3.5★". The tutorial's junk PC is a fixed listing whose RAM stick ships loose in the same box, so the player can finish the tutorial on the starting $150 with money left over.
@@ -613,7 +617,7 @@ Key starting values (*tune*):
 - (M5) Build mode starts with the **Build** prompt (keyboard B, gamepad L1, so it never clashes with E prompts on a bench box) and seats you on the bench stool; leaving the stool ends it. The build camera looks into the case from the end of the bench, so the seated player stays in view.
 - (M5) A junk PC (large box) opened while the bench is empty goes straight onto the bench as a build with only its missing part to add; otherwise it unboxes as loose parts.
 - (2026-12-20, owner) Levels unlock tiers, not categories. The old gates (case and cooler L2, GPU L3, junk PCs L4) left new players without a case, so no PC could be finished.
-- (2026-12-20) **Built-in graphics:** the cheaper tier 1 CPU of each brand (Duet D2-210, Bi B-120) boots without a card; the faster ones (D2-240, B-150) and all tier 2 CPUs need one. A first PC is cheap and simple, and a graphics card is the first real upgrade. Toastwell brings built-in graphics back from tier 3; Threadbare never does.
+- (2026-12-20) **Built-in graphics:** the cheaper tier 1 CPU of each brand (Duet D7350, Bulk 2-Core 2190) boots without a card; the faster ones (T3-2150, Bulk 2-Core 2290) and all tier 2 CPUs need one. A first PC is cheap and simple, and a graphics card is the first real upgrade. Toastwell brings built-in graphics back from tier 3; Threadbare never does.
 - (M6) A PC with a `RandomShutdown` fault **always** fails its test. At a 35 % chance per boot, a faulty PC would usually pass, and the player would only learn about it from an angry buyer.
 - (M6) A test counts only if it runs to the end. Powering off, opening the panel or leaving the bench cancels it, and changing any part clears the last result.
 - (M6) The game never names the faulty part. The monitor and the Diagnostics app describe the symptom and which parts to suspect.

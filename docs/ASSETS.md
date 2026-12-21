@@ -41,6 +41,8 @@ Each catalog part has `iconKey = "Part_<Category>"` (`src/shared/PartCatalog.lua
 
 | JunkPC | marketplace junk-PC listings | 128×128 | grey tile "PC" | same icon set | placeholder | |
 
+Brand colours for icons and models are in `BuildLayout.BrandColor` and `BrandTrim` (they hint at real companies; never copy a real logo or exact shade).
+
 Optional later: per-tier tints (via `ImageColor3`, no extra assets).
 
 ## Images: planned (later milestones, listed early so batches can be planned)

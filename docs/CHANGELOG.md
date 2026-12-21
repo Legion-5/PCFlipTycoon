@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-21 · Recognizable part names (Legion, on the Mac)
+- **All 67 parts renamed** after real naming patterns, like T7-3780, RN 975 4GB and Cutlass 4GB DDR3-1600. Brands, specs, prices and part ids are unchanged, so saves carry over.
+- Two approved samples changed because they matched real laptop chips: RN 965 → **RN 975**, D9 385 → **D9 388**.
+- **Tags:** every part has one, like "mid-range 2014 gaming card". KerbSide shows it in the list and the details.
+- **Colours:** new brand colours, plus second colours for fans, trims and board fins (`BuildLayout.BrandTrim`).
+- Junk PC contents now read "Motherboard: P46 Plus ATX", without the brand, so lines fit.
+- **Tests:** real model numbers and more brand words are refused, names must match specs, and names and tags are checked. 100/100 passed in Studio Play, no errors or warnings. KerbSide and one part of most brands checked by eye.
+- **Owner playtest:** browse KerbSide and read the names out loud: does any sound too close to a real product? Look at your PC on the bench in its new colours.
+
 ## 2026-12-20 · Guaranteed stock and real used prices (Legion, on the Mac)
 Owner playtest feedback after M3.
 - **Guaranteed stock:** every feed always holds a working, fairly priced tier 1 listing in all eight categories, at every level. A sold, taken or expired listing is replaced at once. Coolers went from about 1 to 2 per feed.

@@ -90,14 +90,62 @@ return function(t: RunUnitTest.Context)
 			"intel", "amd", "nvidia", "geforce", "radeon", "ryzen", "pentium", "celeron", "athlon", "phenom",
 			"xeon", "corsair", "kingston", "seagate", "western digital", "samsung", "asus", "msi", "gigabyte",
 			"evga", "cooler master", "noctua", "nzxt", "crucial", "hynix", "sapphire", "zotac", "antec", "thermaltake",
-			"gtx", "rtx", "core i", "hd 5", "hd 7", "r9 ",
+			"gtx", "rtx", "core i", "hd 5", "hd 7", "r9 ", "r7 ", "r5 ", "80+", "80 plus", "vengeance", "hyperx",
+			"ballistix", "barracuda", "hyper 212", "nvme evo", "i3-", "i5-", "i7-", "fx-", "aorus", "tomahawk",
 		}
 		for _, def in all do
-			local text = string.lower(def.brand .. " " .. def.name)
+			local text = string.lower(def.brand .. " " .. def.name .. " " .. def.tag)
 			for _, word in banned do
 				if string.find(text, word, 1, true) then
 					error(`{def.id} contains "{word}"`)
 				end
+			end
+		end
+	end)
+
+	-- CLAUDE.md: patterns may look familiar, but the numbers must not be real ones.
+	-- These are real desktop and laptop models close to our series.
+	t.test("no real model numbers", function()
+		local real = {
+			CPU = {
+				"2100", "2105", "2120", "2125", "2130", "2300", "2310", "2320", "2380", "2390", "2400", "2405", "2450", "2500",
+				"2550", "2600", "2700", "3450", "3470", "3475", "3550", "3570", "3770", "3820", "3930", "3960", "3970", "4570",
+				"4590", "4670", "4690", "4770", "4771", "4790", "4820", "4930", "4960", "5775", "5820", "5930", "5960", "6600",
+				"6700", "4100", "4130", "4170", "4300", "4320", "4350", "6100", "6200", "6300", "6350", "8120", "8150", "8300",
+				"8320", "8350", "8370", "9370", "9590", "7300", "7400", "7500", "7600", "8400", "8500", "8600",
+			},
+			GPU = {
+				"210", "220", "240", "250", "260", "275", "280", "285", "290", "295", "370", "380", "390", "395", "385", "255",
+				"265", "270", "650", "660", "670", "675", "680", "750", "760", "765", "770", "780", "950", "960", "965", "970", "980",
+			},
+			Motherboard = {
+				"G31", "G33", "G41", "G43", "G45", "P35", "P43", "P45", "H55", "H57", "H61", "H67", "H77", "H81", "H87", "H97",
+				"B75", "B85", "B150", "B250", "P67", "Z68", "Z75", "Z77", "Z87", "Z97", "Z170", "X58", "X79", "X99", "A55", "A58",
+				"A68", "A75", "A78", "A85", "A88",
+			},
+		}
+		for category, numbers in real do
+			for _, def in byCat(category) do
+				for word in string.gmatch(def.name, "%w+") do
+					local core = if category == "CPU" then string.match(word, "%d%d%d%d") or word else word
+					if table.find(numbers, core) then
+						error(`{def.id}: {def.name} uses the real model number {core}`)
+					end
+				end
+			end
+		end
+	end)
+
+	t.test("every part has its own name and a short tag", function()
+		local names: { [string]: string } = {}
+		for _, def in all do
+			local name = PartCatalog.displayName(def)
+			if names[name] then
+				error(`{def.id} and {names[name]} are both called {name}`)
+			end
+			names[name] = def.id
+			if #def.tag < 8 or #def.tag > 32 or not string.find(def.tag, "20%d%d") then
+				error(`{def.id}: tag "{def.tag}" should be short and name a year`)
 			end
 		end
 	end)
@@ -114,14 +162,17 @@ return function(t: RunUnitTest.Context)
 				expect.truthy(table.find(PartCatalog.Sockets, def.socket or ""))
 				expect.truthy(def.ramType ~= nil and (def.ramSlots or 0) >= 1 and (def.sataPorts or 0) >= 1)
 				expect.truthy(def.formFactor ~= nil)
+				expect.contains(def.name, def.formFactor :: string)
 			elseif c == "RAM" then
 				expect.truthy(def.ramType ~= nil and def.perf > 0 and (def.capacityGb or 0) > 0)
+				expect.contains(def.name, `{def.capacityGb}GB {def.ramType}`)
 			elseif c == "GPU" then
 				expect.truthy((def.lengthMm or 0) > 0 and def.perf > 0)
 			elseif c == "Storage" then
 				expect.truthy((def.capacityGb or 0) > 0)
 			elseif c == "PSU" then
 				expect.truthy((def.outputWatts or 0) > 0)
+				expect.contains(def.name, `{def.outputWatts}W`)
 				expect.equal(def.wattage, 0)
 			elseif c == "Case" then
 				expect.truthy(def.formFactor ~= nil and (def.maxGpuLengthMm or 0) > 0)
