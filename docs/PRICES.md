@@ -99,7 +99,7 @@
 | First purchase | 0:31 | 0:31 | under 1:00 |
 | First PC sold | 1:57 | 1:57 | within about 5:00 |
 | Level 6 (tier 3) | 39:01 | 24:43 | |
-| Seventh sale | about 28 min | 26:06 | garage at 25–35 min, with level 6 |
+| Seventh sale | not measured (sixth: 24:40) | 26:06 | garage at 25–35 min, with level 6 |
 | Level 9 (tier 4) | 91:12 | 51:00 | |
 | Takings, minutes 15–30 | $391 | $432 | |
 | Takings, minutes 60–75 | $531 | $903 | grows with the tiers |
