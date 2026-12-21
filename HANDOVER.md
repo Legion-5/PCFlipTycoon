@@ -14,6 +14,18 @@ The game itself lives in a Roblox group's Team Create place. The code lives in t
 | Field | Value |
 |---|---|
 | Last updated | 2026-12-20 |
+| Handed over by | Nobody: **not a handover** |
+| Handed to | Nobody |
+| Currently working | **Partner (macOS), since 2026-12-20. NOT FINISHED, AWAY FOR A BIT. Do not continue or start anything until Partner hands over.** |
+| Rojo connected by | Partner (macOS), since 2026-12-20. **Do not connect Rojo.** |
+| Done and tested | M1–M4, custom prompt cards, **M5.1** (parody brands) and **M5.2** (build mode: sit at the bench, install/remove, close panel, junk PCs onto the bench). Unit tests: 71/71. |
+| In progress | **M5, paused by Partner after 5.2.** Partner is making their own changes next, then resumes 5.3 (real-looking parts) and 5.4 (multi-step installs). |
+| Next step | **Wait for Partner.** Nobody else should pick up M5 or start M6. |
+| Open items | Studio place must be saved (stool Seat, Build prompt, removed decorative case). Phone and controller untested for the PC, prompts and build mode. See `docs/KNOWN_ISSUES.md`. |
+| Notes for the next person | If you open the project before Partner hands over: read only, don't edit the Studio place, don't run Rojo, don't push. |
+
+---|---|
+| Last updated | 2026-12-20 |
 | Handed over by | Partner (macOS) |
 | Handed to | Legion (Windows) |
 | Currently working | Partner (macOS), since 2026-12-20 (took M5 back; Legion confirmed not working) |

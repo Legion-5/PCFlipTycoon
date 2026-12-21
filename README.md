@@ -17,6 +17,8 @@ A Roblox tycoon about buying used PC parts, building PCs and flipping them (earl
 
 ## Progress
 
+> ⚠️ **Paused, not finished (2026-12-20).** Partner (macOS) is mid-way through M5 and away for a bit. **Nobody should continue or start anything** until Partner hands over in `HANDOVER.md`.
+
 Last updated: 2026-12-20 by Partner (macOS)
 
 | # | Milestone | Status | Notes |
@@ -27,7 +29,7 @@ Last updated: 2026-12-20 by Partner (macOS)
 | M2 | Part catalog and inventory | ✅ Done | 67 parts, valuation, compatibility rules |
 | M3 | In-game PC and KerbSide marketplace | ✅ Done | Bedroom, KerbOS desktop, marketplace, Bank |
 | M4 | Delivery and boxes | ✅ Done | Doorbell, carry, open at the bench, trash |
-| M5 | Building and compatibility | 🟨 In progress | 5.1 brands + 5.2 build core done; 5.3 parts, 5.4 multi-step next |
+| M5 | Building and compatibility | 🟨 In progress (paused by Partner) | 5.1 brands + 5.2 build core done; 5.3 parts, 5.4 multi-step next |
 | M6 | Testing / POST | ⬜ | |
 | M7 | Listings, offers and negotiation | ⬜ | |
 | M8 | Progression and onboarding | ⬜ | |
