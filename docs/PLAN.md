@@ -111,32 +111,7 @@ Power On sequence (beep, fans, BIOS screen, benchmark counter), fault symptoms (
 
 My Listings with the asking-price slider and market tick, listing slots and expiry, offer timers by price ratio, five buyer types with hidden patience, Accept / Counter / Decline, scammer lesson, NPC pickup walk, cash popup, rating update, offline offers with caps.
 
-## M7.5 · Phone — 📋 PROPOSED, waiting for the owner's OK
-Owner request 2026-12-21. Replaces U1 in `docs/UPDATES.md`; story messages (Aunt Rosa, suppliers) still come with U2 and U3.
-
-**Opening it:** B on keyboard, D-pad Up on gamepad, a phone button on the left rail (all devices). One `Phone` action in `Config.Input`, like sprint. The same key, or Back, closes it.
-- **Key clash:** the bench's Build prompt uses B today. It moves to **R** (gamepad stays L1).
-
-**How it behaves:** a modern handset (HUD style) slides up at the bottom right; on phones it fills the height. You can walk around with it open. It also opens in build mode, so you can answer a buyer mid-build. It stays shut at the desk PC, while carrying a box and during a repair minigame.
-
-**Home screen:** clock, cash, app icons with badges, and:
-
-| App | What it does |
-|---|---|
-| Messages | Buyer chats, same as on the desk PC |
-| Offers | Open offers as cards, best first: Accept, Ask for more, Decline |
-| My Listings | What's for sale: price, take down, relist, sell something |
-| Bank | Balance and recent transactions |
-| Notifications | The last 20: deliveries, offers, listings that ended, reviews, scams. Tap one to open the right app |
-| KerbSide | Greyed out: "Level 7". See the shopping upgrade |
-
-A banner slides in and the phone buzzes when something arrives while it's closed. This replaces most toasts.
-
-**Rules:** selling and answering offers now work anywhere on your own plot. Buying still needs the desk PC. The server checks both.
-
-**Build order:** 1) input, handset and home screen; 2) shared logic, so the phone and desk apps can't drift apart, then Offers, Messages, My Listings; 3) Bank, Notifications (`PhoneService`, saved, capped at 20) and banners; 4) phone sizes, controller, playtest.
-
-**Later: shopping app upgrade.** "KerbSide Mobile" unlocks at **level 7**, between tier 3 (L6) and tier 4 (L9), where no reward exists yet. Same feed and prices as the desk PC, so it saves walking and isn't a second shop.
+_M7.5 Phone: postponed by the owner on 2026-12-21. The plan is in `docs/UPDATES.md` (U1). Until then the Build prompt stays on B, and selling stays at the desk PC._
 
 ## M7.6 · Repair — 📋 PROPOSED, waiting for the owner's OK
 Owner request 2026-12-21: gives a reason to buy Poor and Broken parts.

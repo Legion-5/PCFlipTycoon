@@ -169,6 +169,7 @@ A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds
   - L3: tier 2 parts (106 XP, about the first sale)
   - L5: Garage unlock prerequisite (also needs rating ≥ 3.5★ and 6 sales)
   - L6: tier 3 parts (460 XP, soon after the garage); lots (Stage 2)
+  - L7 (later, with the phone in U1): "KerbSide Mobile", a phone upgrade to shop from anywhere. Same feed and prices as the desk PC.
   - L9: tier 4 parts; supplier prerequisite
   - M13 checks these timings; change them in `Config.Catalog.UnlockLevelByTier`.
 - Seller Rating and XP are separate: XP is for unlocks; rating is for trust and offers.
