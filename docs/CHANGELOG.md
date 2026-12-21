@@ -25,6 +25,8 @@
 - `GetInventory` spam: 3 answered, the rest rejected.
 - Test parts removed afterwards; your save is back to 0 parts and $150. Console clean apart from one deliberate debug warning.
 
+**Owner playtest (2026-12-20):** passed. Unit tests run from the Server command bar: 53/53 pass. Sprint works on keyboard (controller and mobile not reported).
+
 **How to playtest M2** (there's no inventory screen yet, so this uses the Server command bar during Play)
 1. Play. In the Server command bar: `print(require(game.ServerScriptService.Server.Tests.RunUnitTest)())` → the Output should end with `[SUMMARY] 53 run, 53 passed, 0 failed`.
 2. `local p = game.Players:GetPlayers()[1]; print(game.ServerScriptService.Server.DebugHook:Invoke("grantPart", p.UserId, "cpu_quorin_duet_d210", "Good"))` prints a part id.

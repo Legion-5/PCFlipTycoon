@@ -6,6 +6,13 @@ The design is in `docs/GDD.md`. Milestones follow the order in CLAUDE.md. After 
 
 ---
 
+## Handoff (2026-12-20)
+The owner is handing the next milestone to the collaborator, working from his own computer.
+
+- **Done and tested:** M1 (skeleton and saving), M1.5 (sprint) and M2 (part catalog and inventory). Owner playtests passed; details and test steps are in `docs/CHANGELOG.md`.
+- **Next: M3, the in-game PC and KerbSide marketplace. Not started.** See the M3 section below and GDD §5.1 and §8.
+- **Before starting:** pull the latest from GitHub; read `CLAUDE.md`, the GDD and `docs/KNOWN_ISSUES.md`. Run the unit tests during Play (`require(game.ServerScriptService.Server.Tests.RunUnitTest)()`) and make sure Rojo has synced before pressing Play. Building blocks ready for M3: `PartCatalog`, `Valuation`, `Compatibility`, `InventoryService`, `WalletService`, `InventoryController`, and `MovementController.blockSprint("PC")` for while the PC is open.
+
 ## M0 · Project setup and design docs — ✅
 - ✅ CLAUDE.md committed (`e8c97d2`), launcher .bat files committed (`41b56b6`)
 - ✅ Existing place inspected (empty Baseplate template plus Rojo stub scripts)
@@ -31,7 +38,7 @@ The design is in `docs/GDD.md`. Milestones follow the order in CLAUDE.md. After 
 ## M1.5 · Sprint (owner request before M2) — ✅ built and self-tested
 `Config.Movement`, `Gameplay` input context (`SprintHold` LeftShift, `SprintToggle` ButtonL3 + touch button), `MovementController` (speed/FOV tweens, `blockSprint`, server `SprintBlocked` attribute), mobile SPRINT button above the jump button, Shift Lock disabled in StarterPlayer. Strict `luau-lsp` check now runs clean on `src/` (Vendor excluded).
 
-## M2 · Part catalog and inventory — ✅ built and self-tested (waiting for the owner's report)
+## M2 · Part catalog and inventory — ✅ (owner playtest passed 2026-12-20: 53/53 unit tests in the Server command bar)
 1. ✅ `PartCatalog` with 67 Stage 1–3 parts (8 categories, tiers 1–4, fictional brands per GDD §6.2, sockets AX1 / BR2 / CR3). Unlock levels come from `Config.Catalog`.
 2. ✅ `Types`: Category, Rarity, FormFactor, RamType, Fault, PartDef, PartInstance (+ `revealed`, `acquiredAt`), client-safe `PartView`.
 3. ✅ `Valuation` (pure): condition multipliers, part value, PC value (build bonus, case premium, market noise, hidden-fault penalty), RAM perf cap, benchmark score. Tunables in `Config.Valuation`.

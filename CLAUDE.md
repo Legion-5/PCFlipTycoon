@@ -77,10 +77,33 @@ First-time players get a guided, skippable tutorial with arrow beams and highlig
 - No errors or warnings in the output during a full playthrough. Handle players leaving mid-action, server shutdowns and missing data cleanly.
 - Performance: use events instead of per-frame loops where possible, and clean up every connection with a Trove/Maid pattern.
 
+## Art and audio assets (ForgeGUI): conserve credits
+We have a ForgeGUI account (AI asset generator: icons, GUI art, thumbnails, sound effects, music, 3D models). Its credits are limited and cost real money, so treat every generation as expensive.
+
+When to use it
+- NOT before the core loop works. Until the "art and audio pass" milestone, use placeholders only (Parts, simple Frames, text labels, solid-color icons). The one exception: a single style test (one asset) when I ask for it.
+- Use it only for assets players actually see and where quality matters: marketplace part icons, the in-game PC's app icons/wallpaper, key HUD icons (cash, rating, XP), the game icon and thumbnails, and sounds that can't be found for free.
+- Don't use it for anything a free source covers. Order of preference for every asset: 1) something already in our ForgeGUI personal library or project (search it first), 2) the free Roblox Creator Store / Toolbox (sounds especially), 3) ForgeGUI's public library search, 4) a new ForgeGUI generation, last.
+- 3D models are the most expensive: none in Stages 1–3 unless I approve a specific one (e.g. a hero PC case model).
+
+How to spend
+- Keep docs/ASSETS.md as the single list of art and audio needs: for each, what it's for, size, source chosen (free / library / generate), status, and the final asset ID. Write every needed asset there first; never generate ad hoc mid-milestone.
+- Lock a style first: create one ForgeGUI style for the game (clean, readable, slightly retro-tech, consistent palette from the Theme module) and generate ONE test asset with it. Show me, wait for my OK, then reuse that same style for everything so nothing has to be regenerated for being off-style.
+- Batch: generate in small, planned batches from ASSETS.md (e.g. all CPU icons together), not one-offs.
+- Before ANY paid ForgeGUI call, tell me what you'll generate, how many, and the estimated credit cost, and wait for my OK. Search, listing, status and style-reading calls are fine without asking.
+- Never regenerate or "try another version" without asking. If a result is close, tweak it in Studio (color, crop, UIGradient, ImageColor3) instead of regenerating. Never retry a job whose outcome is unknown.
+- Prefer one sprite sheet / icon set generation over many single icons when ForgeGUI supports it.
+- If ForgeGUI reports insufficient credits, stop all paid calls and tell me.
+- If the ForgeGUI tools aren't available in your session, don't stall: add the requests to docs/ASSETS.md with ready-to-use prompts and keep building with placeholders; I'll generate them.
+
+Uploading
+- The game is owned by a Roblox group, so images and sounds must be uploaded under the group (or be public Creator Store assets), or they may not load in game. Record every final asset ID in ASSETS.md and in the relevant Config module (SoundConfig, an IconConfig, etc.), never hard-coded in scripts.
+
 ## How to work
 1. First: commit this CLAUDE.md and push it. Then inspect the existing place through the Studio MCP and report what you find.
 2. Before writing game code, write docs/GDD.md (systems, data schemas, list of UI screens, economy tables, unlock flow) and docs/PLAN.md with numbered milestones. Ask me about anything unclear, and wait for my OK.
-3. Build one milestone at a time, in this order: project skeleton and saving, part catalog and inventory, in-game PC and marketplace, delivery and boxes, building and compatibility, testing/POST, listings, offers and negotiation, progression and onboarding, Garage, suppliers, a polish pass, the balance simulation.
+3. Build one milestone at a time, in this order: project skeleton and saving, part catalog and inventory, in-game PC and marketplace, delivery and boxes, building and compatibility, testing/POST, listings, offers and negotiation, progression and onboarding, Garage, suppliers, an art and audio pass (ForgeGUI, following the credit rules above), a polish pass, the balance simulation.
 4. After each milestone: playtest it yourself through the Studio MCP where you can, fix what you find, summarize what changed, give me exact steps to playtest it, commit and push, then STOP until I report back.
 5. Keep docs/CHANGELOG.md and docs/KNOWN_ISSUES.md up to date, and mark in docs/PLAN.md which milestones are done, so whichever of us opens the next session knows where things stand.
 6. If something is unclear mid-build, choose whatever feels best to a typical Roblox player and note the choice in the GDD.
+7. Whenever a milestone adds something that will need real art or sound, add it to docs/ASSETS.md as you go (with placeholder in use), so the art and audio pass is one planned batch.
