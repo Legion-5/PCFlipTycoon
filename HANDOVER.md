@@ -14,39 +14,10 @@ The game itself lives in a Roblox group's Team Create place. The code lives in t
 | Field | Value |
 |---|---|
 | Last updated | 2026-12-20 |
-| Handed over by | Nobody: **not a handover** |
-| Handed to | Nobody |
-| Currently working | **Partner (macOS), since 2026-12-20. NOT FINISHED, AWAY FOR A BIT. Do not continue or start anything until Partner hands over.** |
-| Rojo connected by | Partner (macOS), since 2026-12-20. **Do not connect Rojo.** |
-| Done and tested | M1–M4, custom prompt cards, **M5.1** (parody brands) and **M5.2** (build mode: sit at the bench, install/remove, close panel, junk PCs onto the bench). Unit tests: 71/71. |
-| In progress | **M5, paused by Partner after 5.2.** Partner is making their own changes next, then resumes 5.3 (real-looking parts) and 5.4 (multi-step installs). |
-| Next step | **Wait for Partner.** Nobody else should pick up M5 or start M6. |
-| Open items | Studio place must be saved (stool Seat, Build prompt, removed decorative case). Phone and controller untested for the PC, prompts and build mode. See `docs/KNOWN_ISSUES.md`. |
-| Notes for the next person | If you open the project before Partner hands over: read only, don't edit the Studio place, don't run Rojo, don't push. |
-
----|---|
-| Last updated | 2026-12-20 |
-| Handed over by | Partner (macOS) |
-| Handed to | Legion (Windows) |
-| Currently working | Partner (macOS), since 2026-12-20 (took M5 back; Legion confirmed not working) |
-| Rojo connected by | Partner (macOS), since 2026-12-20 |
-| Done and tested | M1, sprint, M2, **M3** (bedroom, Use PC, KerbOS desktop, KerbSide marketplace, Bank) and **M4** (parcels: doorbell, carry, put down at the bench, open, trash), plus custom prompt cards and a cash-float fix. Owner playtests passed. Unit tests: 65/65. |
-| In progress | Nothing |
-| Next step | **Start M5**: building and compatibility (build mode at the bench). Use effort **high**. See `docs/PLAN.md` "Handoff". |
-| Open items | **Studio place must be saved** (File → Save to Roblox) so the new `Assets.Templates.Bedroom` and `Assets.Boxes` exist for you. Phone layout and controller not yet tested for the PC and prompts. No carry animation yet. Junk PC unboxing (loose parts vs. on the bench) to decide in M5. Sound choices still unreviewed. See `docs/KNOWN_ISSUES.md`. |
-| Notes for the next person | New debug commands (Server command bar during Play): `giveBoxes(userId, count, partId?)`, `arriveAll`, `setXp`, `market`, `orders`. Run them as `game.ServerScriptService.Server.DebugHook:Invoke("giveBoxes", game.Players:GetPlayers()[1].UserId, 3)`. The Server command bar doesn't respond while another collaborator is in the live session. Mac launchers `start-rojo.command` and `start-claude.command` are in the repo. |
-
----|---|
-| Last updated | 2026-12-20 |
-| Handed over by | Legion (Windows) |
-| Handed to | Partner (macOS) |
-| Currently working | Partner (macOS), since 2026-12-20 |
-| Rojo connected by | Partner (macOS), since 2026-12-20 |
-| Done and tested | M1 (skeleton and saving), sprint, M2 (part catalog and inventory). M2: 53/53 unit tests pass in the Server command bar. Sprint works on keyboard. Saving across rejoins verified. |
-| In progress | Nothing |
-| Next step | **Start M3**: the in-game PC and KerbSide marketplace. Use effort **medium**. |
-| Open items | Sprint not yet tested with a controller. Sound choices in SoundConfig not reviewed yet. See `docs/KNOWN_ISSUES.md`. |
-| Notes for the next person | First Mac session: do section 3 (first-time setup) before section 5. |
+| Handed over by | Partner resumed their own session |
+| Currently working | Partner (macOS) finishing M5.3 and M5.4 |
+| Rojo connected by | Partner (macOS) |
+| Next step | Wait for the handover to Legion for M6. |
 
 ---
 
