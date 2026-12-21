@@ -43,6 +43,7 @@ The game itself lives in a Roblox group's Team Create place. The code lives in t
 - **Some steps only a human can do**: accepting invites, logging in through a browser, clicking in Roblox Studio's UI, passwords. For those, tell the human exactly what to click, step by step, and wait for them to say it's done. Never ask for or type a password.
 - **Only one Rojo connection at a time.** Before starting Rojo, check "Rojo connected by" in section 1 and ask the human to confirm the other person isn't connected. Two Rojo connections in one Team Create place overwrite each other's scripts.
 - **Always `git pull` before Rojo starts**, so old files never sync over newer code.
+- **Keep `README.md` current.** Whenever something is finished (milestone, fix, requested feature), update its Progress row or add a line to Recently finished, in the same commit.
 - **Push before you stop.** A handover isn't done until `git status` says the branch is up to date with `origin` and nothing is waiting to be pushed.
 - Follow `CLAUDE.md` for everything about the game itself (milestones, ForgeGUI credit rules, Team Create rules).
 
@@ -120,7 +121,7 @@ If macOS blocks a double-click the first time, the human right-clicks the file �
 2. **Pull.** Run `git pull --ff-only`. On Mac, `start-rojo.command` already does this.
 3. **Claim the session.** In section 1, set "Currently working" and "Rojo connected by" to this person and today's date. Commit with the message `handover: <name> starting session` and push, so the other person can see it.
 4. **Studio and Rojo (human).** Open Studio with the group game. Start Rojo (the launcher, or `rojo serve` in the project folder), then in Studio: **Plugins → Rojo → Connect**.
-5. **Catch up.** Read section 1, then `docs/PLAN.md`, `docs/KNOWN_ISSUES.md` and the end of `docs/CHANGELOG.md`. Summarize for the human in 3–5 lines: where things stand and what's next.
+5. **Catch up.** Read section 1, then `README.md` (progress board and recently finished), `docs/PLAN.md`, `docs/KNOWN_ISSUES.md` and the end of `docs/CHANGELOG.md`. Summarize for the human in 3–5 lines: where things stand and what's next.
 6. **Model and effort.** Tell the human which effort level the next milestone needs (section 7). They switch with `/model opus` and `/effort medium` or `/effort high`.
 7. Wait for the human's go-ahead, then work as `CLAUDE.md` says.
 
@@ -131,7 +132,7 @@ If macOS blocks a double-click the first time, the human right-clicks the file �
 Do this when the human says they're stopping, or as soon as their usage is running low.
 
 1. Finish the current step, or pause at a safe point. Never stop halfway through an edit that leaves the game broken. If you must, say so clearly in "In progress".
-2. Update `docs/PLAN.md` (milestone status), `docs/CHANGELOG.md` and `docs/KNOWN_ISSUES.md`.
+2. Update `README.md` (Progress table, Recently finished, Last updated), `docs/PLAN.md` (milestone status), `docs/CHANGELOG.md` and `docs/KNOWN_ISSUES.md`.
 3. **Rewrite section 1:** date, who's handing over, who it goes to, set "Currently working" and "Rojo connected by" to **Nobody**, what's done and tested, what's half-done, the exact next step with its effort level, and any open items or notes.
 4. Add one line to the log in section 8.
 5. Commit with `handover: <name> → <other name>` and push. Confirm with `git status` that nothing is left to push.

@@ -104,7 +104,7 @@ Uploading
 2. Before writing game code, write docs/GDD.md (systems, data schemas, list of UI screens, economy tables, unlock flow) and docs/PLAN.md with numbered milestones. Ask me about anything unclear, and wait for my OK.
 3. Build one milestone at a time, in this order: project skeleton and saving, part catalog and inventory, in-game PC and marketplace, delivery and boxes, building and compatibility, testing/POST, listings, offers and negotiation, progression and onboarding, Garage, suppliers, an art and audio pass (ForgeGUI, following the credit rules above), a polish pass, the balance simulation.
 4. After each milestone: playtest it yourself through the Studio MCP where you can, fix what you find, summarize what changed, give me exact steps to playtest it, commit and push, then STOP until I report back.
-5. Keep docs/CHANGELOG.md and docs/KNOWN_ISSUES.md up to date, and mark in docs/PLAN.md which milestones are done, so whichever of us opens the next session knows where things stand.
+5. Keep README.md (the progress board), docs/CHANGELOG.md and docs/KNOWN_ISSUES.md up to date, and mark in docs/PLAN.md which milestones are done, so whichever of us opens the next session knows where things stand.
 6. If something is unclear mid-build, choose whatever feels best to a typical Roblox player and note the choice in the GDD.
 7. Whenever a milestone adds something that will need real art or sound, add it to docs/ASSETS.md as you go (with placeholder in use), so the art and audio pass is one planned batch.
 8. At the start and end of every session, follow HANDOVER.md sections 5 and 6.
