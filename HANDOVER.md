@@ -15,9 +15,9 @@ The game itself lives in a Roblox group's Team Create place. The code lives in t
 |---|---|
 | Last updated | 2026-12-21 |
 | Handed over by | Partner (macOS, Codex) |
-| Handed to | Legion |
+| Handed to | Claude Code. Read [CLAUDE_HANDOFF.md](CLAUDE_HANDOFF.md) before resuming. |
 | Currently working | Nobody |
-| Rojo connected by | Nobody assigned. Confirm Partner stopped the Mac session before connecting. |
+| Rojo connected by | Partner's Mac was still connected on port 34872 at the handoff check. Confirm disconnection before starting another session. |
 | Done and tested | M1–M4 and M5.1–5.2 owner tested. M5.3–M8 built. M11 assets ready. M12 phase 1 approved. Phase 2 graph published, wired and tested in fresh Play, 140/140 passed. Owner save restored to $169. |
 | In progress | M12 phase 2 awaits the owner playtest at the top of docs/CHANGELOG.md. Play stopped. Partner should stop Rojo and use File → Save to Roblox to preserve Studio-only work. |
 | Next step | Wait for owner feedback. After approval, M12 phase 3 (medium effort) covers tweens, sounds and particles. |
@@ -146,6 +146,7 @@ Do this when the human says they're stopping, or as soon as their usage is runni
 - 2026-12-21: Legion (Legion-Mac) → Partner. M6–M8 and KerbSide fixes pushed, 138/138 tests passed. Studio saved. Next owner playtest, then M11 with approval (medium effort).
 - 2026-12-21: Legion (Legion-Mac) → Partner. Reviewed M8, fixed the tutorial ending early and false WRONG labels, 139/139 tests passed. Next owner playtest, then M11 with approval (medium effort).
 - 2026-12-21: Partner → Legion. M12 phase 2 published and wired, 140/140 passed, $169 restored. Await owner playtest before phase 3 (medium effort).
+- 2026-12-21: Codex → Claude Code at the owner's request. See CLAUDE_HANDOFF.md for the Studio state and pending M12 phase 2 owner checks.
 
 ---
 
