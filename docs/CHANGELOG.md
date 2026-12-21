@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-21 · M12 phase 1, part 2: bench, desk PC and Settings on phones (Partner, macOS)
+- **Bench screen:** fits any screen now. On short screens (phones in landscape) the steps list runs down the left and the message strip and tray sit on the right, so nothing overlaps and the case stays in view. On desktop and tablets the layout is as before, with the tray and strip capped to the screen width. Lighter panels without borders.
+- **Tutorial hint:** at the bench it sits top-right, clear of the header and Done. On the desk PC it sits on the front window's title bar (clear of its X), or top-right of an empty desktop (clear of the icons); placed from the window itself, so phones with safe areas line up. Slightly more solid, so a title never shows through.
+- **Edge arrow:** when the target is off-screen to the left, the arrow stays clear of the settings button.
+- **Checked:** Settings fits on a Galaxy A06 as it was. The controller highlight boxes seen in Studio screenshots come from Studio's simulated input; the game only selects buttons for a real controller.
+- **Tested:** 140/140 in fresh Play, no errors. Bench on desktop and Galaxy A06, desk PC (empty desktop and KerbSide open) on desktop and Galaxy A06, Settings on both.
+- **Not done:** the toasts keep their current look; the KerbOS apps stay retro (U7). A real controller is still untested.
+- **Playtest:** sit at the bench and open the desk PC on desktop and in the phone simulator, with the tutorial on; open KerbSide, My Listings and Messages.
+
 ## 2026-12-21 · M12 phase 1: minimal HUD and phone layout (Partner, macOS)
 - **Why:** on phones the three stat pills and the tutorial card filled the top third to half of the screen (checked in the Device Simulator on a Galaxy A06 and an iPhone 17 Pro).
 - **HUD:** one slim, see-through pill in the top-left: cash, rating and level with a thin XP bar (the exact XP numbers are no longer shown). Round, quiet settings button. New `Theme.HudTransparency`.

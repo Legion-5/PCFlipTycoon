@@ -877,6 +877,12 @@ function DesktopController.window(id: string): GuiObject?
 	return nil
 end
 
+-- The title bar of the window in front (the tutorial hint sits on it).
+function DesktopController.topTitleBar(): GuiObject?
+	local top = topWindow()
+	return if top and not top.closed then top.titleBar else nil
+end
+
 function DesktopController.exitButton(): GuiObject?
 	return exitButtonRef
 end

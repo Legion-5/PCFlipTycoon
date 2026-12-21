@@ -41,6 +41,8 @@ local CARD_WIDTH_ROOM = 560 -- design units, at most half the screen (between th
 local CARD_WIDTH_FULL = 620 -- over the desk PC, bench and test monitor
 local ROOM_MAX_SCREEN = 0.5
 local CARD_BOTTOM = 18 -- design units above the bottom edge in the room
+local DESKTOP_BAR_CLEAR = 70 -- design units kept free at each end of a title bar (its X)
+local DESKTOP_ICONS_W = 360 -- design units of desktop icons on the left
 local RING_PAD = 6
 local ARROW_SIZE = 46
 local ARROW_UP = 3 -- studs above the target
@@ -348,7 +350,9 @@ local function moveArrow()
 	local rotation = 0
 	if point.Z < 0 or x < half or x > size.X - half or y > size.Y - half then
 		local onRight = camera.CFrame:PointToObjectSpace(above).X > 0
-		x = if onRight then size.X - half else half
+		-- On the left, stay clear of the menu rail (settings button).
+		local rail = (16 + Theme.TouchTarget + 8) * UIController.getScale()
+		x = if onRight then size.X - half else rail + half
 		y = size.Y * 0.5
 		rotation = if onRight then -90 else 90
 	end
@@ -439,10 +443,36 @@ local function refresh()
 	-- controls on phones); over the title bar on the desk PC, bench and monitor.
 	local fullScreen = DesktopController.isOpen() or TestController.isOpen() or BuildController.isActive()
 	local scale = UIController.getScale()
-	if fullScreen then
+	local benchWidth = BuildController.hintWidth()
+	if benchWidth and not TestController.isOpen() then
+		-- At the bench: top-right, clear of the header, Done and the steps.
+		card.AnchorPoint = Vector2.new(1, 0)
+		card.Size = UDim2.fromOffset(math.min(CARD_WIDTH_FULL, benchWidth), CARD_HEIGHT)
+		card.Position = UDim2.new(1, -16 * scale, 0, 12 * scale)
+		ToastController.setBottomInset(0)
+	elseif DesktopController.isOpen() and not TestController.isOpen() then
+		-- On the desk PC: over the front window's title bar (clear of its X),
+		-- or top-right of an empty desktop, clear of the app icons. The desktop
+		-- ignores the screen insets, so place by absolute positions.
+		local bar = DesktopController.topTitleBar()
+		local origin = screen.AbsolutePosition
+		if bar then
+			local width = math.min(CARD_WIDTH_FULL, bar.AbsoluteSize.X / scale - 2 * DESKTOP_BAR_CLEAR)
+			card.AnchorPoint = Vector2.new(0.5, 0.5)
+			card.Size = UDim2.fromOffset(width, CARD_HEIGHT)
+			local center = bar.AbsolutePosition + bar.AbsoluteSize / 2 - origin
+			card.Position = UDim2.fromOffset(center.X, center.Y)
+		else
+			local view = screen.AbsoluteSize / scale
+			card.AnchorPoint = Vector2.new(1, 0)
+			card.Size = UDim2.fromOffset(math.min(CARD_WIDTH_FULL, view.X - DESKTOP_ICONS_W), CARD_HEIGHT)
+			card.Position = UDim2.new(1, -16 * scale, 0, 12 * scale)
+		end
+		ToastController.setBottomInset(0)
+	elseif fullScreen then
 		card.AnchorPoint = Vector2.new(0.5, 0)
 		card.Size = UDim2.fromOffset(CARD_WIDTH_FULL, CARD_HEIGHT)
-		card.Position = UDim2.new(0.5, 0, 0, if DesktopController.isOpen() then 4 - screen.AbsolutePosition.Y else 6)
+		card.Position = UDim2.new(0.5, 0, 0, 6)
 		ToastController.setBottomInset(0)
 	else
 		local width = math.min(CARD_WIDTH_ROOM, screen.AbsoluteSize.X * ROOM_MAX_SCREEN / scale)
@@ -548,7 +578,7 @@ function TutorialController.init()
 	card = make("CanvasGroup", {
 		Name = "Card",
 		BackgroundColor3 = Colors.Ink,
-		BackgroundTransparency = 0.15,
+		BackgroundTransparency = 0.06, -- solid enough that a window title never shows through
 		Size = UDim2.fromOffset(CARD_WIDTH_ROOM, CARD_HEIGHT),
 		Position = UDim2.new(0.5, 0, 1, -CARD_BOTTOM),
 		AnchorPoint = Vector2.new(0.5, 1),

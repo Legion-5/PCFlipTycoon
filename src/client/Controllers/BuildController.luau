@@ -57,6 +57,11 @@ local TRAY_H = 158
 local CARD_W = 128
 local CARD_H = 128
 local STRIP_H = 60
+local MARGIN = 16 -- design units from the screen edges
+local GAP = 12
+-- Below this height (in design units) the bench switches to two columns:
+-- steps on the left, the strip and tray on the right (phones in landscape).
+local COLUMNS_BELOW_HEIGHT = 600
 
 -- State
 local active = false
@@ -986,6 +991,61 @@ end
 
 -- UI construction ---------------------------------------------------------------------
 
+-- Minimal style (GDD 12): lighter panels without borders.
+local function soften(panel: Frame)
+	panel.BackgroundTransparency = Theme.HudTransparency
+	local stroke = panel:FindFirstChildOfClass("UIStroke")
+	if stroke then
+		stroke:Destroy()
+	end
+end
+
+-- Fits the bench screen to the viewport. Sizes are design units (each panel
+-- has its own UIScale); positions are pixels.
+local function layout()
+	if not screen then
+		return
+	end
+	local scale = UIController.getScale()
+	local view = screen.AbsoluteSize / scale
+	local headerBottom = 12 + Theme.TouchTarget
+	header.Position = UDim2.fromOffset(MARGIN * scale, 12 * scale)
+	stepsPanel.Position = UDim2.fromOffset(MARGIN * scale, (headerBottom + GAP) * scale)
+	if view.Y < COLUMNS_BELOW_HEIGHT then
+		-- Two columns: steps down the left, strip and tray on the right.
+		local columnX = MARGIN + STEPS_W + MARGIN
+		local columnW = math.max(view.X - columnX - MARGIN, 240)
+		stepsPanel.Size = UDim2.fromOffset(STEPS_W, math.max(view.Y - headerBottom - GAP - 12, 120))
+		trayPanel.AnchorPoint = Vector2.new(0, 1)
+		trayPanel.Size = UDim2.fromOffset(columnW, TRAY_H)
+		trayPanel.Position = UDim2.new(0, columnX * scale, 1, -12 * scale)
+		strip.AnchorPoint = Vector2.new(0, 1)
+		strip.Size = UDim2.fromOffset(columnW, STRIP_H)
+		strip.Position = UDim2.new(0, columnX * scale, 1, -(12 + TRAY_H + 10) * scale)
+		assemblyPanel.Position = UDim2.new(0, (columnX + columnW / 2) * scale, 1, -12)
+	else
+		local width = view.X - 2 * MARGIN
+		stepsPanel.Size = UDim2.new(0, STEPS_W, 0, math.max(view.Y - headerBottom - GAP - (12 + TRAY_H + 24), 120))
+		trayPanel.AnchorPoint = Vector2.new(0.5, 1)
+		trayPanel.Size = UDim2.fromOffset(math.min(900, width), TRAY_H)
+		trayPanel.Position = UDim2.new(0.5, 0, 1, -12 * scale)
+		strip.AnchorPoint = Vector2.new(0.5, 1)
+		strip.Size = UDim2.fromOffset(math.min(720, width), STRIP_H)
+		strip.Position = UDim2.new(0.5, 0, 1, -(12 + TRAY_H + 10) * scale)
+		assemblyPanel.Position = UDim2.new(0.5, 0, 1, -12)
+	end
+end
+
+-- Where the tutorial hint may sit while building: right of the header and
+-- steps, so it never covers Done. Design units; nil when not building.
+function BuildController.hintWidth(): number?
+	if not BuildController.isActive() or not screen then
+		return nil
+	end
+	local view = screen.AbsoluteSize / UIController.getScale()
+	return math.max(view.X - (MARGIN + STEPS_W + MARGIN) - MARGIN, 200)
+end
+
 function BuildController.init()
 	-- Under the HUD (10) so toasts show on top; the HUD stats are hidden in build mode.
 	screen = UIController.newScreen("PCFlipBuild", 9)
@@ -995,11 +1055,11 @@ function BuildController.init()
 	header = make("Frame", {
 		Name = "Header",
 		BackgroundColor3 = Colors.Ink,
-		BackgroundTransparency = Theme.PanelTransparency,
+		BackgroundTransparency = Theme.HudTransparency,
 		Size = UDim2.fromOffset(STEPS_W, Theme.TouchTarget),
 		Position = UDim2.fromOffset(16, 12),
 		Parent = screen,
-	}, { Components.corner(Theme.Radius.Pill), Components.stroke() })
+	}, { Components.corner(Theme.Radius.Pill) })
 	UIController.scaled(header)
 	Components.label({
 		text = "Workbench",
@@ -1084,12 +1144,13 @@ function BuildController.init()
 	-- Message strip (above the tray)
 	strip = make("Frame", {
 		Name = "Strip",
-		BackgroundColor3 = Colors.InkSoft,
+		BackgroundColor3 = Colors.Ink,
+		BackgroundTransparency = 0.15,
 		Size = UDim2.fromOffset(720, STRIP_H),
 		Position = UDim2.new(0.5, 0, 1, -(12 + TRAY_H + 10)),
 		AnchorPoint = Vector2.new(0.5, 1),
 		Parent = screen,
-	}, { Components.corner(Theme.Radius.Pill), Components.stroke() })
+	}, { Components.corner(Theme.Radius.Pill) })
 	UIController.scaled(strip)
 	stripText = Components.label({
 		name = "Text",
@@ -1156,6 +1217,14 @@ function BuildController.init()
 	advance.Parent = assemblyPanel
 	advance.NextSelectionLeft = cancel
 	cancel.NextSelectionRight = advance
+	soften(stepsPanel)
+	soften(trayPanel)
+	soften(assemblyPanel)
+	screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
+	UIController.ScaleChanged:Connect(function()
+		layout()
+	end)
+	layout()
 	Net.event("BuildState").OnClientEvent:Connect(onState)
 end
 

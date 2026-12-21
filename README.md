@@ -39,7 +39,7 @@ Last updated: 2026-12-21 by Partner (macOS)
 | M9 | Garage (Stage 2) | ⬜ | |
 | M10 | Suppliers (Stage 3) | ⬜ | |
 | M11 | Art and audio pass (ForgeGUI) | 🟨 | Minimal style, part and HUD icons, sounds and branding done. Icon and thumbnails to upload on the Creator Dashboard |
-| M12 | Polish pass | 🟨 | Phase 1 built: minimal HUD and phone layout |
+| M12 | Polish pass | 🟨 | Phase 1 built: minimal HUD, bench and desk PC fit phones |
 | M13 | Balance simulation | ⬜ | |
 
 Status: ⬜ not started · 🟨 in progress · ✅ done (owner playtest passed) · 🧪 built, waiting for the owner's playtest
@@ -48,6 +48,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done (owner playtest passed) 
 
 Newest first. One line each; details are in `docs/CHANGELOG.md`. Keep about the last 10.
 
+- 2026-12-21 · M12 phase 1: bench and desk PC fit phones; tutorial hint never covers Done or window buttons
 - 2026-12-21 · M12 phase 1: minimal HUD (one slim stats pill) and a phone-friendly tutorial hint
 - 2026-12-21 · M11: named Build A PC Empire; game icon and 2 thumbnails ready
 - 2026-12-21 · M11: owner approved all community sounds
