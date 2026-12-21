@@ -120,7 +120,7 @@ return function(t: RunUnitTest.Context)
 	t.test("shopping compares RAM generation and CPU socket to the board", function()
 		local board = assert(PartCatalog.get("mb_ostrava_harbor2"))
 		local function check(id: string): BoardFit.Hint
-			return assert(BoardFit.check(assert(PartCatalog.get(id)), { board }, true))
+			return assert(BoardFit.check(assert(PartCatalog.get(id)), board, {}))
 		end
 		expect.equal(check("ram_dynamo_2g_ddr2").match, true)
 		expect.equal(check("cpu_quorin_duet_d210").match, true)
@@ -128,7 +128,22 @@ return function(t: RunUnitTest.Context)
 		expect.contains(check("ram_kettra_2g_ddr3").detail, "DDR2")
 		expect.equal(check("cpu_halvex_bi_b120").match, false)
 		expect.contains(check("cpu_halvex_bi_b120").detail, "SKT-AX1")
-		expect.equal(assert(BoardFit.check(board, {}, false)).label, "SKT-AX1 · DDR2")
+		expect.equal(assert(BoardFit.check(board, nil, {})).label, "SKT-AX1 · DDR2")
+	end)
+
+	t.test("a loose board counts next to the one on the bench", function()
+		local bench = assert(PartCatalog.get("mb_ostrava_harbor2")) -- DDR2
+		local loose = assert(PartCatalog.get("mb_brackline_base_m1")) -- DDR3
+		local ddr2 = assert(PartCatalog.get("ram_dynamo_2g_ddr2"))
+		local ddr3 = assert(PartCatalog.get("ram_kettra_2g_ddr3"))
+		expect.equal(loose.ramType, "DDR3")
+		local both = assert(BoardFit.check(ddr3, bench, { loose }))
+		expect.equal(both.match, true)
+		expect.contains(both.detail, "not the one on the bench")
+		expect.equal(assert(BoardFit.check(ddr2, bench, { loose })).match, true)
+		expect.equal(assert(BoardFit.check(ddr3, nil, { loose })).match, true)
+		expect.equal(assert(BoardFit.check(ddr2, nil, { loose })).match, false)
+		expect.equal(assert(BoardFit.check(ddr2, nil, {})).match, nil)
 	end)
 
 	t.test("misleading chance falls with seller rating", function()

@@ -132,25 +132,34 @@ local def: AppTypes.AppDef = {
 		local selectedId: string? = nil
 		local stacked = false
 		local buying = false
-		local boards: { Types.PartDef } = {}
-		local installed = false
+		local benchBoard: Types.PartDef? = nil
+		local ownedBoards: { Types.PartDef } = {} -- loose, or still in a parcel
 		local function updateBoards()
-			table.clear(boards)
+			local function boardOf(id: unknown): Types.PartDef?
+				local board = if type(id) == "string" then PartCatalog.get(id) else nil
+				return if board and board.category == "Motherboard" then board else nil
+			end
 			local function add(id: string)
-				local board = PartCatalog.get(id)
-				if board and board.category == "Motherboard" then table.insert(boards, board) end
+				local board = boardOf(id)
+				if board then
+					table.insert(ownedBoards, board)
+				end
 			end
-			add(player:GetAttribute("BenchBoard") or "")
-			installed = #boards > 0
-			if installed then return end
+			benchBoard = boardOf(player:GetAttribute("BenchBoard"))
+			table.clear(ownedBoards)
 			for _, item in Inventory.list() do
-				if item.status ~= "Faulty" then add(item.partId) end
+				if item.status ~= "Faulty" then
+					add(item.partId)
+				end
 			end
-			for _, id in string.split(player:GetAttribute("OnTheWay") or "", ",") do add(id) end
+			local onTheWay = player:GetAttribute("OnTheWay")
+			for _, id in string.split(if type(onTheWay) == "string" then onTheWay else "", ",") do
+				add(id)
+			end
 		end
 		local function fit(view: ListingView): BoardFit.Hint?
 			local item = if view.kind == "Part" then PartCatalog.get(view.partIds[1] or "") else nil
-			return if item then BoardFit.check(item, boards, installed) else nil
+			return if item then BoardFit.check(item, benchBoard, ownedBoards) else nil
 		end
 		local shownIds: { [string]: boolean } = {}
 		local ageLabels: { [string]: TextLabel } = {}

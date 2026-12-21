@@ -16,12 +16,12 @@ The game itself lives in a Roblox group's Team Create place. The code lives in t
 | Last updated | 2026-12-21 |
 | Handed over by | Legion (Legion-Mac) |
 | Handed to | Partner (macOS) |
-| Currently working | Legion (Legion-Mac), short bug fix, 2026-12-21 |
-| Rojo connected by | Legion (Legion-Mac), 2026-12-21 |
-| Done and tested | M1–M4 and M5.1–5.2 owner tested. M5.3–M8 built. M8 and KerbSide updates passed 138/138 in fresh Play. Schema 2 repairs old Mint purchases. Desktop tutorial through pickup, rejoin, Jobs and mobile Skip checked. |
-| In progress | No work in progress. Play and Rojo stopped. Studio saved to Roblox with normal storage settings. Owner playtest pending. |
+| Currently working | Nobody |
+| Rojo connected by | Nobody |
+| Done and tested | M1–M4 and M5.1–5.2 owner tested. M5.3–M8 built. M8 and KerbSide updates passed 138/138 in fresh Play. Schema 2 repairs old Mint purchases. Desktop tutorial through pickup, rejoin, Jobs and mobile Skip checked. Review fixes (tutorial ending early, false WRONG labels) passed 139/139. |
+| In progress | No work in progress. Play and Rojo stopped. The review fixes are in Git and synced to Studio, but the place hasn't been saved to Roblox since. Owner playtest pending. |
 | Next step | Medium effort. Check desktop clarity and the KerbSide walkthrough, then follow docs/CHANGELOG.md for M8, including a real controller. M11 art and audio waits for approval. Phone U1 and repair U6 stay postponed. |
-| Open items | Verify full touch and controller playthroughs and higher-tier fit. Third contributor can take the Blender update in docs/PLAN.md when available. |
+| Open items | Decide whether KerbSide should always stock a junk PC (docs/CHANGELOG.md). Verify full touch and controller playthroughs and higher-tier fit. Third contributor can take the Blender update in docs/PLAN.md when available. |
 
 ---
 
@@ -144,3 +144,4 @@ Do this when the human says they're stopping, or as soon as their usage is runni
 - 2026-12-20: Partner → Legion. Mac setup done; M3 and M4 done and tested, plus custom prompt cards. Next: M5 (effort high).
 - 2026-12-20: Partner → Legion. M5.3–5.4 built and Studio tested. Next is M6 (high effort).
 - 2026-12-21: Legion (Legion-Mac) → Partner. M6–M8 and KerbSide fixes pushed, 138/138 tests passed. Studio saved. Next owner playtest, then M11 with approval (medium effort).
+- 2026-12-21: Legion (Legion-Mac) → Partner. Reviewed M8, fixed the tutorial ending early and false WRONG labels, 139/139 tests passed. Next owner playtest, then M11 with approval (medium effort).

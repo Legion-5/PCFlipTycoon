@@ -35,8 +35,8 @@ local Lines = Config.Buyers
 
 local BuyerService = {}
 
--- (player, title, price) after a paid sale. M8 grants XP from this.
-BuyerService.Sold = Signal.new() :: Signal.Signal<Player, string, number>
+-- (player, title, price, isPc) after a paid sale. isPc is false for loose parts.
+BuyerService.Sold = Signal.new() :: Signal.Signal<Player, string, number, boolean>
 
 local rng = Random.new()
 
@@ -150,7 +150,7 @@ local function settle(player: Player, uid: string)
 		NetServer.toast(player, `{sale.buyerName}: "{pick(Lines.HappyReview)}"`, "Success")
 	end
 	DataService.requestSave(player)
-	BuyerService.Sold:Fire(player, listing.title, sale.price)
+	BuyerService.Sold:Fire(player, listing.title, sale.price, listing.build ~= nil)
 end
 
 local function settleAll(player: Player)

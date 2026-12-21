@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-21 · Two fixes after reviewing M8 (Legion, on the Mac)
+- **Tutorial:** selling a loose part no longer ends the tutorial or pays the XP for skipped steps. Only selling a PC finishes it.
+- **KerbSide:** RAM and CPUs that fit a loose or ordered motherboard show MATCH, even with a different board on the bench. The details say "Fits your loose DDR3 board, not the one on the bench".
+- **Tested:** 139/139 in fresh Play, no errors or warnings. In the game: sold a loose stick on step 4 (stayed on step 4), sold a PC (tutorial finished), and checked the labels with a DDR2 PC on the bench and a loose DDR3 board.
+- **To decide:** random listings are junk PCs 4% of the time. In a simulation about 1 feed in 7 had none. Always keep one in stock?
+
 ## 2026-12-21 · Legion-Mac handover
 
 Saved the Team Create place to Roblox after verifying the normal save settings. Play and Rojo are stopped. The owner walkthrough below remains open. No live release was published.

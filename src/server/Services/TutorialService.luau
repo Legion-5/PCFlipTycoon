@@ -156,8 +156,11 @@ function TutorialService.init()
 			end
 		end
 	end)
-	BuyerService.Sold:Connect(function(player: Player)
-		reach(player, "Sell")
+	-- Selling a loose part must not skip ahead: the goal is a whole PC.
+	BuyerService.Sold:Connect(function(player: Player, _: string, _: number, isPc: boolean)
+		if isPc then
+			reach(player, "Sell")
+		end
 	end)
 	-- Someone who spends their money elsewhere first can still afford the junk PC.
 	WalletService.CashChanged:Connect(function(player: Player, _: number, delta: number)
