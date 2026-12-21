@@ -302,18 +302,16 @@ function EconomySim.run(seed: number, seconds: number, startCash: number?): Resu
 		while true do
 			local tested: { PostTest.TestedPart } = {}
 			for _, part in parts do
-				table.insert(tested, { def = part.def, faults = part.faults })
+				table.insert(tested, { uid = tostring(#tested + 1), def = part.def, faults = part.faults })
 			end
-			local plan = PostTest.plan(tested, rng:NextNumber())
+			local plan, blame = PostTest.plan(tested, rng:NextNumber())
 			pass(plan.seconds + PLAYER.ReadResult)
 			if plan.outcome == "Pass" then
 				break
 			end
-			-- Diagnostics names one or two suspects; on average half are swapped
-			-- before the right one, so charge a swap per suspect.
-			local symptom = PostTest.symptom(plan.outcome) :: PostTest.Symptom
+			-- The test names the faulty part; swap that one.
 			for i, part in parts do
-				if #part.faults > 0 and table.find(symptom.suspects, part.def.category) then
+				if tostring(i) == blame then
 					local defs: { PartDef } = {}
 					for j, other in parts do
 						defs[j] = other.def
@@ -350,7 +348,7 @@ function EconomySim.run(seed: number, seconds: number, startCash: number?): Resu
 					buy(bought)
 					spent += bought.price
 					result.partsReplaced += 1
-					pass(PLAYER.WalkToPc + PLAYER.PickListing + delivery() + PLAYER.HandleBox + PLAYER.SwapPart * #symptom.suspects)
+					pass(PLAYER.WalkToPc + PLAYER.PickListing + delivery() + PLAYER.HandleBox + PLAYER.SwapPart)
 					parts[i] = tagged(PartCatalog.get(bought.items[1].partId) :: PartDef, bought.items[1])
 					break
 				end

@@ -64,6 +64,7 @@ local panelClosed = false
 local cableManaged = false
 local lastOutcome: string? = nil -- last Power On test of this exact PC
 local lastScore = 0
+local faultPartId: string? = nil -- the part the last failed test named
 local testing = false
 local bonus = math.round(Config.Valuation.BuildBonus.CableManaged * 100)
 local current: Types.AssemblyPrompt? = nil
@@ -134,12 +135,13 @@ end
 local function cleanSnapshot(raw: any): ({ PartView }, boolean)
 	cableManaged = type(raw) == "table" and raw.cableManaged == true
 	lastOutcome = if type(raw) == "table" and type(raw.lastTestOutcome) == "string" then raw.lastTestOutcome else nil
+	faultPartId = if type(raw) == "table" and type(raw.faultPartId) == "string" then raw.faultPartId else nil
 	lastScore = if type(raw) == "table" and type(raw.lastTestScore) == "number" then raw.lastTestScore else 0
 	local out: { PartView } = {}
 	if type(raw) == "table" and type(raw.parts) == "table" then
 		for _, p in raw.parts do
 			if type(p) == "table" and type(p.uid) == "string" and type(p.partId) == "string" and PartCatalog.get(p.partId) then
-				table.insert(out, { uid = p.uid, partId = p.partId, condition = p.condition, revealed = p.revealed == true })
+				table.insert(out, { uid = p.uid, partId = p.partId, condition = p.condition, revealed = p.revealed == true, status = if p.status == "Faulty" or p.status == "Tested" then p.status else nil })
 			end
 		end
 	end
@@ -173,7 +175,8 @@ local function idleStrip()
 	elseif lastOutcome == "Pass" then
 		setStrip(`Tested and working. Score {lastScore}.`, "Good", "Test again", startTest)
 	else
-		setStrip("Something is faulty. Open the panel and swap a part.", "Bad", "Test again", startTest)
+		local def = if faultPartId then PartCatalog.get(faultPartId) else nil
+		setStrip(if def then `The {def.name} is faulty. Open the panel and swap it.` else "Something is faulty. Test again to find the part.", "Bad", "Test again", startTest)
 	end
 end
 
@@ -540,10 +543,10 @@ local function stepRow(step: BuildSteps.Step, order: number): Frame
 			Parent = row,
 		})
 		Components.label({
-			text = if def then `{PartCatalog.displayName(def)} · {view and view.condition or ""}` else "?",
+			text = if def and view then `{PartCatalog.displayName(def)} · {if view.status == "Faulty" then "FAULTY" else view.condition}` else "?",
 			size = UDim2.new(1, -(ROW_H + 8), 1, 0),
 			textSize = Theme.TextSize.Small,
-			color = Colors.Text,
+			color = if view and view.status == "Faulty" then Colors.Danger else Colors.Text,
 		}).Parent = line
 		local canRemove = BuildSteps.canRemove(list, panelClosed, uid)
 		local remove = Components.button({
@@ -683,11 +686,11 @@ local function trayCard(view: PartView, order: number): TextButton
 	name.TextTruncate = Enum.TextTruncate.AtEnd
 	name.Parent = card
 	Components.label({
-		text = view.condition,
+		text = if view.status == "Faulty" then "FAULTY" elseif view.status == "Tested" then `{view.condition} · works` else view.condition,
 		size = UDim2.new(1, -12, 0, 20),
 		position = UDim2.new(0, 6, 1, -24),
 		textSize = Theme.TextSize.Small,
-		color = Theme.Retro.Condition[view.condition] or Colors.TextDim,
+		color = if view.status == "Faulty" then Colors.Danger else Theme.Retro.Condition[view.condition] or Colors.TextDim,
 		font = Theme.Fonts.Bold,
 	}).Parent = card
 	card.Activated:Connect(function()
@@ -727,7 +730,9 @@ selectPart = function(uid: string)
 		call("install", uid)
 	end
 	showGhost(def, ok, doInstall)
-	if ok then
+	if ok and view and view.status == "Faulty" then
+		setStrip(`This {def.name} is faulty. Pick another one.`, "Bad", "Use anyway", doInstall)
+	elseif ok then
 		setStrip(`{PartCatalog.displayName(def)} fits. Tap the glowing slot or Install.`, "Good", "Install", doInstall)
 	else
 		setStrip(reason or "That part doesn't fit.", "Bad")

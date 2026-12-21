@@ -20,7 +20,7 @@ local TestService = {}
 -- (player, outcome, score) when a test runs to its end. M8 grants XP from this.
 TestService.Finished = Signal.new() :: Signal.Signal<Player, Types.TestOutcome, number>
 
-type Run = { plan: Types.TestPlan }
+type Run = { plan: Types.TestPlan, blame: string? }
 
 -- The PC that is switched on right now, per player (testing or idling after a test).
 local runs: { [Player]: Run } = {}
@@ -45,8 +45,8 @@ local function finish(player: Player, run: Run)
 	end
 	-- Only a full run gives a score.
 	local score = if plan.outcome == "Pass" or plan.outcome == "Artifacts" then plan.score else 0
-	BuildService.recordTest(player, plan.outcome, score)
-	NetServer.fire("TestFinished", player, plan.outcome, score)
+	local fault = BuildService.recordTest(player, plan.outcome, score, run.blame)
+	NetServer.fire("TestFinished", player, plan.outcome, score, fault)
 	TestService.Finished:Fire(player, plan.outcome, score)
 end
 
@@ -56,7 +56,8 @@ local function powerOn(player: Player): Types.PowerResult
 	if not parts then
 		return { ok = false, message = "Put the PC together first." }
 	end
-	local run: Run = { plan = PostTest.plan(parts, rng:NextNumber()) }
+	local plan, blame = PostTest.plan(parts, rng:NextNumber())
+	local run: Run = { plan = plan, blame = blame }
 	runs[player] = run
 	BuildService.setPowered(player, true)
 	task.delay(run.plan.seconds, finish, player, run)

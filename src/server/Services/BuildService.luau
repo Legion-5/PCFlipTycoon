@@ -104,8 +104,13 @@ end
 
 local function snapshot(build: Build): Types.BuildSnapshot
 	local parts = {}
+	local faultPartId: string? = nil
+	local failed = build.lastTestOutcome ~= nil and build.lastTestOutcome ~= "Pass"
 	for _, part in build.parts do
 		table.insert(parts, InventoryService.toView(part))
+		if failed and part.uid == build.lastFaultUid then
+			faultPartId = part.partId
+		end
 	end
 	return {
 		benchId = build.benchId,
@@ -114,6 +119,7 @@ local function snapshot(build: Build): Types.BuildSnapshot
 		cableManaged = build.cableManaged == true,
 		lastTestScore = build.lastTestScore,
 		lastTestOutcome = build.lastTestOutcome,
+		faultPartId = faultPartId,
 	}
 end
 
@@ -526,7 +532,7 @@ function BuildService.getTestParts(player: Player): { PostTest.TestedPart }?
 	for _, part in build.parts do
 		local def = PartCatalog.get(part.partId)
 		if def then
-			table.insert(out, { def = def, faults = part.faults })
+			table.insert(out, { uid = part.uid, def = def, faults = part.faults })
 		end
 	end
 	return out
@@ -550,11 +556,12 @@ function BuildService.setPowered(player: Player, on: boolean)
 	end
 end
 
--- Saves a finished test on the build (the listing in M7 shows it).
-function BuildService.recordTest(player: Player, outcome: Types.TestOutcome, score: number)
+-- Saves a finished test on the build, and on the part it blames. That part stays
+-- marked as faulty wherever it goes, so it can't be mistaken for a good one.
+function BuildService.recordTest(player: Player, outcome: Types.TestOutcome, score: number, blame: string?): Types.TestFault?
 	local build = getBuild(player)
 	if not build then
-		return
+		return nil
 	end
 	build.lastTestOutcome = outcome
 	build.lastTestScore = score
@@ -563,8 +570,26 @@ function BuildService.recordTest(player: Player, outcome: Types.TestOutcome, sco
 			part.testedOk = true -- shown when the part is sold on its own
 		end
 	end
+	local fault: Types.TestFault? = nil
+	for _, part in build.parts do
+		if part.uid == blame then
+			part.knownFaulty = true
+			fault = { uid = part.uid, partId = part.partId, again = false }
+		end
+	end
+	if fault then
+		-- "This one is faulty too": the last blamed part was the same kind, and it's
+		-- no longer in the PC.
+		local last = build.lastFaultUid
+		local before = if last then InventoryService.get(player, last) else nil
+		local beforeDef = before and PartCatalog.get(before.partId)
+		local def = PartCatalog.get(fault.partId)
+		fault.again = beforeDef ~= nil and def ~= nil and beforeDef.category == def.category
+		build.lastFaultUid = fault.uid
+	end
 	DataService.requestSave(player)
 	NetServer.fire("BuildState", player, "Changed", snapshot(build), { tested = true })
+	return fault
 end
 
 -- Selling (ListingService) -----------------------------------------------------------

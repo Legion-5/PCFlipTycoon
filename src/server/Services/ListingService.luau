@@ -58,6 +58,7 @@ local pushQueued: { [Player]: boolean } = {}
 local function goodsOfBuild(build: Build, declaredFaulty: boolean): Selling.Goods
 	local parts: { Valuation.PricedPart } = {}
 	local hasFault = false
+	local knownFaulty = false
 	local cpu: PartDef?, gpu: PartDef? = nil, nil
 	local ram: { PartDef } = {}
 	for _, part in build.parts do
@@ -65,6 +66,7 @@ local function goodsOfBuild(build: Build, declaredFaulty: boolean): Selling.Good
 		if def then
 			table.insert(parts, { def = def, condition = part.trueCondition })
 			hasFault = hasFault or #part.faults > 0
+			knownFaulty = knownFaulty or part.knownFaulty == true
 			if def.category == "CPU" then
 				cpu = def
 			elseif def.category == "GPU" then
@@ -80,7 +82,7 @@ local function goodsOfBuild(build: Build, declaredFaulty: boolean): Selling.Good
 		isPc = true,
 		quality = { cableManaged = build.cableManaged, cleaned = build.cleaned },
 		passed = build.lastTestOutcome == "Pass",
-		declaredFaulty = declaredFaulty or (build.lastTestOutcome ~= nil and build.lastTestOutcome ~= "Pass"),
+		declaredFaulty = declaredFaulty or knownFaulty or (build.lastTestOutcome ~= nil and build.lastTestOutcome ~= "Pass"),
 		hasFault = hasFault,
 		score = Valuation.benchmarkScore(cpu, gpu, ram),
 	}
@@ -93,7 +95,7 @@ local function goodsOfPart(part: PartInstance, declaredFaulty: boolean): Selling
 		parts = { { def = def, condition = if part.revealed then part.trueCondition else part.condition } },
 		isPc = false,
 		passed = part.testedOk == true,
-		declaredFaulty = declaredFaulty,
+		declaredFaulty = declaredFaulty or part.knownFaulty == true, -- can't pretend not to know
 		hasFault = #part.faults > 0,
 		score = 0,
 	}

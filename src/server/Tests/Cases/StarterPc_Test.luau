@@ -70,7 +70,7 @@ local function cheapestPc(listings: FeedFiller.Listings, owned: { [string]: bool
 					end
 					Compatibility.place(view, def)
 					table.insert(plan.listings, listing)
-					table.insert(parts, { def = def, faults = listing.items[1].faults })
+					table.insert(parts, { uid = listing.id, def = def, faults = listing.items[1].faults })
 					plan.cost += price(listing)
 					return true
 				end

@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Theme = require(Shared.Theme)
 local Net = require(Shared.Net)
+local PartCatalog = require(Shared.PartCatalog)
 local PostTest = require(Shared.PostTest)
 
 local Components = require(script.Parent.Parent.Components)
@@ -85,7 +86,8 @@ local def: AppTypes.AppDef = {
 				last.Text = `Passed. Score {build.lastTestScore}.`
 				last.TextColor3 = R.Good
 			elseif symptom then
-				last.Text = symptom.title
+				local def = if type(build.faultPartId) == "string" then PartCatalog.get(build.faultPartId) else nil
+				last.Text = if def then `{symptom.title}: {def.name} is faulty` else symptom.title
 				last.TextColor3 = R.Bad
 				local match = rows[symptom.outcome]
 				match.LayoutOrder = 0 -- the matching symptom goes first

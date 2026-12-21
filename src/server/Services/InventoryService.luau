@@ -40,6 +40,8 @@ function InventoryService.toView(part: PartInstance): PartView
 		partId = part.partId,
 		condition = if part.revealed then part.trueCondition else part.condition,
 		revealed = part.revealed,
+		-- Only what a test has already shown the player.
+		status = if part.knownFaulty then "Faulty" elseif part.testedOk then "Tested" else nil,
 	}
 end
 

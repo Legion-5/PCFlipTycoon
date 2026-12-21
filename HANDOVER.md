@@ -18,9 +18,9 @@ The game itself lives in a Roblox group's Team Create place. The code lives in t
 | Handed to | Legion (Windows) |
 | Currently working | Legion (on the Mac "Legion-Mac"), since 2026-12-20 |
 | Rojo connected by | Legion (on the Mac "Legion-Mac"), since 2026-12-20 |
-| Done and tested | M1–M4 and M5.1–5.2 owner tested. M5.3–5.4, M6 and M7 built, Studio 116/116 tests and desktop checks passed. New-player softlock fixed (levels unlock tiers, not categories). Real used prices and guaranteed stock. |
+| Done and tested | M1–M4 and M5.1–5.2 owner tested. M5.3–5.4, M6 and M7 built, Studio 121/121 tests and desktop checks passed. New-player softlock fixed (levels unlock tiers, not categories). Real used prices and guaranteed stock. |
 | In progress | No code in progress. M7 owner playtest pending (owner gave the go-ahead after M5 and M6), see docs/CHANGELOG.md. |
-| Next step | Owner playtests M7, then M8 Progression and onboarding (medium effort). Notes for M8 are in the M6 and M7 sections of docs/PLAN.md. |
+| Next step | Owner answers the questions on the phone (M7.5) and repair (M7.6) plans in docs/PLAN.md; build those, then M8 Progression and onboarding (medium effort). Notes for M8 are in the M6 and M7 sections of docs/PLAN.md. |
 | Open items | Verify Studio template save, phone, controller and higher-tier fit. Third contributor can take the Blender update in docs/PLAN.md when available. |
 
 ---

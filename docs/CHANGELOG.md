@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-21 · Fix: "replaced the part, same fault" (Legion, on the Mac)
+Owner playtest: a PC kept failing after the CPU and PSU were replaced.
+- **Cause:** the original faulty CPU was still installed. The test listed two suspects without saying which, and a removed faulty part went back to the tray looking like any other, so it was easy to put it back in and sell the good one. The hints, the swap code and the replacements were fine.
+- **Fix:** a failed test names the exact part. That part is marked FAULTY from then on, sorted last in the tray, warned about before installing, and can only be sold as faulty. Parts from a passed PC show "works". A faulty replacement is reported as "faulty too".
+- The server still sends nothing about the fault until the test is over.
+- **Tested:** 5 new tests (every fault on every part, faulty replacements, pairs of faults), 121/121 in Studio Play. Replayed the reported case in the game: wrong swap, right swap, old CPU back in, faulty replacement. No errors or warnings.
+- **Owner playtest:** power on your PC. It should name the Duet D7350. Swap that CPU for a working one and test again.
+
 ## 2026-12-21 · M7 Listings, offers and negotiation (Legion, on the Mac)
 - **My Listings:** sell the finished PC on the bench or a loose part. The price slider marks the market estimate and warns when it's too high. Untested things can be sold as faulty, honestly. Take down, reprice, store, relist, or put a PC back on the bench.
 - **Sale corner** by the door: whatever is for sale stands there with a price tag, so the bench is free for the next build.

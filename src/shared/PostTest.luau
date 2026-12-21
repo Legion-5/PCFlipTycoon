@@ -1,9 +1,10 @@
 --!strict
 -- What happens when a finished PC is powered on (GDD 5.5). Pure rules: the
--- server passes in the parts with their hidden faults and gets a plan back
--- that only describes what the player would see and hear. The faulty part is
--- never named; Symptoms (also shown in the Diagnostics app) says what to
--- suspect.
+-- server passes in the parts with their hidden faults and gets back a plan of
+-- what the player sees and hears, and the one part that causes it. A fault
+-- belongs to a part, never to the PC: swap the blamed part for a good one and
+-- that symptom is gone. The plan itself never names the part, because clients
+-- get it while the test still runs.
 
 local Config = require(script.Parent.Config)
 local Types = require(script.Parent.Types)
@@ -13,7 +14,7 @@ local T = Config.Testing
 
 local PostTest = {}
 
-export type TestedPart = { def: Types.PartDef, faults: { Types.Fault } }
+export type TestedPart = { uid: string, def: Types.PartDef, faults: { Types.Fault } }
 
 export type Symptom = {
 	outcome: Types.TestOutcome,
@@ -30,28 +31,28 @@ PostTest.Symptoms = table.freeze({
 		title = "No picture, no beep",
 		seen = "Fans spin for a moment, then everything stops.",
 		suspects = { "PSU", "Motherboard" },
-		tip = "Try another PSU first. It's the quicker swap.",
+		tip = "Either the PSU or the board is dead. The test names which one.",
 	},
 	{
 		outcome = "LongBeeps",
 		title = "Three long beeps",
 		seen = "No picture. The PC beeps three times and gives up.",
 		suspects = { "RAM" },
-		tip = "Swap the RAM. With two sticks, test one at a time.",
+		tip = "One stick of RAM is bad. The test names which one.",
 	},
 	{
 		outcome = "Artifacts",
 		title = "Coloured blocks",
 		seen = "Two quick beeps, blocks on the screen and a low score.",
 		suspects = { "GPU" },
-		tip = "Swap the graphics card, or test without it if the CPU has graphics.",
+		tip = "Swap the graphics card, or leave it out if the CPU has graphics.",
 	},
 	{
 		outcome = "Shutdown",
 		title = "Sudden shutdown",
 		seen = "It boots, then cuts out during the benchmark.",
 		suspects = { "PSU", "CPU" },
-		tip = "Swap the PSU, then the CPU, and test after each one.",
+		tip = "Either the PSU or the CPU cuts out. The test names which one.",
 	},
 } :: { Symptom })
 
@@ -73,12 +74,14 @@ function PostTest.scoreLabel(score: number): string
 	return ""
 end
 
--- `roll` (0..1) picks the moment a RandomShutdown fault cuts the power.
-function PostTest.plan(parts: { TestedPart }, roll: number): Types.TestPlan
+-- `roll` (0..1) picks the moment a RandomShutdown fault cuts the power. Also
+-- returns the uid of the part to blame, or nil when the PC passes.
+function PostTest.plan(parts: { TestedPart }, roll: number): (Types.TestPlan, string?)
 	local cpu: Types.PartDef? = nil
 	local gpu: Types.PartDef? = nil
 	local ram: { Types.PartDef } = {}
-	local silent, badRam, artifacts, shutdown = false, false, false, false
+	-- The first part found with each kind of trouble.
+	local silent: string?, badRam: string?, artifacts: string?, shutdown: string? = nil, nil, nil, nil
 	for _, part in parts do
 		local category = part.def.category
 		if category == "CPU" then
@@ -91,14 +94,14 @@ function PostTest.plan(parts: { TestedPart }, roll: number): Types.TestPlan
 		for _, fault in part.faults do
 			if fault == "NoBoot" then
 				if category == "RAM" then
-					badRam = true
+					badRam = badRam or part.uid
 				else
-					silent = true
+					silent = silent or part.uid
 				end
 			elseif fault == "Artifacting" then
-				artifacts = true
+				artifacts = artifacts or part.uid
 			elseif fault == "RandomShutdown" then
-				shutdown = true
+				shutdown = shutdown or part.uid
 			end
 		end
 	end
@@ -106,9 +109,9 @@ function PostTest.plan(parts: { TestedPart }, roll: number): Types.TestPlan
 	-- With several faults the player meets the earliest one first: no power,
 	-- then bad RAM, then whatever shows up once it runs.
 	if silent then
-		return { outcome = "Silent", beep = "None", artifacts = false, score = 0, seconds = T.SilentSeconds }
+		return { outcome = "Silent", beep = "None", artifacts = false, score = 0, seconds = T.SilentSeconds }, silent
 	elseif badRam then
-		return { outcome = "LongBeeps", beep = "Long", artifacts = false, score = 0, seconds = T.LongBeepsSeconds }
+		return { outcome = "LongBeeps", beep = "Long", artifacts = false, score = 0, seconds = T.LongBeepsSeconds }, badRam
 	end
 
 	local score = Valuation.benchmarkScore(cpu, gpu, ram)
@@ -118,10 +121,10 @@ function PostTest.plan(parts: { TestedPart }, roll: number): Types.TestPlan
 	return {
 		outcome = if shutdown then "Shutdown" elseif artifacts then "Artifacts" else "Pass",
 		beep = if artifacts then "Double" else "OK",
-		artifacts = artifacts,
+		artifacts = artifacts ~= nil,
 		score = score,
 		seconds = if shutdown then T.ShutdownMin + (T.ShutdownMax - T.ShutdownMin) * math.clamp(roll, 0, 1) else T.TestSeconds,
-	}
+	}, shutdown or artifacts
 end
 
 return PostTest

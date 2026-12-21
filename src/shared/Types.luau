@@ -70,6 +70,7 @@ export type PartInstance = {
 	sourceListingId: string?,
 	acquiredAt: number, -- os.time()
 	testedOk: boolean?, -- was in a PC that passed Power On
+	knownFaulty: boolean?, -- Power On named it as the faulty part
 }
 
 -- What the client may see of a PartInstance. Never includes hidden faults or
@@ -79,7 +80,10 @@ export type PartView = {
 	partId: string,
 	condition: Condition,
 	revealed: boolean,
+	status: PartStatus?, -- nil: not tested yet
 }
+
+export type PartStatus = "Tested" | "Faulty"
 
 -- A PC on a workbench (saved). Installed parts leave the inventory and live
 -- here, in install order (that order decides which RAM / drive slot is which).
@@ -91,6 +95,7 @@ export type Build = {
 	poweredOn: boolean,
 	lastTestScore: number?,
 	lastTestOutcome: TestOutcome?, -- nil = not tested since the last part change
+	lastFaultUid: string?, -- the last part a test blamed (it may be out of the PC by now)
 	cableManaged: boolean,
 	cleaned: boolean,
 }
@@ -103,11 +108,19 @@ export type BuildSnapshot = {
 	cableManaged: boolean,
 	lastTestScore: number?,
 	lastTestOutcome: TestOutcome?,
+	faultPartId: string?, -- the faulty part the last failed test named
 }
 
 -- How a Power On test ended, as the player sees it (GDD 5.5, src/shared/PostTest).
 export type TestOutcome = "Pass" | "Artifacts" | "Shutdown" | "LongBeeps" | "Silent"
 export type TestBeep = "OK" | "Double" | "Long" | "None"
+
+-- The part a failed test blames. It's always the part that really is faulty.
+export type TestFault = {
+	uid: string,
+	partId: string,
+	again: boolean, -- a different part of the same kind was blamed last time
+}
 
 export type TestPlan = {
 	outcome: TestOutcome,

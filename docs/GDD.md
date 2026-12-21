@@ -118,7 +118,9 @@ A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds
   - `Artifacting`: two quick beeps, then coloured blocks on screen during the benchmark; score reads ~60 % lower.
   - `RandomShutdown`: the PC cuts out at a random moment during the benchmark, always before the score. (Was a 35 % chance per boot; changed in M6, see section 15.)
   - Several faults: the earliest symptom shows first (silent, long beeps, then shutdown or blocks).
-- The player **finds the fault by swapping parts** (remove → test with a spare part from inventory). No hidden trick: a symptom list in the PC app "Diagnostics" hints which part groups to suspect.
+- **A fault always belongs to one part, never to the PC** (owner rule, 2026-12-21). A failed test **names that part**, and it's never wrong: swap it for a good one and the symptom is gone. With several faulty parts, each test names one.
+- The named part stays marked **FAULTY** in the tray, on the bench and when sold (it can only be sold as faulty). Parts from a PC that passed show "works". If the replacement is faulty too, the test says so.
+- The "Diagnostics" app explains every symptom.
 - Stage 2: the part-tester bench tests one part's health before installing.
 
 ### 5.6 Listings (selling)
@@ -620,7 +622,7 @@ Key starting values (*tune*):
 - (M7) Open chats end when the player leaves. New offers for the time away are rolled on rejoin (max 3 per listing, 8 in total, 2 hours).
 - (M6) A PC with a `RandomShutdown` fault **always** fails its test. At a 35 % chance per boot, a faulty PC would usually pass, and the player would only learn about it from an angry buyer.
 - (M6) A test counts only if it runs to the end. Powering off, opening the panel or leaving the bench cancels it, and changing any part clears the last result.
-- (M6) The game never names the faulty part. The monitor and the Diagnostics app describe the symptom and which parts to suspect.
+- (M6, changed 2026-12-21) The test names the faulty part. At first it only listed suspects, but in a playtest the removed faulty CPU went back in by mistake, because nothing told it apart from the new one.
 - (M4) Opening a box reveals each part's true condition (with a "Not as described" or "Lucky!" toast). Faults stay hidden until testing (M6).
 - (M4) Boxes are put down only at the workbench (small/medium on the bench, large on the floor beside it), one at a time. Dying while carrying returns the box to the door.
 - (M3) While the PC is open the character can't move or jump (`MovementController.freeze`); the HUD stats hide, toasts stay.

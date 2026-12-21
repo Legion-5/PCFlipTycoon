@@ -30,7 +30,13 @@ local function clean(raw: any): PartView?
 	if not PartCatalog.get(raw.partId) or not CONDITIONS[raw.condition] then
 		return nil
 	end
-	return { uid = raw.uid, partId = raw.partId, condition = raw.condition, revealed = raw.revealed == true }
+	return {
+		uid = raw.uid,
+		partId = raw.partId,
+		condition = raw.condition,
+		revealed = raw.revealed == true,
+		status = if raw.status == "Faulty" or raw.status == "Tested" then raw.status else nil,
+	}
 end
 
 local function applyDelta(added: unknown, removed: unknown)
@@ -73,7 +79,7 @@ function InventoryController.get(uid: string): PartView?
 	return items[uid]
 end
 
--- All parts, sorted in build order then by name.
+-- All parts, sorted in build order then by name, known faulty ones last.
 function InventoryController.list(): { PartView }
 	local out = {}
 	for _, view in items do
@@ -88,6 +94,10 @@ function InventoryController.list(): { PartView }
 		local db = PartCatalog.get(b.partId) :: Types.PartDef
 		if da.category ~= db.category then
 			return order[da.category] < order[db.category]
+		end
+		local faultyA, faultyB = a.status == "Faulty", b.status == "Faulty"
+		if faultyA ~= faultyB then
+			return faultyB
 		end
 		if da.name ~= db.name then
 			return da.name < db.name

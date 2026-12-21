@@ -204,7 +204,7 @@ local function stopSequence()
 	end
 end
 
-local function onFinished(outcome: unknown, score: unknown)
+local function onFinished(outcome: unknown, score: unknown, fault: unknown)
 	if not open or type(outcome) ~= "string" or type(score) ~= "number" then
 		return
 	end
@@ -238,7 +238,13 @@ local function onFinished(outcome: unknown, score: unknown)
 	SoundController.playUi("Error")
 	local symptom = PostTest.symptom(outcome :: Types.TestOutcome)
 	if symptom then
-		setStatus(`{symptom.title}. Something is faulty. {symptom.tip}`, Colors.Warning)
+		local blamed = if type(fault) == "table" then fault :: any else nil
+		local def = if blamed and type(blamed.partId) == "string" then PartCatalog.get(blamed.partId) else nil
+		if def then
+			setStatus(`{symptom.title}: the {PartCatalog.displayName(def)} is faulty{if blamed.again then " too" else ""}. Swap it for another one.`, Colors.Warning)
+		else
+			setStatus(`{symptom.title}. {symptom.tip}`, Colors.Warning)
+		end
 	end
 end
 
