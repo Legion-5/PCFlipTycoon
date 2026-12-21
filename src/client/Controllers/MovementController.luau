@@ -90,7 +90,7 @@ local function renderTouchButton()
 	local fill = if sprinting then Theme.Colors.Accent else Theme.Colors.Ink
 	TweenUtil.play(touchButton, Theme.Motion.Fast, {
 		BackgroundColor3 = fill,
-		BackgroundTransparency = if allowed then Theme.PanelTransparency else 0.5,
+		BackgroundTransparency = if allowed then Theme.HudTransparency else 0.5,
 		TextColor3 = if sprinting then Theme.Colors.AccentText else Theme.Colors.Text,
 		TextTransparency = if allowed then 0 else 0.5,
 	})
@@ -332,7 +332,7 @@ local function buildTouchButton()
 		AnchorPoint = Vector2.new(0.5, 1),
 		AutoButtonColor = false,
 		BackgroundColor3 = Theme.Colors.Ink,
-		BackgroundTransparency = Theme.PanelTransparency,
+		BackgroundTransparency = Theme.HudTransparency,
 		Text = "SPRINT",
 		FontFace = Theme.Fonts.Heavy,
 		TextScaled = true,

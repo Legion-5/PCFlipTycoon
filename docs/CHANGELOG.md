@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-21 · M12 phase 1: minimal HUD and phone layout (Partner, macOS)
+- **Why:** on phones the three stat pills and the tutorial card filled the top third to half of the screen (checked in the Device Simulator on a Galaxy A06 and an iPhone 17 Pro).
+- **HUD:** one slim, see-through pill in the top-left: cash, rating and level with a thin XP bar (the exact XP numbers are no longer shown). Round, quiet settings button. New `Theme.HudTransparency`.
+- **Tutorial hint:** a slim pill at the bottom centre in the room, at most half the screen wide, so on phones it sits between the joystick and the jump button and the middle of the view stays clear. Skip is a small ✕ (tap twice: "Sure?"). Over the desk PC, bench and test monitor it stays at the top as before. The arrow keeps clear of the hint.
+- **Toasts** lift above the tutorial hint while it shows.
+- **Objective card** (after the tutorial) and the phone sprint button use the same lighter style.
+- **Tested:** 140/140 in fresh Play, no errors. Checked in the room on desktop, Galaxy A06, iPhone 17 Pro and iPad Air, including a toast over the hint. Not checked yet: the hint over the desk PC, bench and test monitor, Settings, and a controller.
+- **Playtest:** walk around the room on desktop and in the phone simulator; open the desk PC and sit at the bench with the tutorial on; let a toast appear while the hint shows; level up and earn cash to see the floats.
+
 ## 2026-12-21 · M11 started: minimal style and part icons (Partner, macOS)
 - **Owner playtest of M8 (partial):** steps 1–4 passed. Steps 1–3 were played on the old save, where the tutorial was already finished, so the guided tutorial itself didn't run for them. Steps 5–7 (rejoin and accept, Skip and Jobs, touch and controller) are still open.
 - **Minimal style for the whole game** (owner decision, GDD 12). ForgeGUI style "PCFlipTycoon" v2 made from the owner's reference render.

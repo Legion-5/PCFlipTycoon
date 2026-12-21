@@ -27,6 +27,7 @@ local BuildController = require(script.Parent.BuildController)
 local TestController = require(script.Parent.TestController)
 local InventoryController = require(script.Parent.InventoryController)
 local SellingController = require(script.Parent.SellingController)
+local ToastController = require(script.Parent.ToastController)
 
 local TutorialController = {}
 
@@ -35,10 +36,13 @@ local Colors = Theme.Colors
 local make = Components.make
 local player = Players.LocalPlayer
 
-local CARD = Vector2.new(620, 64)
+local CARD_HEIGHT = Theme.TouchTarget -- one slim line, tall enough for the skip button
+local CARD_WIDTH_ROOM = 560 -- design units, at most half the screen (between the thumb controls)
+local CARD_WIDTH_FULL = 620 -- over the desk PC, bench and test monitor
+local ROOM_MAX_SCREEN = 0.5
+local CARD_BOTTOM = 18 -- design units above the bottom edge in the room
 local RING_PAD = 6
 local ARROW_SIZE = 46
-local CARD_BELOW_STATS = 78 -- design units; the stat pills end above this
 local ARROW_UP = 3 -- studs above the target
 local DOOR_TO_WALL = 3 -- studs from the delivery point to the front wall
 
@@ -348,7 +352,13 @@ local function moveArrow()
 		y = size.Y * 0.5
 		rotation = if onRight then -90 else 90
 	end
-	y = math.max(y, card.AbsolutePosition.Y - screen.AbsolutePosition.Y + card.AbsoluteSize.Y + half)
+	-- Keep the arrow off the hint: below it when it's at the top, above it at the bottom.
+	local cardTop = card.AbsolutePosition.Y - screen.AbsolutePosition.Y
+	if card.AnchorPoint.Y > 0.5 then
+		y = math.min(y, cardTop - half)
+	else
+		y = math.max(y, cardTop + card.AbsoluteSize.Y + half)
+	end
 	local bob = if rotation == 0 then math.sin(os.clock() * 5) * 6 else 0
 	arrow.Position = UDim2.fromOffset(x, y + bob)
 	arrow.Rotation = rotation
@@ -425,9 +435,22 @@ local function refresh()
 	local hint = hints[name]()
 	countText.Text = `{step()}/{#T.Steps}`
 	setText(hint.text)
-	-- Below the stats in the room; over the title bar on the desk PC.
+	-- A slim hint at the bottom centre in the room (between the thumb
+	-- controls on phones); over the title bar on the desk PC, bench and monitor.
 	local fullScreen = DesktopController.isOpen() or TestController.isOpen() or BuildController.isActive()
-	card.Position = UDim2.new(0.5, 0, 0, if DesktopController.isOpen() then 4 - screen.AbsolutePosition.Y elseif fullScreen then 6 else CARD_BELOW_STATS * UIController.getScale())
+	local scale = UIController.getScale()
+	if fullScreen then
+		card.AnchorPoint = Vector2.new(0.5, 0)
+		card.Size = UDim2.fromOffset(CARD_WIDTH_FULL, CARD_HEIGHT)
+		card.Position = UDim2.new(0.5, 0, 0, if DesktopController.isOpen() then 4 - screen.AbsolutePosition.Y else 6)
+		ToastController.setBottomInset(0)
+	else
+		local width = math.min(CARD_WIDTH_ROOM, screen.AbsoluteSize.X * ROOM_MAX_SCREEN / scale)
+		card.AnchorPoint = Vector2.new(0.5, 1)
+		card.Size = UDim2.fromOffset(width, CARD_HEIGHT)
+		card.Position = UDim2.new(0.5, 0, 1, -CARD_BOTTOM * scale)
+		ToastController.setBottomInset((CARD_HEIGHT + CARD_BOTTOM) * scale)
+	end
 	frameGui(hint.gui)
 	if hint.world then
 		pointAt(hint.world, hint.outline)
@@ -443,6 +466,7 @@ local function stop()
 		return
 	end
 	isRunning = false
+	ToastController.setBottomInset(0)
 	running:Clean()
 	clearWorld()
 	ring.Visible = false
@@ -524,45 +548,49 @@ function TutorialController.init()
 	card = make("CanvasGroup", {
 		Name = "Card",
 		BackgroundColor3 = Colors.Ink,
-		Size = UDim2.fromOffset(CARD.X, CARD.Y),
-		Position = UDim2.new(0.5, 0, 0, 6),
-		AnchorPoint = Vector2.new(0.5, 0),
+		BackgroundTransparency = 0.15,
+		Size = UDim2.fromOffset(CARD_WIDTH_ROOM, CARD_HEIGHT),
+		Position = UDim2.new(0.5, 0, 1, -CARD_BOTTOM),
+		AnchorPoint = Vector2.new(0.5, 1),
 		Parent = screen,
-	}, { Components.corner(Theme.Radius.Medium), Components.stroke(Colors.Accent, 2) })
+	}, { Components.corner(Theme.Radius.Pill) })
 	UIController.scaled(card)
 	countText = Components.label({
 		name = "Count",
 		text = "",
-		size = UDim2.fromOffset(52, CARD.Y),
-		position = UDim2.fromOffset(12, 0),
+		size = UDim2.fromOffset(40, CARD_HEIGHT),
+		position = UDim2.fromOffset(18, 0),
 		font = Theme.Fonts.Heavy,
-		textSize = Theme.TextSize.Label,
+		textSize = Theme.TextSize.Small,
 		color = Colors.Accent,
 	})
 	countText.Parent = card
 	cardText = Components.label({
 		name = "Text",
 		text = "",
-		size = UDim2.new(1, -(64 + 104), 1, 0),
-		position = UDim2.fromOffset(60, 0),
-		font = Theme.Fonts.Bold,
-		textSize = Theme.TextSize.Body,
+		size = UDim2.new(1, -(58 + CARD_HEIGHT + 6), 1, 0),
+		position = UDim2.fromOffset(58, 0),
+		font = Theme.Fonts.Medium,
+		textSize = Theme.TextSize.Small,
 	})
 	cardText.TextWrapped = true
 	cardText.TextTruncate = Enum.TextTruncate.None
 	cardText.Parent = card
 
-	-- Skipping takes two taps, so it doesn't happen by accident.
+	-- Skipping takes two taps, so it doesn't happen by accident: a quiet ✕,
+	-- then "Sure?".
 	local sure = false
 	local skip: TextButton
+	local skipIcon: ImageLabel? = nil
+	local closeImage = IconConfig.hud("Close")
 	skip = Components.button({
 		name = "Skip",
-		text = "Skip",
-		size = UDim2.fromOffset(92, CARD.Y - 8),
-		position = UDim2.new(1, -4, 0.5, 0),
+		text = if closeImage then "" else "Skip",
+		size = UDim2.fromOffset(CARD_HEIGHT, CARD_HEIGHT),
+		position = UDim2.new(1, 0, 0.5, 0),
 		anchor = Vector2.new(1, 0.5),
 		style = "Ghost",
-		textSize = Theme.TextSize.Small,
+		textSize = 14,
 		onActivated = function()
 			if sure then
 				Net.event("TutorialAction"):FireServer("skip")
@@ -570,12 +598,32 @@ function TutorialController.init()
 			end
 			sure = true
 			skip.Text = "Sure?"
+			if skipIcon then
+				skipIcon.Visible = false
+			end
 			task.delay(T.SkipConfirmSeconds, function()
 				sure = false
-				skip.Text = "Skip"
+				skip.Text = if skipIcon then "" else "Skip"
+				if skipIcon then
+					skipIcon.Visible = true
+				end
 			end)
 		end,
 	})
+	skip.BackgroundTransparency = 1
+	if closeImage then
+		skipIcon = make("ImageLabel", {
+			Name = "Icon",
+			BackgroundTransparency = 1,
+			Image = closeImage,
+			ImageTransparency = 0.2,
+			ScaleType = Enum.ScaleType.Fit,
+			Size = UDim2.fromScale(0.6, 0.6),
+			Position = UDim2.fromScale(0.5, 0.5),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Parent = skip,
+		})
+	end
 	skip.Parent = card
 
 	local pointer = IconConfig.hud("Pointer")

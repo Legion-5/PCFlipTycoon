@@ -150,4 +150,5 @@ return table.freeze({
 	TouchTarget = 56, -- minimum button height in design units (>= 44 px after scaling)
 	StrokeThickness = 1.5,
 	PanelTransparency = 0.08,
+	HudTransparency = 0.28, -- always-on HUD (stats pill, settings, hints): lighter, minimal (GDD 12)
 })

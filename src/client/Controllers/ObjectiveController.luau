@@ -25,8 +25,8 @@ local ObjectiveController = {}
 local Colors = Theme.Colors
 local player = Players.LocalPlayer
 
-local WIDTH = 330
-local HEIGHT = 92
+local WIDTH = 300
+local HEIGHT = 74
 
 local card: CanvasGroup
 local titleText: TextLabel
@@ -119,16 +119,16 @@ function ObjectiveController.init()
 	card = Components.make("CanvasGroup", {
 		Name = "Objective",
 		BackgroundColor3 = Colors.Ink,
-		BackgroundTransparency = Theme.PanelTransparency,
+		BackgroundTransparency = Theme.HudTransparency,
 		Size = UDim2.fromOffset(WIDTH, HEIGHT),
 		Visible = false,
-	}, { Components.corner(Theme.Radius.Medium), Components.stroke() })
-	Components.make("Frame", { Name = "Bar", BackgroundColor3 = Colors.Accent, BorderSizePixel = 0, Size = UDim2.new(0, 5, 1, 0), Parent = card })
-	titleText = Components.label({ name = "Title", text = "", size = UDim2.new(1, -28, 0, 28), position = UDim2.fromOffset(18, 6), font = Theme.Fonts.Heavy, textSize = Theme.TextSize.Label })
+	}, { Components.corner(Theme.Radius.Large) })
+	Components.make("Frame", { Name = "Bar", BackgroundColor3 = Colors.Accent, BorderSizePixel = 0, Size = UDim2.new(0, 3, 1, -24), Position = UDim2.fromOffset(12, 12), Parent = card }, { Components.corner(Theme.Radius.Pill) })
+	titleText = Components.label({ name = "Title", text = "", size = UDim2.new(1, -40, 0, 24), position = UDim2.fromOffset(26, 8), font = Theme.Fonts.Heavy, textSize = Theme.TextSize.Body })
 	titleText.Parent = card
-	hintText = Components.label({ name = "Hint", text = "", size = UDim2.new(1, -28, 0, 24), position = UDim2.fromOffset(18, 34), textSize = Theme.TextSize.Small, font = Theme.Fonts.Medium })
+	hintText = Components.label({ name = "Hint", text = "", size = UDim2.new(1, -40, 0, 20), position = UDim2.fromOffset(26, 31), textSize = 15, font = Theme.Fonts.Medium })
 	hintText.Parent = card
-	unlockText = Components.label({ name = "Unlock", text = "", size = UDim2.new(1, -28, 0, 22), position = UDim2.fromOffset(18, 62), textSize = 15, color = Colors.TextDim })
+	unlockText = Components.label({ name = "Unlock", text = "", size = UDim2.new(1, -40, 0, 18), position = UDim2.fromOffset(26, 51), textSize = 13, color = Colors.TextDim })
 	unlockText.Parent = card
 	HudController.addBelowStats(card)
 

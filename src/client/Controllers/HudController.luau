@@ -1,6 +1,7 @@
 --!strict
--- The always-on HUD: cash (counts up/down with a floating +$/-$), level with
--- an XP bar, seller rating, and the settings button.
+-- The always-on HUD (minimal style, GDD 12): one slim pill in the top-left
+-- with cash (counts up/down with a floating +$/-$), seller rating and level
+-- with a thin XP bar, plus a round settings button on the left rail.
 -- All values come from player attributes the server sets.
 
 local Players = game:GetService("Players")
@@ -22,7 +23,10 @@ local HudController = {}
 
 local player = Players.LocalPlayer
 local Colors = Theme.Colors
-local PILL_HEIGHT = Theme.TouchTarget
+local PILL_HEIGHT = Theme.TouchTarget -- the settings button (a touch target)
+local STATS_HEIGHT = 40 -- the stats pill: not tappable, so it can be slimmer
+local ICON = 26
+local XP_BAR_WIDTH = 64
 
 local cashLabel: TextLabel
 local cashPill: Frame
@@ -33,7 +37,7 @@ local xpText: TextLabel
 local ratingLabel: TextLabel
 local displayedCash = 0
 local displayedXp: number? = nil
-local xpPill: Frame
+local xpPill: Frame -- the level group inside the stats pill
 local belowStats: Frame
 local stopCashTween: (() -> ())? = nil
 local onSettingsPressed: () -> () = function() end
@@ -112,7 +116,7 @@ end
 -- The floating "+$2" lives in its own layer over the top-left group, outside
 -- the pills' list layout, so it never stretches the cash pill. Its width
 -- follows its text.
-local FLOAT_X = 60 -- design units from the left of the cash pill
+local FLOAT_X = 36 -- design units from the left of the stats pill
 local FLOAT_RISE = 30
 
 local function float(name: string, message: string, color: Color3, x: number)
@@ -120,7 +124,7 @@ local function float(name: string, message: string, color: Color3, x: number)
 		name = name,
 		text = message,
 		size = UDim2.fromOffset(0, 30),
-		position = UDim2.fromOffset(x, PILL_HEIGHT + 4),
+		position = UDim2.fromOffset(x, STATS_HEIGHT + 4),
 		font = Theme.Fonts.Heavy,
 		textSize = Theme.TextSize.Label,
 		color = color,
@@ -130,7 +134,7 @@ local function float(name: string, message: string, color: Color3, x: number)
 	text.TextTransparency = 0
 	text.Parent = floatLayer
 	local tween = TweenUtil.play(text, TweenInfo.new(1.1, Enum.EasingStyle.Quint), {
-		Position = UDim2.fromOffset(x, PILL_HEIGHT + 4 + FLOAT_RISE),
+		Position = UDim2.fromOffset(x, STATS_HEIGHT + 4 + FLOAT_RISE),
 		TextTransparency = 1,
 	})
 	tween.Completed:Once(function()
@@ -178,11 +182,11 @@ local function refreshLevel()
 	local before = displayedXp
 	displayedXp = xpNumber
 	if before and xpNumber > before then
-		local x = (xpPill.AbsolutePosition.X - floatLayer.AbsolutePosition.X) / UIController.getScale() + FLOAT_X
+		local x = (xpPill.AbsolutePosition.X - floatLayer.AbsolutePosition.X) / UIController.getScale()
 		float("XpFloat", `+{xpNumber - before} XP`, Colors.Xp, x)
 	end
 	local level = Progression.levelForXp(xpNumber)
-	levelLabel.Text = tostring(level)
+	levelLabel.Text = `Lv {level}`
 	local progress = Progression.levelProgress(xpNumber)
 	TweenUtil.play(xpFill, Theme.Motion.Normal, { Size = UDim2.fromScale(progress, 1) })
 	if level >= Config.Progression.MaxLevel then
@@ -201,19 +205,24 @@ end
 function HudController.init()
 	local hud = UIController.getHud()
 
-	-- Top-left group: cash, level, rating.
+	-- Top-left: one slim, see-through pill with cash · rating · level.
 	local left: Frame = Components.make("Frame", {
 		Name = "TopLeft",
-		BackgroundTransparency = 1,
-		Size = UDim2.fromOffset(0, PILL_HEIGHT),
+		BackgroundColor3 = Colors.Ink,
+		BackgroundTransparency = Theme.HudTransparency,
+		Size = UDim2.fromOffset(0, STATS_HEIGHT),
 		AutomaticSize = Enum.AutomaticSize.X,
 		Position = UDim2.fromOffset(16, 12),
 		Parent = hud,
-	}, { Components.list(Enum.FillDirection.Horizontal, Theme.Spacing.M) })
+	}, {
+		Components.corner(Theme.Radius.Pill),
+		Components.make("UIPadding", { PaddingLeft = UDim.new(0, 7), PaddingRight = UDim.new(0, 16) }),
+		Components.list(Enum.FillDirection.Horizontal, Theme.Spacing.S, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center),
+	})
 	UIController.scaled(left)
 	table.insert(worldGroups, left)
 
-	-- Same position and scale as the top-left group, but no layout.
+	-- Same position and scale as the stats pill, but no layout.
 	floatLayer = Components.make("Frame", {
 		Name = "CashFloats",
 		BackgroundTransparency = 1,
@@ -224,81 +233,104 @@ function HudController.init()
 	UIController.scaled(floatLayer)
 	table.insert(worldGroups, floatLayer)
 
-	cashPill = pill("Cash", 1)
-	cashPill.Parent = left
-	iconBadge("Cash", "$", Colors.Accent, Colors.AccentText).Parent = cashPill
-	cashLabel = Components.label({
-		name = "Amount",
-		text = Format.money(0),
-		size = UDim2.fromOffset(0, PILL_HEIGHT),
-		font = Theme.Fonts.Heavy,
-		textSize = Theme.TextSize.Title,
-		color = Colors.Text,
-		autoX = true,
-		layoutOrder = 1,
-	})
-	cashLabel.TextTruncate = Enum.TextTruncate.None
+	local function group(name: string, order: number): Frame
+		return Components.make("Frame", {
+			Name = name,
+			BackgroundTransparency = 1,
+			Size = UDim2.fromOffset(0, STATS_HEIGHT),
+			AutomaticSize = Enum.AutomaticSize.X,
+			LayoutOrder = order,
+			Parent = left,
+		}, { Components.list(Enum.FillDirection.Horizontal, 6, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center) })
+	end
+	local function divider(order: number)
+		Components.make("Frame", {
+			Name = "Divider",
+			BackgroundColor3 = Colors.Text,
+			BackgroundTransparency = 0.85,
+			BorderSizePixel = 0,
+			Size = UDim2.fromOffset(2, 18), -- 1 unit can vanish below 100% scale
+			LayoutOrder = order,
+			Parent = left,
+		})
+	end
+	local function value(name: string, text: string, size: number): TextLabel
+		local label = Components.label({
+			name = name,
+			text = text,
+			size = UDim2.fromOffset(0, STATS_HEIGHT),
+			font = Theme.Fonts.Heavy,
+			textSize = size,
+			color = Colors.Text,
+			autoX = true,
+			layoutOrder = 1,
+		})
+		label.TextTruncate = Enum.TextTruncate.None
+		return label
+	end
+
+	cashPill = group("Cash", 1)
+	local cashIcon = iconBadge("Cash", "$", Colors.Accent, Colors.AccentText)
+	cashIcon.Size = UDim2.fromOffset(ICON, ICON)
+	cashIcon.Parent = cashPill
+	cashLabel = value("Amount", Format.money(0), Theme.TextSize.Label)
 	cashLabel.Parent = cashPill
 	-- Own UIScale used only for the "bump" when cash changes.
 	Components.make("UIScale", { Scale = 1, Parent = cashPill })
 
-	local levelPill = pill("Level", 2)
-	levelPill.Parent = left
-	xpPill = levelPill
-	local levelBadge = badge("1", Colors.Xp, Colors.Text)
-	levelBadge.Parent = levelPill
-	levelLabel = levelBadge:FindFirstChild("Label") :: TextLabel
-	local xpColumn: Frame = Components.make("Frame", {
+	divider(2)
+	local ratingGroup = group("Rating", 3)
+	local star = iconBadge("Star", "★", Colors.Star, Colors.AccentText)
+	star.Size = UDim2.fromOffset(ICON - 2, ICON - 2)
+	star.Parent = ratingGroup
+	ratingLabel = value("Value", "3.0", Theme.TextSize.Body)
+	ratingLabel.Parent = ratingGroup
+
+	divider(4)
+	xpPill = group("Level", 5)
+	local levelColumn: Frame = Components.make("Frame", {
 		Name = "Xp",
 		BackgroundTransparency = 1,
-		Size = UDim2.fromOffset(150, PILL_HEIGHT),
-		LayoutOrder = 1,
-		Parent = levelPill,
+		Size = UDim2.fromOffset(XP_BAR_WIDTH, STATS_HEIGHT),
+		Parent = xpPill,
 	})
-	xpText = Components.label({
-		text = "0 / 0 XP",
-		size = UDim2.new(1, 0, 0, 20),
-		position = UDim2.fromOffset(0, 8),
+	levelLabel = Components.label({
+		name = "Level",
+		text = "Lv 1",
+		size = UDim2.new(1, 0, 0, 18),
+		position = UDim2.fromOffset(0, 5),
+		font = Theme.Fonts.Heavy,
 		textSize = Theme.TextSize.Small,
-		color = Colors.TextDim,
-		font = Theme.Fonts.Medium,
+		color = Colors.Text,
 	})
-	xpText.Parent = xpColumn
+	levelLabel.Parent = levelColumn
 	local xpTrack: Frame = Components.make("Frame", {
 		Name = "Track",
-		BackgroundColor3 = Colors.InkSoft,
-		Size = UDim2.new(1, 0, 0, 10),
-		Position = UDim2.new(0, 0, 1, -16),
-		Parent = xpColumn,
+		BackgroundColor3 = Colors.Text,
+		BackgroundTransparency = 0.8,
+		BorderSizePixel = 0,
+		Size = UDim2.new(1, 0, 0, 4),
+		Position = UDim2.new(0, 0, 1, -11),
+		Parent = levelColumn,
 	}, { Components.corner(Theme.Radius.Pill) })
 	xpFill = Components.make("Frame", {
 		Name = "Fill",
 		BackgroundColor3 = Colors.Xp,
+		BorderSizePixel = 0,
 		Size = UDim2.fromScale(0, 1),
 		Parent = xpTrack,
 	}, { Components.corner(Theme.Radius.Pill) })
-
-	local ratingPill = pill("Rating", 3)
-	ratingPill.Parent = left
-	iconBadge("Star", "★", Colors.Star, Colors.AccentText).Parent = ratingPill
-	ratingLabel = Components.label({
-		name = "Value",
-		text = "3.0",
-		size = UDim2.fromOffset(0, PILL_HEIGHT),
-		font = Theme.Fonts.Heavy,
-		textSize = Theme.TextSize.Title,
-		autoX = true,
-		layoutOrder = 1,
-	})
-	ratingLabel.TextTruncate = Enum.TextTruncate.None
-	ratingLabel.Parent = ratingPill
+	-- The exact numbers aren't shown (minimal); the label is kept for "MAX".
+	xpText = Components.label({ name = "XpText", text = "", size = UDim2.fromOffset(0, 0) })
+	xpText.Visible = false
+	xpText.Parent = levelColumn
 
 	-- Space under the stats for the objective tracker.
 	belowStats = Components.make("Frame", {
 		Name = "BelowStats",
 		BackgroundTransparency = 1,
 		Size = UDim2.fromOffset(10, 10),
-		Position = UDim2.fromOffset(16, 12 + PILL_HEIGHT + 12),
+		Position = UDim2.fromOffset(16, 12 + STATS_HEIGHT + 10),
 		Parent = hud,
 	})
 	UIController.scaled(belowStats)
@@ -321,12 +353,17 @@ function HudController.init()
 		name = "Settings",
 		text = "⚙",
 		size = UDim2.fromOffset(PILL_HEIGHT, PILL_HEIGHT),
-		style = "Secondary",
+		style = "Ghost",
 		textSize = Theme.TextSize.Title,
 		onActivated = function()
 			onSettingsPressed()
 		end,
 	})
+	gear.BackgroundTransparency = Theme.HudTransparency
+	local gearCorner = gear:FindFirstChildOfClass("UICorner")
+	if gearCorner then
+		gearCorner.CornerRadius = Theme.Radius.Pill
+	end
 	iconOnButton(gear, "Settings")
 	gear.LayoutOrder = 100 -- settings stays last as more menu buttons are added
 	gear.Parent = rail

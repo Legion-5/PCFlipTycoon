@@ -106,12 +106,24 @@ function ToastController.show(text: string, kind: Types.ToastKind?)
 	showNext()
 end
 
+-- Lifts the toasts above something at the bottom centre (the tutorial hint).
+-- Pixels; 0 puts them back.
+local BASE_BOTTOM = 24
+local bottomInset = 0
+function ToastController.setBottomInset(pixels: number)
+	if math.abs(pixels - bottomInset) < 0.5 or not container then
+		return
+	end
+	bottomInset = pixels
+	container.Position = UDim2.new(0.5, 0, 1, -(BASE_BOTTOM + pixels))
+end
+
 function ToastController.init()
 	container = Components.make("Frame", {
 		Name = "Toasts",
 		BackgroundTransparency = 1,
 		Size = UDim2.fromOffset(520, 220),
-		Position = UDim2.new(0.5, 0, 1, -24),
+		Position = UDim2.new(0.5, 0, 1, -BASE_BOTTOM),
 		AnchorPoint = Vector2.new(0.5, 1),
 		Parent = UIController.getHud(),
 	}, { Components.list(Enum.FillDirection.Vertical, Theme.Spacing.S, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Bottom) })

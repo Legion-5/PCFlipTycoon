@@ -20,7 +20,7 @@ A Roblox tycoon about buying used PC parts, building PCs and flipping them (earl
 
 ## Progress
 
-> **M11 art and audio pass is in progress:** minimal style locked, part and HUD icons in game. M8 owner playtest steps 5–7 still open ([walkthrough](docs/CHANGELOG.md)).
+> **M12 polish, phase 1 (minimal HUD and phone layout) is ready to playtest.** M11: minimal style locked, part and HUD icons in game. M8 owner playtest steps 5–7 still open ([walkthrough](docs/CHANGELOG.md)).
 
 Last updated: 2026-12-21 by Partner (macOS)
 
@@ -39,7 +39,7 @@ Last updated: 2026-12-21 by Partner (macOS)
 | M9 | Garage (Stage 2) | ⬜ | |
 | M10 | Suppliers (Stage 3) | ⬜ | |
 | M11 | Art and audio pass (ForgeGUI) | 🟨 | Minimal style, part and HUD icons, sounds and branding done. Icon and thumbnails to upload on the Creator Dashboard |
-| M12 | Polish pass | ⬜ | |
+| M12 | Polish pass | 🟨 | Phase 1 built: minimal HUD and phone layout |
 | M13 | Balance simulation | ⬜ | |
 
 Status: ⬜ not started · 🟨 in progress · ✅ done (owner playtest passed) · 🧪 built, waiting for the owner's playtest
@@ -48,6 +48,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done (owner playtest passed) 
 
 Newest first. One line each; details are in `docs/CHANGELOG.md`. Keep about the last 10.
 
+- 2026-12-21 · M12 phase 1: minimal HUD (one slim stats pill) and a phone-friendly tutorial hint
 - 2026-12-21 · M11: named Build A PC Empire; game icon and 2 thumbnails ready
 - 2026-12-21 · M11: owner approved all community sounds
 - 2026-12-21 · M11: HUD icons (cash, rating, settings, sprint, close, tap, tutorial arrow, level-up)
