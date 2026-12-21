@@ -28,6 +28,7 @@ HUD sheet (2026-12-21): one ForgeGUI 3×3 sheet in style v2 (brief only, no refe
 | Rating star | HUD rating badge, star ratings in apps | 64×64 | "★" text glyph | Creator Store / icon set | final (Hud_Star) | 70369219742318 |
 | Settings gear | Left rail settings button | 64×64 | "⚙" text glyph | icon set | final (Hud_Settings) | 83750244601907 |
 | Sprint icon | Mobile SPRINT toggle | 64×64 | "SPRINT" text | icon set (running shoe / chevrons) | final (Hud_Sprint) | 112296083123618 |
+| Truck icon | Express Delivery in the Store | 256×256 | none | drawn locally, flat 2D, no credits | final (Hud_Truck) | 140607757890534 |
 | Close icon | Panel close buttons | 48×48 | "X" text | icon set | final (Hud_Close), HUD-style close buttons only; KerbOS keeps its retro X | 103626218072474 |
 
 ## Images: branding
@@ -120,10 +121,10 @@ See [model and export brief](PLAN.md#blender-model-update). Use the existing mod
 | Garage props | Future garage layout | Blender | Deferred | Pending |
 
 ## Game pass pictures (M14)
-Each pass on the Creator Dashboard needs a round picture, at most 512×512 (.png, .jpg or .bmp), with nothing important in the corners. In the game the Store uses the HUD icons Cash, Sprint and Star. Simplest source: export those three from the approved HUD sheet onto a plain Ink (#1E2430) background. No generation needed.
+Round pictures, 512×512, in `concepts/forgegui/passes/` (outside git): Pass_2xCash and Pass_VipSeller are made from the HUD icons, Pass_ExpressDelivery is a flat 2D truck drawn locally. No credits used. Uploaded with the passes. In the game the Store uses the HUD icons Cash, Star and Truck.
 
 | Pass | Picture | Status | ID |
 |---|---|---|---|
-| 2x Cash | coin | needed | |
-| Express Delivery | running shoe | needed | |
-| VIP Seller | star | needed | |
+| 2x Cash | Pass_2xCash | final | 2129572420 (pass ID) |
+| Express Delivery | Pass_ExpressDelivery | final | 2129850666 (pass ID) |
+| VIP Seller | Pass_VipSeller | final | 2132334730 (pass ID) |

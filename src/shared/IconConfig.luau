@@ -33,6 +33,7 @@ local HUD: { [string]: string } = {
 	Tap = "rbxassetid://79690399403728",
 	Pointer = "rbxassetid://105571436728573",
 	Store = "rbxassetid://138085603470557", -- for the M14 store button
+	Truck = "rbxassetid://140607757890534", -- Express Delivery in the Store
 }
 
 -- The image for a part category, or nil while it has no uploaded icon.

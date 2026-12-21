@@ -25,7 +25,7 @@ local Passes: { [string]: Pass } = {
 		Name = "Express Delivery",
 		Description = "Your KerbSide parcels arrive in half the time.",
 		Price = 49,
-		Icon = "Sprint",
+		Icon = "Truck",
 	},
 	VipSeller = {
 		Id = 2132334730,

@@ -2,7 +2,7 @@
 
 ## 2026-12-21 · M14 pass IDs added (Partner, macOS)
 - The three passes exist under the group, and their IDs are in `Config/Monetisation.luau`: 2x Cash 2129572420 (149 Robux), Express Delivery 2129850666 (49), VIP Seller 2132334730 (199). Roblox returns the right name, price and group for each, and all are for sale.
-- Pass pictures were made from the HUD icons, with a flat 2D truck for Express Delivery. The in-game Store still shows the sprint shoe for Express Delivery.
+- Pass pictures were made from the HUD icons, with a flat 2D truck for Express Delivery. The in-game Store shows a matching truck (Hud_Truck, image 140607757890534); the Sprint button keeps its shoe.
 - **Tested:** 151/151 in fresh Play, no errors. The Store shows 149, 199 and 49 Robux to a player without the passes and "Owned" to one who has them.
 - **The group owner (Partner) owns every pass automatically**, so the test purchase needs another account: Legion, in Studio. Steps are under "Owner playtest, once the IDs are in" below.
 - **Balance playtests by the group owner** now run with all three passes on. To play as a free player, run this in the Server command bar after each Play start, once for each of `DoubleCash`, `ExpressDelivery` and `VipSeller`:
