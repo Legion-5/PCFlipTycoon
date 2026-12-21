@@ -41,7 +41,7 @@ The player starts as a broke teenager in a small bedroom with an old desktop and
 4. TESTING: "Power On" starts POST: a beep, fans spin, the monitor shows a BIOS-style screen, then a benchmark score. Faulty parts from bad listings cause symptoms (no boot, artifacting, random shutdown), so the player finds the fault by swapping parts.
 5. VALUE AND SELLING: Market value = part performance + condition + a build-quality bonus (cable management, cleaning), plus some random market variation. The player sets an asking price with a slider that marks market value. NPC buyers send offers over time. Buyer types: Lowballer, Fair, Impatient, Collector and Scammer (asks you to ship before paying; the game teaches you to decline). The player can Accept, Counter or Decline; counters use each buyer's hidden patience meter. Pricing above market brings fewer and slower offers.
 6. PICKUP: After the player accepts, the NPC buyer walks to the door and carries the PC away. Show a cash popup with a cha-ching sound and update reputation.
-7. PROGRESSION: Cash, Seller Rating (stars, affected by honesty and quality) and XP/level. Leveling up unlocks marketplace categories and higher-tier parts.
+7. PROGRESSION: Cash, Seller Rating (stars, affected by honesty and quality) and XP/level. Every part category and junk PCs are buyable from level 1; leveling up unlocks higher-TIER parts (never whole categories, which would softlock new players).
 
 ## Stage 2: The Garage
 - The unlock is an event: a phone message from a relative offering their garage, a short camera fly-through, and the plot expands to attach the garage.

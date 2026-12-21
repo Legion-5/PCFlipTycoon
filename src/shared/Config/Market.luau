@@ -30,7 +30,11 @@ return table.freeze({
 		{ Rating = 5.0, Weight = 6 },
 	}),
 
-	-- Category mix of single-part listings (only unlocked categories roll).
+	-- Every feed can supply one complete tier 1 PC that works (no softlock).
+	-- Its parts ask at most baseValue × this, so it costs about $100 at worst.
+	StarterMaxPriceFactor = 1.1,
+
+	-- Category mix of single-part listings.
 	CategoryWeights = table.freeze({
 		CPU = 16,
 		Motherboard = 14,
@@ -83,9 +87,8 @@ return table.freeze({
 	GoodDealTtlMax = 150,
 
 	-- Junk PCs: whole machines with one part missing (GDD 6.4).
-	JunkPcLevel = 4, -- player level that unlocks them
-	JunkPcChance = 0.15, -- share of new listings that are junk PCs once unlocked
-	JunkPcMaxTier = 2, -- parts inside a junk PC (any level)
+	JunkPcChance = 0.15, -- share of new listings that are junk PCs
+	JunkPcMaxTier = 2, -- best parts inside a junk PC (and never above the player's level)
 	JunkPcGpuChance = 0.4,
 	JunkPcMaxRamSticks = 2,
 	JunkPcGapWeights = table.freeze({ RAM = 60, PSU = 40 } :: { [string]: number }),

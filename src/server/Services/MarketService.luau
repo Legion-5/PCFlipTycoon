@@ -23,6 +23,7 @@ local Signal = require(Shared.Util.Signal)
 local ServerRoot = script.Parent.Parent
 local NetServer = require(ServerRoot.Util.NetServer)
 local ListingGenerator = require(ServerRoot.Market.ListingGenerator)
+local FeedFiller = require(ServerRoot.Market.FeedFiller)
 local DataService = require(script.Parent.DataService)
 local WalletService = require(script.Parent.WalletService)
 local InventoryService = require(script.Parent.InventoryService)
@@ -56,14 +57,6 @@ local function levelOf(player: Player): number
 	return if data then Progression.levelForXp(data.xp) else 1
 end
 
-local function count(feed: Feed): number
-	local n = 0
-	for _ in feed.listings do
-		n += 1
-	end
-	return n
-end
-
 local function views(listings: { MarketListing }): { ListingView }
 	local out = {}
 	for _, listing in listings do
@@ -79,48 +72,9 @@ local function sendDelta(player: Player, feed: Feed, added: { MarketListing }, r
 	NetServer.fire("MarketDelta", player, views(added), removed, feed.nextRefreshAt)
 end
 
-local function generateOne(player: Player, feed: Feed, now: number, postedAt: number?): MarketListing?
-	return ListingGenerator.generate(feed.rng, {
-		now = now,
-		level = levelOf(player),
-		newId = newId,
-		postedAt = postedAt,
-	})
-end
-
-local function cheapCount(feed: Feed): number
-	local n = 0
-	for _, listing in feed.listings do
-		if listing.price <= Market.CheapPrice then
-			n += 1
-		end
-	end
-	return n
-end
-
--- Tops the feed up to FeedSize and makes sure enough cheap listings exist.
--- Returns the listings it added.
+-- Tops the feed up (Market/FeedFiller). Returns the listings it added.
 local function fill(player: Player, feed: Feed, now: number, initial: boolean): { MarketListing }
-	local added: { MarketListing } = {}
-	local function insert(listing: MarketListing?)
-		if listing then
-			feed.listings[listing.id] = listing
-			table.insert(added, listing)
-		end
-	end
-	local function postedAt(): number
-		return if initial then now - feed.rng:NextInteger(0, Market.InitialMaxAgeSeconds) else now
-	end
-	local missingCheap = math.max(0, Market.MinCheapListings - cheapCount(feed))
-	for _ = 1, math.min(missingCheap, Market.FeedSize - count(feed)) do
-		insert(ListingGenerator.generateCheap(feed.rng, { now = now, level = levelOf(player), newId = newId, postedAt = postedAt() }))
-	end
-	local guard = 0
-	while count(feed) < Market.FeedSize and guard < Market.FeedSize * 2 do
-		guard += 1
-		insert(generateOne(player, feed, now, postedAt()))
-	end
-	return added
+	return FeedFiller.fill(feed.rng, feed.listings, { now = now, level = levelOf(player), newId = newId, initial = initial })
 end
 
 local function oldestFirst(feed: Feed): { MarketListing }

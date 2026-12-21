@@ -43,21 +43,16 @@ return function(t: RunUnitTest.Context)
 
 	t.test("level 1 feeds only contain level-1 parts", function()
 		for _, listing in many(1, 1) do
-			expect.equal(listing.kind, "Part")
-			local def = PartCatalog.get(listing.items[1].partId) :: Types.PartDef
-			expect.truthy(PartCatalog.isUnlocked(def, 1))
+			for _, item in listing.items do -- also inside junk PCs
+				local def = PartCatalog.get(item.partId) :: Types.PartDef
+				expect.truthy(PartCatalog.isUnlocked(def, 1))
+			end
 		end
 	end)
 
-	t.test("no junk PCs before their unlock level", function()
-		for _, listing in many(2, Config.Market.JunkPcLevel - 1) do
-			expect.equal(listing.kind, "Part")
-		end
-	end)
-
-	t.test("junk PCs appear once unlocked", function()
+	t.test("junk PCs appear at level 1", function()
 		local junk = 0
-		for _, listing in many(3, Config.Market.JunkPcLevel) do
+		for _, listing in many(3, 1) do
 			if listing.kind == "JunkPC" then
 				junk += 1
 			end
@@ -116,7 +111,9 @@ return function(t: RunUnitTest.Context)
 
 	t.test("junk PCs build completely once the missing part is added", function()
 		local checked = 0
-		for _, listing in many(8, Config.Market.JunkPcLevel, "JunkPC") do
+		local listings = many(8, 1, "JunkPC")
+		table.move(many(8, 3, "JunkPC"), 1, SAMPLES, #listings + 1, listings)
+		for _, listing in listings do
 			if listing.kind == "JunkPC" then
 				checked += 1
 				local missing = listing.missing :: string

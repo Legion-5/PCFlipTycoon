@@ -41,8 +41,8 @@ local function add(row: Row)
 	table.insert(rows, row)
 end
 
-local function cpu(id: string, brand: string, name: string, tier: number, value: number, watts: number, perf: number, socket: string, includesCooler: boolean, rarity: Types.Rarity)
-	add({ id = id, category = "CPU", brand = brand, name = name, tier = tier, baseValue = value, wattage = watts, perf = perf, rarity = rarity, socket = socket, includesCooler = includesCooler })
+local function cpu(id: string, brand: string, name: string, tier: number, value: number, watts: number, perf: number, socket: string, includesCooler: boolean, rarity: Types.Rarity, builtInGraphics: boolean?)
+	add({ id = id, category = "CPU", brand = brand, name = name, tier = tier, baseValue = value, wattage = watts, perf = perf, rarity = rarity, socket = socket, includesCooler = includesCooler, builtInGraphics = builtInGraphics == true })
 end
 
 local function board(id: string, brand: string, name: string, tier: number, value: number, watts: number, socket: string, ramType: Types.RamType, ramSlots: number, sataPorts: number, formFactor: Types.FormFactor, rarity: Types.Rarity)
@@ -73,21 +73,24 @@ local function cooler(id: string, brand: string, name: string, tier: number, val
 	add({ id = id, category = "Cooler", brand = brand, name = name, tier = tier, baseValue = value, wattage = watts, perf = 0, rarity = rarity, coolerSockets = sockets })
 end
 
+-- The cheaper tier 1 CPU of each brand has built-in graphics, so a first PC boots
+-- without a graphics card. The faster ones need a card. Toastwell brings built-in
+-- graphics back from tier 3; Threadbare never does.
 -- CPUs ----------------------------------------------------------------------------
---  id                              brand     name            T  $    W    perf socket     stock  rarity
-cpu("cpu_quorin_duet_d210", "Toastwell", "Duet D2-210", 1, 14, 65, 18, "SKT-AX1", true, "Common")
+--  id                              brand     name            T  $    W    perf socket     stock  rarity  graphics
+cpu("cpu_quorin_duet_d210", "Toastwell", "Duet D2-210", 1, 14, 65, 18, "SKT-AX1", true, "Common", true)
 cpu("cpu_quorin_duet_d240", "Toastwell", "Duet D2-240", 1, 18, 65, 22, "SKT-AX1", true, "Common")
-cpu("cpu_halvex_bi_b120", "Threadbare", "Bi B-120", 1, 15, 65, 19, "SKT-BR2", true, "Common")
+cpu("cpu_halvex_bi_b120", "Threadbare", "Bi B-120", 1, 15, 65, 19, "SKT-BR2", true, "Common", true)
 cpu("cpu_halvex_bi_b150", "Threadbare", "Bi B-150", 1, 19, 73, 23, "SKT-BR2", true, "Common")
 cpu("cpu_quorin_quadline_q6", "Toastwell", "Quadline Q6", 2, 38, 95, 40, "SKT-AX1", true, "Common")
 cpu("cpu_quorin_quadline_q9", "Toastwell", "Quadline Q9", 2, 48, 95, 46, "SKT-AX1", true, "Uncommon")
 cpu("cpu_halvex_tri_t300", "Threadbare", "Tri T-300", 2, 40, 95, 42, "SKT-BR2", true, "Uncommon")
 cpu("cpu_halvex_quad_x450", "Threadbare", "Quad X-450", 2, 50, 95, 48, "SKT-BR2", true, "Uncommon")
-cpu("cpu_quorin_corestack_c5", "Toastwell", "Corestack C5", 3, 85, 84, 64, "SKT-AX1", false, "Rare")
-cpu("cpu_quorin_corestack_c7", "Toastwell", "Corestack C7", 3, 120, 84, 74, "SKT-AX1", false, "Rare")
+cpu("cpu_quorin_corestack_c5", "Toastwell", "Corestack C5", 3, 85, 84, 64, "SKT-AX1", false, "Rare", true)
+cpu("cpu_quorin_corestack_c7", "Toastwell", "Corestack C7", 3, 120, 84, 74, "SKT-AX1", false, "Rare", true)
 cpu("cpu_halvex_hexa_h600", "Threadbare", "Hexa H-600", 3, 95, 125, 68, "SKT-BR2", false, "Rare")
 cpu("cpu_halvex_octa_o800", "Threadbare", "Octa O-800", 3, 135, 125, 76, "SKT-BR2", false, "Rare")
-cpu("cpu_quorin_corestack_c9", "Toastwell", "Corestack C9", 4, 210, 95, 90, "SKT-CR3", false, "Epic")
+cpu("cpu_quorin_corestack_c9", "Toastwell", "Corestack C9", 4, 210, 95, 90, "SKT-CR3", false, "Epic", true)
 cpu("cpu_halvex_octa_o900x", "Threadbare", "Octa O-900X", 4, 230, 105, 94, "SKT-CR3", false, "Epic")
 
 -- Motherboards -------------------------------------------------------------------
@@ -166,19 +169,13 @@ cooler("cool_frostline_glacier240", "Hot Air Inc.", "Glacier 240", 4, 70, 6, { "
 
 -- Finalize -------------------------------------------------------------------------
 
-local function unlockLevelFor(category: string, tier: number): number
-	local byTier = Config.Catalog.UnlockLevelByTier[tier] or math.huge
-	local categoryMin = Config.Catalog.CategoryMinLevel[category] or 1
-	return math.max(byTier, categoryMin)
-end
-
 local byId: { [string]: PartDef } = {}
 local all: { PartDef } = {}
 local byCategory: { [string]: { PartDef } } = {}
 
 for _, row in rows do
 	assert(byId[row.id] == nil, `[PartCatalog] duplicate id {row.id}`)
-	row.unlockLevel = unlockLevelFor(row.category, row.tier)
+	row.unlockLevel = Config.Catalog.UnlockLevelByTier[row.tier] or math.huge
 	row.iconKey = "Part_" .. row.category
 	row.modelName = row.category .. "_T" .. row.tier .. "_" .. row.id
 	if row.coolerSockets then

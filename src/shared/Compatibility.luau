@@ -3,9 +3,10 @@
 -- the rules), so new parts need no code change. Every "no" comes with a plain-
 -- English reason the build UI shows in red.
 --
--- Install order: Case → Motherboard → CPU → Cooler → RAM → GPU (optional) →
--- Storage → PSU → close panel. A step needs every *required* earlier step done,
--- so the optional GPU can go in any time after the RAM.
+-- Install order: Case → Motherboard → CPU → Cooler → RAM → GPU → Storage → PSU →
+-- close panel. A step needs every *required* earlier step done. The GPU is only
+-- required when the CPU has no built-in graphics; otherwise it's optional and
+-- can go in any time after the RAM.
 
 local Config = require(script.Parent.Config)
 local Types = require(script.Parent.Types)
@@ -42,6 +43,34 @@ end
 function Compatibility.coolingSatisfied(view: BuildView): boolean
 	local cpu = view.cpu
 	return cpu ~= nil and (cpu.includesCooler == true or view.cooler ~= nil)
+end
+
+-- True when the PC can show a picture: built-in graphics or a graphics card.
+function Compatibility.hasGraphics(view: BuildView): boolean
+	local cpu = view.cpu
+	return view.gpu ~= nil or (cpu ~= nil and cpu.builtInGraphics == true)
+end
+
+-- Puts a part into the view without checking the rules (see canInstall).
+function Compatibility.place(view: BuildView, def: PartDef)
+	local category = def.category
+	if category == "Case" then
+		view.case = def
+	elseif category == "Motherboard" then
+		view.motherboard = def
+	elseif category == "CPU" then
+		view.cpu = def
+	elseif category == "Cooler" then
+		view.cooler = def
+	elseif category == "RAM" then
+		table.insert(view.ram, def)
+	elseif category == "GPU" then
+		view.gpu = def
+	elseif category == "Storage" then
+		table.insert(view.storage, def)
+	elseif category == "PSU" then
+		view.psu = def
+	end
 end
 
 local function drawOf(def: PartDef?): number
@@ -110,7 +139,13 @@ local function missingBefore(view: BuildView, category: Types.Category): string?
 	if #view.ram == 0 then
 		return "Install some RAM first."
 	end
-	if category == "GPU" or category == "Storage" then
+	if category == "GPU" then
+		return nil
+	end
+	if not Compatibility.hasGraphics(view) then
+		return "This CPU has no built-in graphics. Install a graphics card first."
+	end
+	if category == "Storage" then
 		return nil
 	end
 	if #view.storage == 0 then

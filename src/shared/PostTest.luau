@@ -44,7 +44,7 @@ PostTest.Symptoms = table.freeze({
 		title = "Coloured blocks",
 		seen = "Two quick beeps, blocks on the screen and a low score.",
 		suspects = { "GPU" },
-		tip = "Swap the graphics card, or take it out and test again.",
+		tip = "Swap the graphics card, or test without it if the CPU has graphics.",
 	},
 	{
 		outcome = "Shutdown",

@@ -45,24 +45,7 @@ function BuildSteps.view(parts: { Installed }, panelClosed: boolean): Compatibil
 	for _, part in parts do
 		local def = PartCatalog.get(part.partId)
 		if def then
-			local c = def.category
-			if c == "Case" then
-				view.case = def
-			elseif c == "Motherboard" then
-				view.motherboard = def
-			elseif c == "CPU" then
-				view.cpu = def
-			elseif c == "Cooler" then
-				view.cooler = def
-			elseif c == "RAM" then
-				table.insert(view.ram, def)
-			elseif c == "GPU" then
-				view.gpu = def
-			elseif c == "Storage" then
-				table.insert(view.storage, def)
-			elseif c == "PSU" then
-				view.psu = def
-			end
+			Compatibility.place(view, def)
 		end
 	end
 	view.panelClosed = panelClosed
@@ -99,6 +82,8 @@ function BuildSteps.steps(parts: { Installed }, panelClosed: boolean): { Step }
 
 	local out: { Step } = {}
 	local blocked = false -- set once a required step isn't done
+	-- The CPU has no built-in graphics, so this PC can't do without a card.
+	local needsCard = view.cpu ~= nil and view.cpu.builtInGraphics ~= true
 	for _, key in BuildSteps.Order do
 		local uids = uidsBy[key] or {}
 		local state: StepState
@@ -111,17 +96,20 @@ function BuildSteps.steps(parts: { Installed }, panelClosed: boolean): { Step }
 			hint = "Stock cooler included with the CPU"
 		elseif #uids > 0 then
 			state = "done"
-		elseif key == "GPU" then
+		elseif key == "GPU" and not needsCard then
 			state = if blocked or #view.ram == 0 then "locked" else "optional"
 		elseif blocked then
 			state = "locked"
 		else
 			state = "next"
 		end
-		if key ~= "GPU" and key ~= "Panel" and state ~= "done" and state ~= "skipped" then
+		if key == "GPU" and needsCard and state ~= "done" then
+			hint = "This CPU has no built-in graphics"
+		end
+		if (key ~= "GPU" or needsCard) and key ~= "Panel" and state ~= "done" and state ~= "skipped" then
 			blocked = true
 		end
-		table.insert(out, { key = key, label = LABELS[key], state = state, uids = uids, hint = hint })
+		table.insert(out, { key = key, label = if key == "GPU" and needsCard then "Graphics card" else LABELS[key], state = state, uids = uids, hint = hint })
 	end
 	return out
 end

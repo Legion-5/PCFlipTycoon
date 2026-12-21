@@ -109,7 +109,7 @@ return function(t: RunUnitTest.Context)
 			if c == "CPU" then
 				expect.truthy(table.find(PartCatalog.Sockets, def.socket or ""))
 				expect.truthy(def.perf > 0 and def.wattage > 0)
-				expect.truthy(def.includesCooler ~= nil)
+				expect.truthy(def.includesCooler ~= nil and def.builtInGraphics ~= nil)
 			elseif c == "Motherboard" then
 				expect.truthy(table.find(PartCatalog.Sockets, def.socket or ""))
 				expect.truthy(def.ramType ~= nil and (def.ramSlots or 0) >= 1 and (def.sataPorts or 0) >= 1)
@@ -158,7 +158,7 @@ return function(t: RunUnitTest.Context)
 		end
 	end)
 
-	-- GDD 5.9: L1 basics; coolers and cases at L2; GPUs at L3; tier 3 at L6; tier 4 at L9.
+	-- GDD 5.9: levels gate tiers, never categories. Tier 2 at L3, tier 3 at L6, tier 4 at L9.
 	t.test("unlock levels follow the progression table", function()
 		local function level(id: string): number
 			return (PartCatalog.get(id) :: PartDef).unlockLevel
@@ -168,14 +168,25 @@ return function(t: RunUnitTest.Context)
 		expect.equal(level("ram_dynamo_2g_ddr2"), 1)
 		expect.equal(level("sto_stackr_hdd_80"), 1)
 		expect.equal(level("psu_voltic_300"), 1)
-		expect.equal(level("case_towerworks_beige"), 2)
-		expect.equal(level("cool_frostline_breeze90"), 2)
-		expect.equal(level("gpu_zephra_breeze220"), 3)
+		expect.equal(level("case_towerworks_beige"), 1)
+		expect.equal(level("cool_frostline_breeze90"), 1)
+		expect.equal(level("gpu_zephra_breeze220"), 1)
 		expect.equal(level("gpu_zephra_gale540"), 3)
 		expect.equal(level("cpu_quorin_corestack_c5"), 6)
 		expect.equal(level("cpu_quorin_corestack_c9"), 9)
 		expect.truthy(PartCatalog.isUnlocked(PartCatalog.get("cpu_quorin_duet_d210") :: PartDef, 1))
-		expect.falsy(PartCatalog.isUnlocked(PartCatalog.get("gpu_zephra_breeze220") :: PartDef, 2))
+		expect.falsy(PartCatalog.isUnlocked(PartCatalog.get("gpu_zephra_gale540") :: PartDef, 2))
+	end)
+
+	-- A first PC must boot without a graphics card, on either socket.
+	t.test("each tier 1 socket has a CPU with built-in graphics and a cooler", function()
+		for _, socket in { "SKT-AX1", "SKT-BR2" } do
+			local found = false
+			for _, cpu in byCat("CPU") do
+				found = found or (cpu.tier == 1 and cpu.socket == socket and cpu.builtInGraphics == true and cpu.includesCooler == true)
+			end
+			expect.truthy(found)
+		end
 	end)
 
 	-- Every CPU has a board with its socket, and RAM that board takes.

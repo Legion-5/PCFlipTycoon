@@ -110,7 +110,7 @@ local function biosLines(): { string }
 		"Board .... " .. name("Motherboard", "?"),
 		"CPU ...... " .. name("CPU", "?"),
 		`Memory ... {memory} GB`,
-		"Video .... " .. name("GPU", "On-board graphics"),
+		"Video .... " .. name("GPU", "Built-in graphics"),
 		"Drive .... " .. name("Storage", "?"),
 	}
 end

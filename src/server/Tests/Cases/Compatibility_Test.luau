@@ -156,9 +156,25 @@ return function(t: RunUnitTest.Context)
 		expect.truthy((Compatibility.canInstall(view, P.gpu(240))))
 	end)
 
-	-- The GPU is optional (integrated graphics): storage can go in without it.
-	t.test("storage does not need a GPU", function()
+	-- With built-in graphics the GPU is optional: storage can go in without it.
+	t.test("storage does not need a GPU with built-in graphics", function()
 		expect.truthy((Compatibility.canInstall(readyForStorage(), P.storage())))
+	end)
+
+	-- Without built-in graphics the PC needs a card, also to close the panel.
+	t.test("a CPU without graphics needs a card", function()
+		local view = readyForStorage()
+		view.cpu = P.cpu("SKT-AX1", true, 65, 10, false)
+		local ok, reason = Compatibility.canInstall(view, P.storage())
+		expect.falsy(ok)
+		expect.contains(reason, "graphics card")
+		view.gpu = P.gpu(200)
+		expect.truthy((Compatibility.canInstall(view, P.storage())))
+		table.insert(view.storage, P.storage())
+		view.psu = P.psu(400)
+		expect.truthy((Compatibility.canClosePanel(view)))
+		view.gpu = nil
+		expect.falsy((Compatibility.canClosePanel(view)))
 	end)
 
 	-- Each drive takes a SATA port.

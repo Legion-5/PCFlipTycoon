@@ -161,8 +161,9 @@ local function pickPart(rng: Random, level: number): PartDef?
 	return if index then parts[index] else nil
 end
 
-local function generatePart(rng: Random, options: Options): MarketListing?
-	local def = pickPart(rng, options.level)
+-- A listing for `forced`, or for a random unlocked part.
+local function generatePart(rng: Random, options: Options, forced: PartDef?): MarketListing?
+	local def = forced or pickPart(rng, options.level)
 	if not def then
 		return nil
 	end
@@ -197,10 +198,10 @@ end
 
 -- Junk PCs --------------------------------------------------------------------
 
-local function junkPool(category: Types.Category): { PartDef }
+local function junkPool(category: Types.Category, level: number): { PartDef }
 	local out = {}
 	for _, def in PartCatalog.byCategory(category) do
-		if def.tier <= Market.JunkPcMaxTier then
+		if def.tier <= Market.JunkPcMaxTier and PartCatalog.isUnlocked(def, level) then
 			table.insert(out, def)
 		end
 	end
@@ -208,9 +209,9 @@ local function junkPool(category: Types.Category): { PartDef }
 end
 
 -- Adds one random part from `category` that fits the build so far.
-local function addFitting(rng: Random, view: Compatibility.BuildView, category: Types.Category): PartDef?
+local function addFitting(rng: Random, view: Compatibility.BuildView, category: Types.Category, level: number): PartDef?
 	local fits = {}
-	for _, def in junkPool(category) do
+	for _, def in junkPool(category, level) do
 		if Compatibility.canInstall(view, def) then
 			table.insert(fits, def)
 		end
@@ -219,33 +220,17 @@ local function addFitting(rng: Random, view: Compatibility.BuildView, category: 
 		return nil
 	end
 	local def = pickFromList(rng, fits)
-	if category == "Case" then
-		view.case = def
-	elseif category == "Motherboard" then
-		view.motherboard = def
-	elseif category == "CPU" then
-		view.cpu = def
-	elseif category == "Cooler" then
-		view.cooler = def
-	elseif category == "RAM" then
-		table.insert(view.ram, def)
-	elseif category == "GPU" then
-		view.gpu = def
-	elseif category == "Storage" then
-		table.insert(view.storage, def)
-	elseif category == "PSU" then
-		view.psu = def
-	end
+	Compatibility.place(view, def)
 	return def
 end
 
 -- A complete, working parts list (every rule in Compatibility passes), in
 -- build order, or nil if the roll hit a dead end.
-local function rollMachine(rng: Random): { PartDef }?
+local function rollMachine(rng: Random, level: number): { PartDef }?
 	local view = Compatibility.emptyBuild()
 	local parts: { PartDef } = {}
 	local function add(category: Types.Category): boolean
-		local def = addFitting(rng, view, category)
+		local def = addFitting(rng, view, category, level)
 		if def then
 			table.insert(parts, def)
 		end
@@ -265,7 +250,10 @@ local function rollMachine(rng: Random): { PartDef }?
 		add("RAM") -- the same stick type; fails quietly when slots are full
 	end
 	if rng:NextNumber() < Market.JunkPcGpuChance then
-		add("GPU") -- optional
+		add("GPU")
+	end
+	if not Compatibility.hasGraphics(view) and not add("GPU") then
+		return nil
 	end
 	if not (add("Storage") and add("PSU")) then
 		return nil
@@ -276,7 +264,7 @@ end
 local function generateJunk(rng: Random, options: Options): MarketListing?
 	local machine: { PartDef }? = nil
 	for _ = 1, Market.JunkGenerateAttempts do
-		machine = rollMachine(rng)
+		machine = rollMachine(rng, options.level)
 		if machine then
 			break
 		end
@@ -352,8 +340,7 @@ end
 function ListingGenerator.generate(rng: Random, options: Options): MarketListing?
 	local kind = options.forceKind
 	if not kind then
-		local junkUnlocked = options.level >= Market.JunkPcLevel
-		kind = if junkUnlocked and rng:NextNumber() < Market.JunkPcChance then "JunkPC" else "Part"
+		kind = if rng:NextNumber() < Market.JunkPcChance then "JunkPC" else "Part"
 	end
 	if kind == "JunkPC" then
 		local junk = generateJunk(rng, options)
@@ -376,6 +363,18 @@ function ListingGenerator.generateCheap(rng: Random, options: Options): MarketLi
 		end
 	end
 	return nil
+end
+
+-- A listing for exactly this part that is sure to work, asking at most
+-- maxPrice (Market/FeedFiller's starter PC).
+function ListingGenerator.generateStarter(rng: Random, def: PartDef, options: Options, maxPrice: number): MarketListing
+	local listing: MarketListing
+	repeat
+		listing = generatePart(rng, options, def) :: MarketListing
+	until listing.items[1].trueCondition ~= "Broken"
+	table.clear(listing.items[1].faults)
+	listing.price = math.min(listing.price, maxPrice)
+	return listing
 end
 
 -- What the client may see.

@@ -109,8 +109,8 @@ Power On sequence (beep, fans, BIOS screen, benchmark counter), fault symptoms (
 My Listings with the asking-price slider and market tick, listing slots and expiry, offer timers by price ratio, five buyer types with hidden patience, Accept / Counter / Decline, scammer lesson, NPC pickup walk, cash popup, rating update, offline offers with caps.
 
 ## M8 · Progression and onboarding — ⬜
-XP, levels, category and tier unlocks, rating stars, the 7-step skippable tutorial with beams and highlights, objective tracker, "While you were away" window, neighbour side job (softlock guard).
-At launch, levels unlock categories and tiers only. Story unlocks (garage, supplier) come with their updates; the objective tracker's last goal can tease "More coming soon".
+XP, levels, tier unlocks, rating stars, the 7-step skippable tutorial with beams and highlights, objective tracker, "While you were away" window, neighbour side job (softlock guard).
+At launch, levels unlock part tiers only (every category is open from level 1; tell the player at L3, L6 and L9 what's new). Story unlocks (garage, supplier) come with their updates; the objective tracker's last goal can tease "More coming soon".
 
 _M8.5 Phone, M9 Garage and M10 Suppliers moved to `docs/UPDATES.md` (U1–U3)._
 

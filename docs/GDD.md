@@ -50,7 +50,7 @@ Marketplace listing ──buy──► Delivery timer ──► Box at door ─�
 - Sources: sales of PCs and parts, junk-lot strip sales (Stage 2), supplier resales (Stage 3), neighbour side jobs.
 - Sinks: marketplace purchases, refurb consumables, upgrades, contract payments. Shipping is free and the garage unlock costs nothing (it is gated by progress, see 10).
 
-**Cheapest buildable PC** (the softlock reference): motherboard + CPU with stock cooler + RAM + storage + PSU + case, no GPU (iGPU) ≈ **$90** *(tune)*.
+**Cheapest buildable PC** (the softlock reference): motherboard + CPU with stock cooler + RAM + storage + PSU + case, no GPU (the CPU has built-in graphics) ≈ **$71** at Good condition. **Every KerbSide feed can supply one** (see 5.2), at about $100 or less.
 
 **Market value formula**
 
@@ -70,7 +70,8 @@ A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds
 ### 5.2 Marketplace (KerbSide)
 - Feed holds **24 listings**. Filters: category (CPU, Motherboard, RAM, GPU, Storage, PSU, Case, Cooler, Junk PC, Lots (Stage 2)). Sort: price, newest.
 - Every listing: icon, title, price, displayed condition (Broken/Poor/Fair/Good/Mint), seller name and rating (1–5★), time posted.
-- **Refresh:** every **90 s** a batch of 4–6 listings expire and 4–6 new ones are added (stock rolls weighted by unlocked categories).
+- **Refresh:** every **90 s** a batch of 4–6 listings expire and 4–6 new ones are added (all categories roll; parts are limited to the tiers the player has unlocked).
+- **Starter PC guarantee:** every time a feed is filled, it's checked for one complete, compatible, fault-free tier 1 PC with every part at no more than 1.1 × base value. Whatever is missing is added, so the feed can briefly hold a few more than 24 listings. Hidden faults still exist on other listings.
 - **Good deals get taken:** a listing priced < 70 % of market by a seller rated ≥ 3.5★ has a **time-to-live of 60–150 s**. If you have not bought it, an "other buyer" takes it (toast "Gone: someone else bought that").
 - **Misleading listings:** the displayed condition may be **one tier better** than the true condition. Chance = `0.35 × (1 − sellerRating/5)`. The true condition is only revealed after the part is opened/tested.
 - **Faults:** a true-fault roll per listing: 6 % base, up to 22 % at 1★ sellers. Fault types: `NoBoot` (RAM, PSU, Motherboard), `Artifacting` (GPU), `RandomShutdown` (CPU thermal, PSU).
@@ -90,7 +91,7 @@ A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds
 - **Steps** (each a click or tap with its own tween and sound): place the motherboard on its standoffs and screw it in; lift the CPU socket lever, drop the CPU in (pin-1 triangle lines up), lower the lever; apply thermal paste, then seat and screw the cooler and plug in its fan cable; open the RAM clips and push the sticks in until they click; remove the slot cover, insert the GPU, screw it in; slide in and screw the drive, connect SATA data and power; mount the PSU, then plug in the 24-pin, CPU 8-pin and GPU power cables; close the side panel with its thumbscrews. Removal reverses the steps.
 - Stock coolers use the cooler steps within the CPU sequence. Installation paste does not grant the later refurbishment bonus. GPU power connects when both parts are present.
 - Before closing a complete PC, optionally route and tie cables for the configured +5% value bonus. Opening the panel preserves it. Changing installed parts clears it.
-- **Install order:** (Case on the bench) → Motherboard → CPU → Cooler → RAM → GPU → Storage → PSU → close panel. A step is locked until the previous *required* step is done. The GPU is optional (the CPU's integrated graphics count as 0 GPU performance), so storage can go in straight after the RAM. A CPU that ships with a stock cooler (`includesCooler`) needs no separate cooler, and a second cooler is refused.
+- **Install order:** (Case on the bench) → Motherboard → CPU → Cooler → RAM → GPU → Storage → PSU → close panel. A step is locked until the previous *required* step is done. A CPU with **built-in graphics** (`builtInGraphics`, counts as 0 GPU performance) makes the GPU optional, so storage can go in straight after the RAM. Any other CPU needs a graphics card before the storage step and to close the panel. *"This CPU has no built-in graphics. Install a graphics card first."* A CPU that ships with a stock cooler (`includesCooler`) needs no separate cooler, and a second cooler is refused.
 - Parts added after the PSU are rechecked against it, so a hungry GPU can be refused with the wattage reason.
 - **Compatibility rules** (each failure gives a plain-English reason):
   - CPU socket must equal motherboard socket. *"This CPU uses SKT-BR2. Your board takes SKT-AX1."*
@@ -160,13 +161,13 @@ A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds
 - **Level curve:** `xpForLevel(n) = round(40 × (n − 1)^1.6)` cumulative *(tune)*. Level 5 ≈ 370 XP, Level 9 ≈ 1,110 XP.
 - **Pacing check:** one bedroom PC cycle (buy → build → test → list → sell) earns about 40 XP and takes 3–4 min, plus about 70 XP from the tutorial. That gives Level 5 and 6–7 sales at about 25–30 min. With 2+ garage benches the XP rate roughly doubles, so Level 9 lands at about 60–80 min. M13 (balance simulation) verifies this.
 - **Unlocks by level:**
-  - L1: CPU, Motherboard, RAM, Storage, PSU (tiers 1)
-  - L2: Cooler, Case; tier-2 parts
-  - L3: GPU (tier 1 & 2)
-  - L4: Junk PCs (whole machines)
+  - Levels gate **tiers, never categories**: a PC needs a part from nearly every category, so locking one softlocks new players.
+  - L1: tier 1 parts in every category, and junk PCs
+  - L3: tier 2 parts (121 XP, about the first sale after the tutorial)
   - L5: Garage unlock prerequisite (also needs rating ≥ 3.5★ and 6 sales)
-  - L6+: tier 3 parts; lots (Stage 2)
-  - L9: supplier prerequisite
+  - L6: tier 3 parts (525 XP, soon after the garage); lots (Stage 2)
+  - L9: tier 4 parts; supplier prerequisite
+  - M13 checks these timings; change them in `Config.Catalog.UnlockLevelByTier`.
 - Seller Rating and XP are separate: XP is for unlocks; rating is for trust and offers.
 
 ### 5.10 Onboarding (tutorial)
@@ -215,12 +216,13 @@ export type PartDef = {
     wattage: number,       -- power draw in W; 0 for cases and PSUs
     perf: number,          -- 0–100 (CPU, GPU, RAM; 0 for the rest)
     rarity: Rarity,
-    unlockLevel: number,   -- computed: max(Config.Catalog.UnlockLevelByTier[tier], CategoryMinLevel[category])
+    unlockLevel: number,   -- computed: Config.Catalog.UnlockLevelByTier[tier]
     iconKey: string,       -- placeholder icon key ("Part_<Category>") until the art pass
     modelName: string,     -- ReplicatedStorage.Assets.Parts.<modelName> ("<Category>_T<tier>")
 
     socket: string?,            -- CPU, Motherboard
     includesCooler: boolean?,   -- CPU ships with a stock cooler (tiers 1–2)
+    builtInGraphics: boolean?,  -- CPU shows a picture without a graphics card
     coolerSockets: { string }?, -- Cooler: sockets it fits
     ramType: RamType?,          -- Motherboard, RAM
     ramSlots: number?,          -- Motherboard
@@ -253,7 +255,7 @@ Sockets: `SKT-AX1` (Toastwell / Rainbow Republic, DDR2 and DDR3), `SKT-BR2` (Thr
 
 | Category | Count | Tier 1 → tier 4 range | Notes |
 |---|---|---|---|
-| CPU | 14 | Duet D2-210 $14 / perf 18 → Octa O-900X $230 / perf 94 | Tier 1–2 ship with a stock cooler |
+| CPU | 14 | Duet D2-210 $14 / perf 18 → Octa O-900X $230 / perf 94 | Tier 1–2 ship with a stock cooler. Built-in graphics: Duet D2-210, Bi B-120, Corestack C5 / C7 / C9 |
 | Motherboard | 11 | Harbor 2 (DDR2, 2 slots, mATX) $22 → Summit (CR3, DDR4) $130 | |
 | RAM | 9 | 1 GB DDR2 $5 → 16 GB DDR4 $80 | per stick |
 | GPU | 8 | Glow 12 $22 → Cyclone X $260 / 290 mm / 250 W | Zephra Breeze/Gale/Tempest/Cyclone, Brightline Glow/Flare/Blaze/Nova |
@@ -274,10 +276,10 @@ Examples:
 | gpu_zephra_breeze220 | GPU | Breeze 220 | 1 | 26 | 49 | – | – | 22 | Common |
 | psu_voltic_350 | PSU | Basic 350 W | 1 | 15 | 0 | – | – | – | Common |
 
-The cheapest complete PC (Beige Box + Harbor 2 + Duet D2-210 + 2 GB DDR2 + 80 GB HDD + 300 W) is $71 of parts at Good condition (needs 110 W with headroom). Unlock levels: tier 1 at L1, tier 2 at L2, tier 3 at L6, tier 4 at L9, but cases and coolers need L2 and GPUs L3 to buy loose (junk PCs can contain them earlier).
+The cheapest complete PC (Beige Box + Harbor 2 + Duet D2-210 + 2 GB DDR2 + 80 GB HDD + 300 W) is $71 of parts at Good condition (needs 110 W with headroom). Unlock levels: tier 1 at L1, tier 2 at L3, tier 3 at L6, tier 4 at L9, the same for every category.
 
 ### 6.4 Junk PCs
-A junk PC is a **listing kind** whose content is a list of `PartInstance` (see 6.6). Each junk PC has at least one **deliberate gap** (missing RAM, or missing PSU). Example: "Tower PC, DDR3 board + CPU + PSU, **no RAM**, Poor condition, $64, rated 3.5★". The tutorial's junk PC is a fixed listing whose RAM stick ships loose in the same box, so the player can finish the tutorial on the starting $150 with money left over.
+A junk PC is a **listing kind** whose content is a list of `PartInstance` (see 6.6). Each junk PC has at least one **deliberate gap** (missing RAM, or missing PSU). Parts inside are tier 2 at most and never above the player's level. Example: "Tower PC, DDR3 board + CPU + PSU, **no RAM**, Poor condition, $64, rated 3.5★". The tutorial's junk PC is a fixed listing whose RAM stick ships loose in the same box, so the player can finish the tutorial on the starting $150 with money left over.
 
 ### 6.5 Compatibility rules
 Pure module `src/shared/Compatibility.luau` (built in M2). It reads PartCatalog fields only, so Stage 2–3 parts need no code change. It works on a `BuildView` (`{ case, motherboard, cpu, cooler, ram = {}, gpu, storage = {}, psu, panelClosed }`, catalog entries):
@@ -589,6 +591,8 @@ Key starting values (*tune*):
 - (M3) The marketplace shows a "Market est." price at the listed condition, so players can spot deals; the true condition stays hidden.
 - (M5) Build mode starts with the **Build** prompt (keyboard B, gamepad L1, so it never clashes with E prompts on a bench box) and seats you on the bench stool; leaving the stool ends it. The build camera looks into the case from the end of the bench, so the seated player stays in view.
 - (M5) A junk PC (large box) opened while the bench is empty goes straight onto the bench as a build with only its missing part to add; otherwise it unboxes as loose parts.
+- (2026-12-20, owner) Levels unlock tiers, not categories. The old gates (case and cooler L2, GPU L3, junk PCs L4) left new players without a case, so no PC could be finished.
+- (2026-12-20) **Built-in graphics:** the cheaper tier 1 CPU of each brand (Duet D2-210, Bi B-120) boots without a card; the faster ones (D2-240, B-150) and all tier 2 CPUs need one. A first PC is cheap and simple, and a graphics card is the first real upgrade. Toastwell brings built-in graphics back from tier 3; Threadbare never does.
 - (M6) A PC with a `RandomShutdown` fault **always** fails its test. At a 35 % chance per boot, a faulty PC would usually pass, and the player would only learn about it from an angry buyer.
 - (M6) A test counts only if it runs to the end. Powering off, opening the panel or leaving the bench cancels it, and changing any part clears the last result.
 - (M6) The game never names the faulty part. The monitor and the Diagnostics app describe the symptom and which parts to suspect.

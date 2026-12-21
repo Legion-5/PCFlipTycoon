@@ -42,8 +42,9 @@ function TestParts.board(socket: string, ramType: Types.RamType, ramSlots: numbe
 	return TestParts.make("Motherboard", { socket = socket, ramType = ramType, ramSlots = ramSlots, sataPorts = sataPorts, formFactor = formFactor, wattage = watts or 0 })
 end
 
-function TestParts.cpu(socket: string, includesCooler: boolean, watts: number?, perf: number?): PartDef
-	return TestParts.make("CPU", { socket = socket, includesCooler = includesCooler, wattage = watts or 0, perf = perf or 10 })
+-- Has built-in graphics unless told otherwise.
+function TestParts.cpu(socket: string, includesCooler: boolean, watts: number?, perf: number?, builtInGraphics: boolean?): PartDef
+	return TestParts.make("CPU", { socket = socket, includesCooler = includesCooler, builtInGraphics = builtInGraphics ~= false, wattage = watts or 0, perf = perf or 10 })
 end
 
 function TestParts.cooler(sockets: { string }, watts: number?): PartDef

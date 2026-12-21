@@ -46,6 +46,13 @@ return function(t: RunUnitTest.Context)
 		expect.equal(stateOf(steps, "Storage"), "next")
 	end)
 
+	t.test("a CPU without graphics makes the card a required step", function()
+		local cpu = { uid = "cpu", partId = "cpu_quorin_duet_d240" }
+		local steps = BuildSteps.steps({ CASE, BOARD, cpu, RAM1 }, false)
+		expect.equal(stateOf(steps, "GPU"), "next")
+		expect.equal(stateOf(steps, "Storage"), "locked")
+	end)
+
 	t.test("a complete build can close its panel", function()
 		local parts = { CASE, BOARD, CPU, RAM1, HDD, PSU }
 		expect.truthy(BuildSteps.isComplete(parts))

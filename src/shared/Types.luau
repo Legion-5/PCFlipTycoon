@@ -42,6 +42,7 @@ export type PartDef = {
 
 	socket: string?, -- CPU, Motherboard
 	includesCooler: boolean?, -- CPU ships with a stock cooler
+	builtInGraphics: boolean?, -- CPU can show a picture without a graphics card
 	coolerSockets: { string }?, -- Cooler: sockets it fits
 	ramType: RamType?, -- Motherboard, RAM
 	ramSlots: number?, -- Motherboard

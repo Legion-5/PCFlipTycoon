@@ -30,7 +30,7 @@ Last updated: 2026-12-20 by Legion (on the Mac "Legion-Mac")
 | M3 | In-game PC and KerbSide marketplace | ✅ Done | Bedroom, KerbOS desktop, marketplace, Bank |
 | M4 | Delivery and boxes | ✅ Done | Doorbell, carry, open at the bench, trash |
 | M5 | Building and compatibility | 🧪 | Catalog models, guided installs and removals, optional cable management. 77/77 tests passed. |
-| M6 | Testing / POST | 🧪 | Power On, test monitor, 4 symptoms, spinning fans, Diagnostics app. 85/85 tests passed. |
+| M6 | Testing / POST | 🧪 | Power On, test monitor, 4 symptoms, spinning fans, Diagnostics app. 93/93 tests passed. |
 | M7 | Listings, offers and negotiation | ⬜ | |
 | M8 | Progression and onboarding | ⬜ | |
 | M9 | Garage (Stage 2) | ⬜ | |
@@ -45,6 +45,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done (owner playtest passed) 
 
 Newest first. One line each; details are in `docs/CHANGELOG.md`. Keep about the last 10.
 
+- 2026-12-20 · Fix: new-player softlock. All categories open at level 1, levels unlock tiers, some CPUs have built-in graphics, feeds always hold a buildable starter PC
 - 2026-12-20 · Fix: bench hotspots sat 58 px below their target (top bar height)
 - 2026-12-20 · M6 testing: Power On, BIOS and benchmark on a test monitor, fault symptoms, Diagnostics app
 - 2026-12-20 · M5.4 guided assembly and reverse removal, panel thumbscrews and optional +5% cable bonus

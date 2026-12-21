@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-20 · Fix: new-player softlock (Legion, on the Mac)
+Owner playtest: a level 1 player couldn't finish a PC, because cases were locked until level 2.
+- **Unlocks:** every category and junk PCs are open from level 1. Levels unlock tiers: tier 1 at L1, tier 2 at **L3** (was L2), tier 3 at L6, tier 4 at L9. `CategoryMinLevel` and `JunkPcLevel` are gone from Config. Junk PCs no longer contain parts above the player's level.
+- **Built-in graphics:** new CPU field. Duet D2-210, Bi B-120 and the Corestack CPUs boot without a card. Every other CPU now **needs** a graphics card (before, every CPU worked without one). KerbSide shows it in the CPU's details, and the bench explains it.
+- **Feed guarantee** (`Market/FeedFiller`, split out of `MarketService`): every feed can supply one complete, working, fairly priced tier 1 PC. Without it, 63 % of simulated first feeds had no complete working PC for sale even with all categories open.
+- **Tests:** new `StarterPc_Test` (150 new-player feeds, 40 part-by-part buying runs with refreshes in between, higher levels, and a check that a feed without cases is caught). 93/93 passed in Studio Play. KerbSide checked at level 1: all tabs open, no errors or warnings.
+- **Owner playtest:** at level 1, open KerbSide and check Cases, Coolers, GPUs and Junk PCs all sell. Build a PC with a Duet D2-210 or Bi B-120 and no graphics card, then test it. Try a D2-240 or B-150: the bench should ask for a card after the RAM.
+
 ## 2026-12-20 · M6 Testing / POST (Legion, on the Mac)
 - **Power On** at the bench once the side panel is closed (button on the case, in the steps list and on the message strip). A test monitor shows a boot log naming the parts in the case, the POST beep, KerbOS and a benchmark counting up to the score.
 - **Symptoms:** silent (PSU or board), three long beeps (RAM), coloured blocks and a low score (GPU), sudden shutdown (PSU or CPU). The server picks the result from the hidden faults and never sends the fault or the part to the client.

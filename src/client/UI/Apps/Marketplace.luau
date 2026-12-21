@@ -12,7 +12,6 @@ local Config = require(Shared.Config)
 local Theme = require(Shared.Theme)
 local Types = require(Shared.Types)
 local PartCatalog = require(Shared.PartCatalog)
-local Progression = require(Shared.Progression)
 local Format = require(Shared.Util.Format)
 local Trove = require(Shared.Util.Trove)
 local TweenUtil = require(Shared.Util.TweenUtil)
@@ -59,18 +58,6 @@ local SORT_LABEL: { [SortMode]: string } = {
 	PriceHigh = "Sort: Price high",
 }
 
--- Lowest level at which any part of each category can be bought.
-local unlockLevelOf: { [string]: number } = { All = 1, JunkPC = Config.Market.JunkPcLevel }
-for _, def in PartCatalog.all() do
-	local current = unlockLevelOf[def.category]
-	unlockLevelOf[def.category] = if current then math.min(current, def.unlockLevel) else def.unlockLevel
-end
-
-local function playerLevel(): number
-	local xp = player:GetAttribute("XP")
-	return Progression.levelForXp(if type(xp) == "number" then xp else 0)
-end
-
 local function cash(): number
 	local value = player:GetAttribute("Cash")
 	return if type(value) == "number" then value else 0
@@ -102,6 +89,7 @@ local function specLines(def: Types.PartDef): { string }
 		table.insert(lines, `Socket {def.socket}`)
 		table.insert(lines, `Speed {def.perf}/100 · {def.wattage} W`)
 		table.insert(lines, if def.includesCooler then "Stock cooler included" else "Needs a cooler")
+		table.insert(lines, if def.builtInGraphics then "Built-in graphics" else "Needs a graphics card")
 	elseif c == "Motherboard" then
 		table.insert(lines, `Socket {def.socket} · {def.formFactor}`)
 		table.insert(lines, `{def.ramSlots} x {def.ramType} slots · {def.sataPorts} SATA`)
@@ -652,19 +640,8 @@ local def: AppTypes.AppDef = {
 				end
 			end
 			table.clear(ageLabels)
-			local level = playerLevel()
-			local needed = unlockLevelOf[activeTab] or 1
 			local items = sorted()
-			if level < needed then
-				local tabLabel = activeTab
-				for _, tab in TABS do
-					if tab.id == activeTab then
-						tabLabel = tab.label
-					end
-				end
-				emptyLabel.Text = `Reach level {needed} to buy {tabLabel}.`
-				emptyLabel.Visible = true
-			elseif #items == 0 then
+			if #items == 0 then
 				emptyLabel.Text = `Nothing here right now. New listings every {Config.Market.RefreshSeconds} s.`
 				emptyLabel.Visible = true
 			else
@@ -686,12 +663,10 @@ local def: AppTypes.AppDef = {
 		end
 
 		local function renderTabs()
-			local level = playerLevel()
 			for id, button in tabButtons do
-				local locked = level < (unlockLevelOf[id] or 1)
 				local label = button:FindFirstChild("Text") :: TextLabel?
 				if label then
-					label.TextColor3 = if id == activeTab then R.SelectionText elseif locked then R.TextDim else R.Text
+					label.TextColor3 = if id == activeTab then R.SelectionText else R.Text
 				end
 				button.BackgroundColor3 = if id == activeTab then R.Selection else R.WindowFace
 			end
