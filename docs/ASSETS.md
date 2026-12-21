@@ -77,3 +77,14 @@ Every sound is currently a free Creator Store sound. Community uploads (marked i
 | Build.* | chosen | used from M5 |
 | Phone.Vibrate | chosen (community) | used from M9 |
 | Music.Bedroom / Garage | final (APM) | Garage used from M9 |
+
+## Blender update · third contributor, when available
+
+See [model and export brief](PLAN.md#blender-model-update). Use the existing models as size references. Record each accepted export, group asset ID and import check here.
+
+| Set | Reference size | Source | Status | ID |
+|---|---|---|---|---|
+| All catalog parts including stock coolers, HDD and SSD variants | BuildLayout and generated templates | Original Blender files | Planned, generated parts in use | Pending |
+| Fasteners, leads, clips, tools and paste | Match sockets and grips | Blender | Planned | Pending |
+| Desk computer, peripherals, bench, stool and parcels | Bedroom and box templates | Blender | Planned | Pending |
+| Garage props | Future garage layout | Blender | Deferred | Pending |

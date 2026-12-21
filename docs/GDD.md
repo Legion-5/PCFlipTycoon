@@ -86,7 +86,10 @@ A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds
 ### 5.4 Building
 - **Bench** holds an open PC case (the "build case"). Prompt "Build" enters **build mode**: camera tweens to the case, HUD shows the part tray and checklist.
 - Parts in hand: compatible slots glow green, incompatible show red on hover.
-- **Click or tap a slot** to install: snap tween (0.25 s), click sound, small sparks for a good seat.
+- Select a part, then tap the slot or Install to begin. Use the numbered target or the labeled button for each step. The server checks each step and commits only at the end. Cancel or leaving the stool discards unfinished work. Completed installs snap into place.
+- **Steps** (each a click or tap with its own tween and sound): place the motherboard on its standoffs and screw it in; lift the CPU socket lever, drop the CPU in (pin-1 triangle lines up), lower the lever; apply thermal paste, then seat and screw the cooler and plug in its fan cable; open the RAM clips and push the sticks in until they click; remove the slot cover, insert the GPU, screw it in; slide in and screw the drive, connect SATA data and power; mount the PSU, then plug in the 24-pin, CPU 8-pin and GPU power cables; close the side panel with its thumbscrews. Removal reverses the steps.
+- Stock coolers use the cooler steps within the CPU sequence. Installation paste does not grant the later refurbishment bonus. GPU power connects when both parts are present.
+- Before closing a complete PC, optionally route and tie cables for the configured +5% value bonus. Opening the panel preserves it. Changing installed parts clears it.
 - **Install order:** (Case on the bench) → Motherboard → CPU → Cooler → RAM → GPU → Storage → PSU → close panel. A step is locked until the previous *required* step is done. The GPU is optional (the CPU's integrated graphics count as 0 GPU performance), so storage can go in straight after the RAM. A CPU that ships with a stock cooler (`includesCooler`) needs no separate cooler, and a second cooler is refused.
 - Parts added after the PSU are rechecked against it, so a hungry GPU can be refused with the wattage reason.
 - **Compatibility rules** (each failure gives a plain-English reason):
@@ -98,8 +101,8 @@ A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds
   - Form factor: board must fit the case (ATX case takes ATX, mATX, ITX; mATX case takes mATX, ITX; ITX case takes ITX).
   - PSU: wattage must cover total draw × 1.2 headroom. *"Needs 412 W; this PSU gives 350 W."*
   - Close panel only when the PSU is in.
-- **Remove:** click an installed part to pull it back (part returns to hand). Removing is free and instant (with a short tween). Order is the build in reverse where it matters: open the panel first; a separate cooler comes off before the CPU; CPU, RAM and GPU come off before the board; the case only when it's empty.
-- **Sockets exist on the case model** as named attachment points so Stage 1 placeholder art and later real meshes can both use them.
+- **Remove:** use X and perform the reverse sequence to return the part to inventory for free. Order is the build in reverse where it matters: open the panel first; a separate cooler comes off before the CPU; CPU, RAM and GPU come off before the board; the case only when it's empty.
+- BuildLayout defines slot transforms. Each part uses a Mount attachment aligned with its model pivot.
 
 ### 5.5 Testing (POST)
 - "Power On" button on the case or the PC desk (prompt). Sequence (about 6 s):

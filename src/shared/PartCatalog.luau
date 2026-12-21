@@ -180,7 +180,7 @@ for _, row in rows do
 	assert(byId[row.id] == nil, `[PartCatalog] duplicate id {row.id}`)
 	row.unlockLevel = unlockLevelFor(row.category, row.tier)
 	row.iconKey = "Part_" .. row.category
-	row.modelName = row.category .. "_T" .. row.tier
+	row.modelName = row.category .. "_T" .. row.tier .. "_" .. row.id
 	if row.coolerSockets then
 		table.freeze(row.coolerSockets)
 	end

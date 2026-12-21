@@ -10,9 +10,8 @@ The design is in `docs/GDD.md`. Milestones follow the order in CLAUDE.md. After 
 
 ## Handoff (2026-12-20, Partner → Legion)
 - **Done and tested:** M1, M1.5 (sprint), M2, M3 (in-game PC, KerbSide, Bank) and M4 (parcels and boxes), plus custom prompt cards. Owner playtests passed; details and test steps are in `docs/CHANGELOG.md`.
-- **Next: M5, building and compatibility. Not started.** See the M5 section below and GDD §5.4, §6.5, §6.7. Use effort **high** (it defines rules).
-- **Building blocks ready for M5:** `Compatibility` (all install/remove rules with reasons), `InventoryService` (parts are revealed when unboxed), `Bedroom.Bench.BuildCase` placeholder with the `Bench.Top.CaseMount` attachment, `MovementController.freeze(reason)` for build mode, `PromptController` cards for any new prompts, `UI/Retro` and `UI/Components` for UI.
-- **Decide in M5:** whether opening a junk-PC box should put the machine straight onto the bench as a build (the tutorial in GDD 5.10 assumes it) instead of loose parts.
+- M5.1–5.4 built. Studio checks passed, owner playtest pending. See CHANGELOG.md for the checklist.
+- Legion takes **M6 · Testing / POST** (high effort). Begin with a complete, closed build. Keep fault data server-side. The art update below can proceed independently.
 - **Before starting:** pull, read `CLAUDE.md`, the GDD and `docs/KNOWN_ISSUES.md`. Make sure the Studio place has `Assets.Templates.Bedroom` and `Assets.Boxes` (the Mac session built them in Studio and saved the place).
 
 ## M0 · Project setup and design docs — ✅
@@ -65,19 +64,19 @@ The design is in `docs/GDD.md`. Milestones follow the order in CLAUDE.md. After 
 Orders and timers, doorbell, box spawn at the door (3 sizes), pick-up with carry pose, open at the bench (tape rip, flaps, pop), trash for $2. Pending orders survive rejoin (box spawns on return).
 **Result:** all built (see CHANGELOG). Not yet: a real carry animation (arms stay at the sides; needs an uploaded animation, listed in ASSETS.md) and an inventory screen (M5's part tray shows unboxed parts).
 
-## M5 · Building and compatibility — 🟨 5.1 and 5.2 built and self-tested 2026-12-20; paused for owner changes before 5.3
+## M5 · Building and compatibility — 🧪 built, owner playtest pending
 Build mode camera, part tray, slot highlights, install with snap tween and sound, red/green reasons, step order, remove parts, close panel. Build state saved.
 
 **Phases (approved 2026-12-20):**
 - ✅ **5.1 Brands:** parody names swapped (see GDD 6.2).
 - ✅ **5.2 Build core:** Build prompt (B / L1) seats you on the bench stool; camera, step checklist, parts tray, green/red slots with reasons, install / remove / close panel, server-checked and saved; junk PCs unbox onto an empty bench. Placeholder part shapes (`PartVisuals`).
-- ⬜ **5.3 Real-looking parts:** detailed models per category and tier under `Assets.Parts`, brand variation from data; `PartVisuals.build` switches to them.
-- ⬜ **5.4 Multi-step installs:** lever / paste / screws / cables per part, removal in reverse, optional cable tidying (+5 %).
+- 🧪 **5.3 Real-looking parts:** detailed models per category and tier under `Assets.Parts`, brand variation from data; `PartVisuals.build` switches to them.
+- 🧪 **5.4 Multi-step installs:** lever / paste / screws / cables per part, removal in reverse, optional cable tidying (+5 %).
 
 **Detailed, hands-on building with real-looking parts** (added 2026-12-20, partner request):
 - **Every part looks like the real thing**, not a box: built from Parts and unions under `ReplicatedStorage.Assets.Parts` (one model per `modelName`, with named attachments for its slot). Motherboard with sockets, RAM slots, PCIe slot, SATA ports and VRM heatsinks; CPU with pin grid and heat spreader; tower and stock coolers with fins and fans; RAM sticks with chips and a notch; GPUs with shrouds, fans and a backplate; HDDs and SSDs; PSUs with fan grille and cable bundle; cases with a glass or steel side panel, drive cages and fans.
 - **Each part is unique:** colours, labels (SurfaceGui text with the brand and model), fan count, heatsink shape and size vary by brand and tier, so a tier-4 GPU looks clearly better than a tier-1 one. Tier and brand variations come from data in `PartCatalog`, not separate code.
-- **Installs at launch:** one click or tap per part, which snaps the real-looking model into its slot (attachments line up). Build the slots and models so the multi-step installs in `docs/UPDATES.md` (U4) can be added later without rework.
+- **Installs at launch** follow the guided steps in GDD §5.4. A future quick-build option is tracked in U4.
 - **Mobile and controller friendly:** every slot is a big highlighted hotspot (≥ 44 px) and the checklist shows what's next; gamepad cycles hotspots with the D-pad.
 - Effort: Opus **high** (rules plus a lot of geometry). No ForgeGUI 3D models unless the owner approves specific ones; Parts and unions only.
 
@@ -86,6 +85,20 @@ Build mode camera, part tray, slot highlights, install with snap tween and sound
 - No real logos, trademark colour schemes, slogans or real model numbers.
 - The joke can play on the company's reputation instead (e.g. a CPU brand famous for running hot, a GPU brand that's always out of stock, a PSU brand that's suspiciously cheap).
 - Propose the full list to both owners for approval before it goes in; the change is a data-only edit (brand strings in `PartCatalog` and the names in GDD 6.2), done at the start of M5.
+
+## Blender model update
+
+**Third contributor · when available · independent of milestones.** Keep the generated parts playable throughout. Start with one complete starter PC for a fit check before making the full range. Use fictional branding, readable silhouettes at bench distance, consistent scale and material detail that holds up close on mobile.
+
+1. **Cover every PartCatalog entry.** Prioritize cases (removable side panels, rails, drive cages and fans), motherboards (socket lever, RAM clips, PCIe and SATA), CPUs (pin 1, spreader and bundled cooler variants), separate coolers, RAM, GPUs, HDDs, SSDs and PSUs. Reuse base meshes where appropriate and vary shrouds, finishes, labels and fans by tier and brand.
+2. **Assembly details** include plugs, cable bundles and ties, thumbscrews, brackets, thermal paste and screwdriver. Keep fans, clips, levers and panels separate with pivots at their axes.
+3. **Next visible props** include the KerbOS desktop tower, monitor, keyboard, mouse, workbench, stool and delivery boxes with hinged flaps. Match the current seat, prompts, screen, box grips and CaseMount. Later, review garage shelving, cart and test bench when those designs exist.
+
+**Import checklist**
+- Supply editable .blend sources, one named FBX per drop-in model, UVs and portable texture files with relative paths. Apply transforms, check normals and avoid Blender-only shaders. Use shared textures and simple collision geometry.
+- For each part, use the exact PartCatalog.modelName (`Category_T<tier>_<id>`). Match BuildLayout dimensions in studs and the installed model's -X facing. Include a scale reference and a manifest mapping catalog ID to export and texture files.
+- Test in a staging folder first. In Studio set PrimaryPart and pivot to match Mount, retain the Nameplate and direct SidePanel part where applicable. Verify clips, cable ties, fan clearance, panel movement and slot alignment on small and large boards. Check mobile performance with six populated benches.
+- After review, put approved group-owned models under ReplicatedStorage.Assets.Parts using the exact keys. Check both the assembly preview and final installed model. Record IDs and remaining work in ASSETS.md. Keep fallback generation for missing keys.
 
 ## M6 · Testing / POST — ⬜
 Power On sequence (beep, fans, BIOS screen, benchmark counter), fault symptoms (NoBoot, Artifacting, RandomShutdown), Diagnostics app hints, part-swap diagnosis.

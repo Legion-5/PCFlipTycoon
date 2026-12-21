@@ -25,6 +25,7 @@ local Net = require(Shared.Net)
 local PartCatalog = require(Shared.PartCatalog)
 local Compatibility = require(Shared.Compatibility)
 local BuildSteps = require(Shared.BuildSteps)
+local PartVisuals = require(Shared.PartVisuals)
 local BuildLayout = require(Shared.BuildLayout)
 local Format = require(Shared.Util.Format)
 local Trove = require(Shared.Util.Trove)
@@ -58,6 +59,17 @@ local STRIP_H = 60
 local active = false
 local parts: { PartView } = {}
 local panelClosed = false
+local cableManaged = false
+local bonus = math.round(Config.Valuation.BuildBonus.CableManaged * 100)
+local current: Types.AssemblyPrompt? = nil
+local targetUid: string? = nil
+local epoch = 0
+local assemblyPanel: Frame
+local advance: TextButton
+local progress: Frame
+local instruction: TextLabel
+local stepsPanel: Frame
+local trayPanel: Frame
 local selectedUid: string? = nil
 local busy = false
 local sessionTrove = Trove.new()
@@ -79,8 +91,10 @@ local stripButton: TextButton
 local stripAction: (() -> ())? = nil
 
 -- 3D slot highlight (local only)
+local preview: Model? = nil
 local ghost: Part? = nil
-local ghostButton: BillboardGui? = nil
+local ghostButton: TextButton? = nil
+local hotspotTrove = Trove.new()
 
 -- Helpers ---------------------------------------------------------------------
 
@@ -113,6 +127,7 @@ local function mountCFrame(): CFrame?
 end
 
 local function cleanSnapshot(raw: any): ({ PartView }, boolean)
+	cableManaged = type(raw) == "table" and raw.cableManaged == true
 	local out: { PartView } = {}
 	if type(raw) == "table" and type(raw.parts) == "table" then
 		for _, p in raw.parts do
@@ -143,6 +158,11 @@ end
 -- 3D slot highlight ----------------------------------------------------------------
 
 local function clearGhost()
+	hotspotTrove:Clean()
+	if preview then
+		preview:Destroy()
+		preview = nil
+	end
 	if ghost then
 		ghost:Destroy()
 		ghost = nil
@@ -162,6 +182,29 @@ local GHOST_SIZE: { [string]: Vector3 } = {
 	Storage = Vector3.new(0.6, 0.2, 0.9),
 	PSU = Vector3.new(0.9, 0.6, 0.95),
 }
+
+-- Project onto the same screen as the controls so the target receives taps
+-- even when the slot is behind an installed part. No idle render loop.
+local function placeTarget(part: Part, button: TextButton)
+	local camera = Workspace.CurrentCamera
+	if not camera then
+		button:Destroy()
+		return
+	end
+	button.AnchorPoint = Vector2.new(0.5, 0.5)
+	button.Parent = screen
+	ghostButton = button
+	local function position()
+		local pixel, visible = camera:WorldToViewportPoint(part.Position)
+		local origin = screen.AbsolutePosition
+		button.Position = UDim2.fromOffset(pixel.X - origin.X, pixel.Y - origin.Y)
+		button.Visible = visible
+	end
+	position()
+	hotspotTrove:Connect(camera:GetPropertyChangedSignal("ViewportSize"), position)
+	hotspotTrove:Connect(camera:GetPropertyChangedSignal("CFrame"), position)
+	hotspotTrove:Connect(camera:GetPropertyChangedSignal("FieldOfView"), position)
+end
 
 local function showGhost(def: Types.PartDef, fits: boolean, onTap: () -> ())
 	clearGhost()
@@ -199,23 +242,13 @@ local function showGhost(def: Types.PartDef, fits: boolean, onTap: () -> ())
 	TweenUtil.play(part, TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Transparency = 0.8 })
 
 	if fits then
-		local billboard: BillboardGui = make("BillboardGui", {
-			Name = "InstallHere",
-			Adornee = part,
-			Size = UDim2.fromOffset(150, 52),
-			AlwaysOnTop = true,
-			LightInfluence = 0,
-			Active = true,
-			Parent = screen,
-		})
-		Components.button({
-			name = "Install",
+		placeTarget(part, Components.button({
+			name = "InstallHere",
 			text = "Install here",
-			size = UDim2.fromScale(1, 1),
+			size = UDim2.fromOffset(150, 52),
 			style = "Primary",
 			onActivated = onTap,
-		}).Parent = billboard
-		ghostButton = billboard
+		}))
 	end
 end
 
@@ -223,19 +256,162 @@ end
 
 local render: () -> ()
 
+local function showStep(step: Types.AssemblyPrompt)
+	clearGhost()
+	assemblyPanel.Visible = true
+	stepsPanel.Visible = false
+	trayPanel.Visible = false
+	strip.Visible = false
+	instruction.Text = `{step.key}   ·   {step.index} / {step.total}`
+	advance.Text = step.label
+	progress.Size = UDim2.fromScale((step.index - 1) / step.total, 1)
+	TweenUtil.play(progress, Theme.Motion.Fast, { Size = UDim2.fromScale(step.index / step.total, 1) })
+	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+		GuiService.SelectedObject = advance
+	end
+
+	local mount = mountCFrame()
+	if not mount then
+		return
+	end
+	local view = buildView()
+	local key = step.key
+	local index = 1
+	local def: Types.PartDef? = nil
+	local uid = targetUid
+	if uid then
+		local item = InventoryController.get(uid)
+		if item then
+			def = PartCatalog.get(item.partId)
+			if key == "RAM" then
+				index = #view.ram + 1
+			elseif key == "Storage" then
+				index = #view.storage + 1
+			end
+		else
+			local _, slot = BuildSteps.slotOf(installed(), uid)
+			index = slot
+			for _, part in parts do
+				if part.uid == uid then
+					def = PartCatalog.get(part.partId)
+				end
+			end
+		end
+	end
+	local case = view.case or (if key == "Case" then def else nil)
+	local board = view.motherboard or (if key == "Motherboard" then def else nil)
+	local at = BuildLayout.slotCFrame(key, index, case, board, def)
+	local size = BuildLayout.caseSize(case)
+	local reverse = step.action == "remove" or step.action == "openPanel"
+	local phase = if reverse then step.total + 1 - step.index else step.index
+	local slot = BuildLayout.caseFrame(mount) * at
+	if step.action == "install" and def then
+		local model = PartVisuals.preview(def)
+		local seatAt = if key == "CPU" or key == "GPU" or key == "RAM" or key == "Cooler" then 2 else 1
+		local seated = phase > seatAt
+		for _, item in model:GetDescendants() do
+			if item:IsA("BasePart") then
+				item.Transparency = math.max(item.Transparency, if seated then 0.12 else 0.6)
+			elseif item:IsA("SurfaceGui") then
+				item.Enabled = seated
+			end
+		end
+		local offset = if seated then 0 else -0.32
+		model:PivotTo(slot * CFrame.new(offset, 0, 0))
+		model.Parent = Workspace
+		preview = model
+		if phase == seatAt + 1 then
+			TweenUtil.number(-0.32, 0, Theme.Motion.Pop, function(x: number)
+				if model.Parent then
+					model:PivotTo(slot * CFrame.new(x, 0, 0))
+				end
+			end)
+		end
+	end
+	if key == "Panel" then
+		at = CFrame.new(-size.X / 2, size.Y / 2, size.Z * 0.4)
+	elseif key == "Cables" then
+		at = CFrame.new(0, 0.65, 0)
+	elseif key == "PSU" and phase == 4 then
+		at = BuildLayout.slotCFrame("GPU", 1, case, board, view.gpu)
+	elseif key == "PSU" and phase >= 2 then
+		at = BuildLayout.slotCFrame("Motherboard", 1, case, board, board)
+			* CFrame.new(-0.1, 0.6, if phase == 2 then -0.8 else 0.8)
+	end
+	if key == "Motherboard" and phase == 2 then
+		at *= CFrame.new(-0.05, BuildLayout.boardSize(board).X * 0.4, 0.7)
+	elseif key == "CPU" and (phase == 1 or phase == 3) then
+		at *= CFrame.new(-0.12, 0, 0.24)
+	elseif key == "RAM" and phase == 1 then
+		at *= CFrame.new(0, 0.44, 0)
+	elseif key == "Storage" and phase >= 3 then
+		at *= CFrame.new(if phase == 3 then 0.12 else -0.12, 0, 0.38)
+	elseif key == "GPU" and (phase == 1 or phase == 3) and def then
+		at *= CFrame.new(0, 0, (def.lengthMm or 200) / 200)
+	end
+	local point = Instance.new("Part")
+	point.Name = "AssemblyTarget"
+	point.Shape = Enum.PartType.Ball
+	point.Anchored = true
+	point.CanCollide = false
+	point.CanTouch = false
+	point.CanQuery = false
+	point.CastShadow = false
+	point.Material = Enum.Material.Neon
+	point.Color = Colors.Accent
+	point.Size = Vector3.one * 0.28
+	point.CFrame = BuildLayout.caseFrame(mount) * at
+	point.Parent = Workspace
+	ghost = point
+	TweenUtil.play(point, Theme.Motion.Pop, { Size = Vector3.one * 0.12 })
+	local hit = Components.button({
+		name = "AssemblyHotspot", text = tostring(step.index), size = UDim2.fromOffset(52, 52),
+		style = "Primary", onActivated = function()
+			if current == step and stripAction then
+				stripAction()
+			end
+		end,
+	})
+	hit.Selectable = false
+	placeTarget(point, hit)
+end
+
 local function call(action: string, uid: string?)
 	if busy then
 		return
 	end
 	busy = true
+	local requestEpoch = epoch
+	if action ~= "step" and action ~= "cancel" then
+		targetUid = uid
+	end
 	local ok, res = pcall(function(): any
 		return Net.func("BuildAction"):InvokeServer(action, uid)
 	end)
+	if requestEpoch ~= epoch then
+		return
+	end
 	busy = false
 	if not active then
 		return
 	end
+	if ok and type(res) == "table" and res.prompt then
+		local step: Types.AssemblyPrompt = res.prompt
+		current = step
+		stripAction = function()
+			call("step", step.token)
+		end
+		showStep(step)
+		return
+	end
+	current = nil
+	selectedUid = nil
+	assemblyPanel.Visible = false
+	stepsPanel.Visible = true
+	trayPanel.Visible = true
+	strip.Visible = true
 	if not ok or type(res) ~= "table" then
+		render()
 		setStrip("Couldn't reach the server. Try again.", "Bad")
 		SoundController.playUi("Error")
 		return
@@ -245,12 +421,9 @@ local function call(action: string, uid: string?)
 	end
 	local message = if type(res.message) == "string" then res.message else ""
 	if res.ok then
-		if action == "install" then
-			selectedUid = nil
-		end
 		render()
 		setStrip(message, "Good")
-		if action == "closePanel" then
+		if panelClosed and action == "step" then
 			SoundController.playUi("Success")
 		end
 	else
@@ -351,6 +524,23 @@ local function renderSteps()
 	-- Panel button at the end of the list.
 	local view = buildView()
 	local canClose = Compatibility.canClosePanel(view)
+	if canClose or cableManaged then
+		local tidy = Components.button({
+			name = "Tidy",
+			text = if cableManaged then `✓ Cables tied  +{bonus}%` else `Tidy cables  +{bonus}% (optional)`,
+			size = UDim2.new(1, 0, 0, Theme.TouchTarget),
+			style = "Secondary",
+			textSize = Theme.TextSize.Body,
+			layoutOrder = 99,
+			onActivated = function()
+				if not cableManaged then
+					call("tidy")
+				end
+			end,
+		})
+		tidy.Interactable = not cableManaged
+		tidy.Parent = stepsList
+	end
 	local panelButton = Components.button({
 		name = "Panel",
 		text = if panelClosed then "Open side panel" else "Close side panel",
@@ -472,7 +662,7 @@ selectPart = function(uid: string)
 end
 
 render = function()
-	if not active then
+	if not active or current then
 		return
 	end
 	clearGhost()
@@ -480,6 +670,10 @@ render = function()
 	renderTray()
 	if selectedUid then
 		selectPart(selectedUid)
+	end
+	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+		local first = tray:FindFirstChildWhichIsA("GuiButton")
+		GuiService.SelectedObject = if selectedUid then tray:FindFirstChild(selectedUid) :: GuiObject? else first or stepsList:FindFirstChild("Panel") :: GuiObject?
 	end
 end
 
@@ -531,6 +725,13 @@ local function close()
 		return
 	end
 	active = false
+	epoch += 1
+	current = nil
+	busy = false
+	assemblyPanel.Visible = false
+	stepsPanel.Visible = true
+	trayPanel.Visible = true
+	strip.Visible = true
 	sessionTrove:Clean()
 	clearGhost()
 	if popBack then
@@ -611,15 +812,7 @@ local function open(snapshot: any)
 	render()
 	setStrip("Pick a part from the tray. Green slots fit.", "Info")
 	SoundController.playUi("Open")
-	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
-		local first: GuiObject? = nil
-		for _, child in tray:GetChildren() do
-			if child:IsA("GuiButton") and (not first or child.LayoutOrder < (first :: GuiObject).LayoutOrder) then
-				first = child
-			end
-		end
-		GuiService.SelectedObject = first
-	end
+
 end
 
 local function onState(kind: unknown, snapshot: unknown, info: unknown)
@@ -689,7 +882,7 @@ function BuildController.init()
 	}).Parent = header
 
 	-- Steps panel (left)
-	local stepsPanel = Components.panel({
+	stepsPanel = Components.panel({
 		Name = "Steps",
 		Size = UDim2.new(0, STEPS_W, 1, -(12 + Theme.TouchTarget + 12 + TRAY_H + 24)),
 		Position = UDim2.fromOffset(16, 12 + Theme.TouchTarget + 12),
@@ -711,7 +904,7 @@ function BuildController.init()
 	}, { Components.list(Enum.FillDirection.Vertical, Theme.Spacing.S, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Top) })
 
 	-- Tray (bottom)
-	local trayPanel = Components.panel({
+	trayPanel = Components.panel({
 		Name = "Tray",
 		Size = UDim2.new(0, 900, 0, TRAY_H),
 		Position = UDim2.new(0.5, 0, 1, -12),
@@ -777,6 +970,46 @@ function BuildController.init()
 	stripButton.Visible = false
 	stripButton.Parent = strip
 
+	assemblyPanel = Components.panel({
+		Name = "Assembly", Size = UDim2.new(1, -24, 0, 110),
+		AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -12),
+		Visible = false, Parent = screen,
+	})
+	make("UISizeConstraint", { MaxSize = Vector2.new(460, 110), Parent = assemblyPanel })
+	instruction = Components.label({
+		text = "", size = UDim2.new(1, -24, 0, 36), position = UDim2.fromOffset(12, 0),
+		font = Theme.Fonts.Bold, textSize = Theme.TextSize.Body,
+	})
+	instruction.Parent = assemblyPanel
+	local track = make("Frame", {
+		BackgroundColor3 = Colors.Line, BorderSizePixel = 0, Parent = assemblyPanel,
+		Position = UDim2.fromOffset(12, 36), Size = UDim2.new(1, -24, 0, 4),
+	})
+	progress = make("Frame", { BackgroundColor3 = Colors.Accent, BorderSizePixel = 0, Parent = track })
+	local cancel = Components.button({
+		name = "Cancel", text = "Cancel", size = UDim2.fromOffset(84, 48),
+		position = UDim2.fromOffset(12, 50), style = "Secondary", textSize = Theme.TextSize.Body,
+		onActivated = function()
+			local step = current
+			if step then
+				call("cancel", step.token)
+			end
+		end,
+	})
+	cancel.Parent = assemblyPanel
+	advance = Components.button({
+		name = "Advance", text = "", size = UDim2.new(1, -116, 0, 48),
+		position = UDim2.fromOffset(104, 50), style = "Primary", textSize = Theme.TextSize.Body,
+		onActivated = function()
+			if current and stripAction then
+				stripAction()
+			end
+		end,
+	})
+	advance.TextWrapped = true
+	advance.Parent = assemblyPanel
+	advance.NextSelectionLeft = cancel
+	cancel.NextSelectionRight = advance
 	Net.event("BuildState").OnClientEvent:Connect(onState)
 end
 

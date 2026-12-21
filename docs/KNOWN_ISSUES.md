@@ -9,12 +9,10 @@
 
 ## Game / Studio settings
 - **M5 template changes are in the place only:** the stool is now a Seat, `BuildAnchor` + Build prompt were added and `BuildCase` removed (bedroom template). Save the place (File → Save to Roblox).
-- **Build mode placeholder parts:** simple shapes from `PartVisuals`; RAM sticks are partly hidden behind the GPU on small boards. Phase 5.3 brings detailed models.
+- **M5 owner checks.** Desktop bench checked with starter parts. Check higher tiers, small-board clearance, and label readability. Steps use animated targets and previews. Individual moving hardware awaits the Blender update. The preview currently generates geometry, so match it to any imported replacements.
 - **Build mode untested on phone and controller** (tray and buttons are 44 px+ and gamepad-selectable, but not tried on a device).
 - **Server command bar / MCP can't reach the playtest server while collaborators are in the live session** ("Another user is already debugging the Server DataModel"; MCP: "Target is not reachable"). Run debug commands when you're alone in the place, or restart the playtest after they leave.
 - **No carry animation yet.** The box is welded in front of the character but the arms stay down. A carry animation has to be uploaded under the group (ASSETS.md).
-- **No inventory screen yet.** Unboxed parts are in the inventory but only show in toasts and the pop effect until M5's build tray.
-- **Junk PCs unbox as loose parts.** The tutorial (GDD 5.10) wants the junk PC to land on the bench as a build. M5 should decide whether opening a Large box places the machine straight onto the bench.
 - **Box positions aren't saved.** On rejoin every unopened box is back at the door, and a box left opened (empty) is gone.
 - **The bedroom template lives in the place, not in git.** `ReplicatedStorage.Assets.Templates.Bedroom` was built through the Studio MCP. Save/publish the place (File → Save to Roblox) so the other collaborator and live servers have it. If it's missing, plots stay empty and the output warns.
 - **Marketplace feeds are per player and not saved.** A rejoin rolls a new feed. That's intended: listings are short-lived, and orders are saved.
@@ -26,6 +24,5 @@
 - **Max players should be 6** (one plot each). It's a game setting (Game Settings → Places), not something our code controls. A 7th player gets no plot and a warning in the output.
 - **Loading screen starts from StarterPlayerScripts**, not ReplicatedFirst (ReplicatedFirst isn't mapped in Rojo). The default Roblox loading screen shows briefly first.
 - **Community sound IDs to check.** Several SoundConfig entries are community uploads (marked `source = "community"`). They loaded fine in testing, but please listen and swap any you don't like.
-- **No inventory screen yet.** M2 adds the inventory data and sync only; players first see parts in M3 (PC apps) and M4 (boxes). Part icons are placeholders until the art pass.
 - **Your save has Debug ledger entries** from the M1/M1.5 tests (cash is back at $150 and the inventory is empty). Harmless; they'll show in the Bank app's history.
 - **Top-right corner is unusable for buttons** because Roblox's player list sits there and takes clicks. HUD menu buttons go in the left rail.

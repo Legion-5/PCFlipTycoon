@@ -8,6 +8,7 @@
 -- The server also builds the PC's 3D model in the bench (PartVisuals at
 -- BuildLayout positions), so everyone can see it. Clients animate the snap.
 
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -17,6 +18,7 @@ local Types = require(Shared.Types)
 local Guard = require(Shared.Util.Guard)
 local PartCatalog = require(Shared.PartCatalog)
 local Compatibility = require(Shared.Compatibility)
+local Assembly = require(Shared.Assembly)
 local BuildSteps = require(Shared.BuildSteps)
 local BuildLayout = require(Shared.BuildLayout)
 local PartVisuals = require(Shared.PartVisuals)
@@ -34,7 +36,17 @@ local B = Config.Build
 
 local BuildService = {}
 
+type Job = {
+	action: string,
+	uid: string?,
+	key: string,
+	labels: { string },
+	index: number,
+	token: string,
+}
+
 type Session = {
+	job: Job?,
 	seat: Seat,
 	connections: { RBXScriptConnection },
 }
@@ -43,7 +55,7 @@ local sessions: { [Player]: Session } = {}
 local restored: { [Player]: boolean } = {}
 
 local MODEL_NAME = "BuildModel"
-local ACTIONS: { [string]: boolean } = { install = true, remove = true, closePanel = true, openPanel = true }
+local ACTIONS: { [string]: boolean } = { install = true, remove = true, closePanel = true, openPanel = true, tidy = true, step = true, cancel = true }
 
 -- Data -----------------------------------------------------------------------
 
@@ -89,7 +101,7 @@ local function snapshot(build: Build): Types.BuildSnapshot
 	for _, part in build.parts do
 		table.insert(parts, InventoryService.toView(part))
 	end
-	return { benchId = build.benchId, parts = parts, panelClosed = build.panelClosed }
+	return { benchId = build.benchId, parts = parts, panelClosed = build.panelClosed, cableManaged = build.cableManaged == true }
 end
 
 -- World ----------------------------------------------------------------------
@@ -134,6 +146,8 @@ local function render(player: Player)
 			model:PivotTo(BuildLayout.caseFrame(mount) * BuildLayout.slotCFrame(category or def.category, index, view.case, view.motherboard, def))
 			if def.category == "Case" then
 				PartVisuals.setPanelClosed(model, build.panelClosed)
+			elseif def.category == "PSU" and build.cableManaged then
+				PartVisuals.tieCables(model)
 			end
 			model.Parent = holder
 		end
@@ -224,7 +238,10 @@ end
 local function inSession(player: Player): boolean
 	local session = sessions[player]
 	local humanoid = humanoidOf(player)
+	local root = humanoid and humanoid.RootPart
 	return session ~= nil and humanoid ~= nil and humanoid.SeatPart == session.seat
+		and root ~= nil and (root.Position - session.seat.Position).Magnitude <= B.MaxUseDistance
+		and PlotService.isOwner(player, session.seat)
 end
 
 -- Actions ---------------------------------------------------------------------
@@ -234,6 +251,13 @@ local function result(ok: boolean, message: string, build: Build?): Types.BuildR
 end
 
 local function changed(player: Player, build: Build, info: { [string]: any })
+	local session = sessions[player]
+	if session then
+		session.job = nil
+	end
+	if info.installed or info.removed or info.autoInstalled then
+		build.cableManaged = false
+	end
 	render(player)
 	DataService.requestSave(player)
 	NetServer.fire("BuildState", player, "Changed", snapshot(build), info)
@@ -258,13 +282,15 @@ local function install(player: Player, build: Build, uid: string): (boolean, str
 	return true, `Installed {PartCatalog.displayName(def)}.`
 end
 
-local function handle(player: Player, action: string, uid: string?): Types.BuildResult
-	local build = getBuild(player)
-	if not build then
-		return result(false, "Still loading.", nil)
-	end
-	if not inSession(player) then
-		return result(false, "Sit at your workbench to build.", build)
+-- Recheck all rules at commit. No inventory reservation or half-built save.
+local function commit(player: Player, build: Build, action: string, uid: string?): Types.BuildResult
+	if action == "tidy" then
+		if build.cableManaged or not Compatibility.canClosePanel(viewOf(build)) then
+			return result(false, "Check the cables and panel first.", build)
+		end
+		build.cableManaged = true
+		changed(player, build, { tidy = true })
+		return result(true, "Cables tied. Build value bonus applied.", build)
 	end
 
 	if action == "install" and uid then
@@ -309,6 +335,94 @@ local function handle(player: Player, action: string, uid: string?): Types.Build
 		return result(true, "Side panel opened.", build)
 	end
 	return result(false, "Unknown action.", build)
+end
+
+local function prompt(job: Job): Types.BuildResult
+	job.token = HttpService:GenerateGUID(false)
+	return {
+		ok = true,
+		message = job.labels[job.index],
+		prompt = {
+			key = job.key, label = job.labels[job.index], token = job.token,
+			action = job.action,
+			index = job.index, total = #job.labels,
+		},
+	}
+end
+
+local function handle(player: Player, action: string, uid: string?): Types.BuildResult
+	local session = sessions[player]
+	local build = getBuild(player)
+	if not session or not build or not inSession(player) then
+		return result(false, "Sit at your workbench to build.", build)
+	end
+
+	local job = session.job
+	if action == "step" or action == "cancel" then
+		if not job or uid ~= job.token then
+			return result(false, "Step expired. Select the part again.", build)
+		end
+		if action == "cancel" then
+			session.job = nil
+			return result(true, "Cancelled. No parts changed.", build)
+		end
+		if job.index < #job.labels then
+			job.index += 1
+			return prompt(job)
+		end
+		session.job = nil
+		return commit(player, build, job.action, job.uid)
+	end
+
+	-- Starting over also recovers from a lost reply.
+	local view = viewOf(build)
+	local key: string
+	local def: Types.PartDef? = nil
+	if action == "install" and uid then
+		local part = InventoryService.get(player, uid)
+		def = part and PartCatalog.get(part.partId)
+		if not def then
+			return result(false, "You don't have that part.", build)
+		end
+		local ok, reason = Compatibility.canInstall(view, def)
+		if not ok then
+			return result(false, reason or "That part doesn't fit.", build)
+		end
+		key = def.category
+	elseif action == "remove" and uid then
+		local ok, reason = BuildSteps.canRemove(installed(build), build.panelClosed, uid)
+		if not ok or InventoryService.count(player) >= Config.Inventory.MaxItems then
+			return result(false, reason or "No room in your inventory.", build)
+		end
+		for _, part in build.parts do
+			if part.uid == uid then
+				def = PartCatalog.get(part.partId)
+				break
+			end
+		end
+		if not def then
+			return result(false, "Part missing.", build)
+		end
+		key = def.category
+	elseif action == "openPanel" and build.panelClosed then
+		key = "Panel"
+	elseif action == "closePanel" or action == "tidy" then
+		local ok, reason = Compatibility.canClosePanel(view)
+		if not ok or (action == "tidy" and build.cableManaged) then
+			return result(false, reason or "Cables already tied.", build)
+		end
+		key = if action == "tidy" then "Cables" else "Panel"
+	else
+		return result(false, "Action unavailable.", build)
+	end
+
+	local reverse = action == "remove" or action == "openPanel"
+	local nextJob: Job = {
+		action = action, uid = uid, key = key, index = 1, token = "",
+		labels = Assembly.steps(key, reverse, view, def),
+	}
+	session.job = nextJob
+	return prompt(nextJob)
 end
 
 -- For other services ---------------------------------------------------------------
@@ -464,6 +578,7 @@ function BuildService.debugClear(player: Player): number
 		n += 1
 	end
 	build.panelClosed = false
+	build.cableManaged = false
 	render(player)
 	return n
 end

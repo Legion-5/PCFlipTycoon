@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-20 · M5.4 guided assembly (Partner, macOS)
+- Added ordered installs, reverse removals, stock cooling, optional cable routing and tying, and two-step panel controls. The server issues a new token per step. Only the final step moves parts. Completed builds use the existing save fields.
+- Studio Play passed 77/77 tests. Desktop checks covered bench models, cancelling, rejecting a repeated step, applying and clearing cable management, closing and reopening the panel, and removing and reinstalling the same RAM via the UI. Restored the original six-part build. Rojo build passed.
+- **Owner playtest** — sit with B, select a compatible part and choose Install. Alternate numbered targets and the action button. Cancel halfway and check inventory. Repeat to finish. Try a wrong socket or RAM type and check the reason.
+- Finish the PC, select Tidy cables, route and tie, then close the panel with thumbscrews. Reopen, remove RAM via X and check the +5% flag clears. Reinstall and try closing without tying. Check phone and controller too. POST is M6.
+- Added the independent Blender update to PLAN.md and ASSETS.md. U4 now tracks a future quick-build option.
+
+## 2026-12-20 · M5.3 workbench models
+- Generate a model per catalog entry in ReplicatedStorage.Assets.Parts on first use. Catalog IDs and saved builds are unchanged. Each clone has a Mount attachment and a brand/model label.
+- Check all eight categories at the bench. Swap an HDD for an SSD of the same tier, compare low and high tier GPUs, then close and reopen the panel.
+
 ## 2026-12-20 · M5 phases 5.1 (brands) and 5.2 (build core) (Partner, macOS)
 Stopped after 5.2 at the owner's request; 5.3 (detailed part models) and 5.4 (multi-step installs) are next.
 

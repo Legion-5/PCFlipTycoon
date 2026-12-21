@@ -30,13 +30,12 @@ Effort: Opus **high** (new rules and saving changes).
 Supplier email (on the phone), contract builder UI, pallet deliveries to the garage, pause on low cash, cancellation penalty, storefront "Coming soon" teaser. Schema migration. Balance target: first supplier contract at about 60–90 minutes.
 Effort: Opus **high**.
 
-## U4 · Detailed multi-step building — ⬜ (from M5)
-Added 2026-12-20 (partner request). Launch M5 already has real-looking, unique part models that snap in with one click; this update turns each install into a hands-on sequence:
-- **Steps** (each a click or tap with its own tween and sound): place the motherboard on its standoffs and screw it in; lift the CPU socket lever, drop the CPU in (pin-1 triangle lines up), lower the lever; apply thermal paste, then seat and screw the cooler and plug in its fan cable; open the RAM clips and push the sticks in until they click; remove the slot cover, insert the GPU, screw it in; slide in and screw the drive, connect SATA data and power; mount the PSU, then plug in the 24-pin, CPU 8-pin and GPU power cables; close the side panel with its thumbscrews. Removal reverses the steps.
-- **Cable management** becomes a quick optional step: route and tie the cables for the +5 % value bonus (GDD 5.1).
-- Every step is a big hotspot (≥ 44 px); gamepad cycles hotspots with the D-pad. Keep a setting or a later "quick build" upgrade so experienced players aren't slowed down.
-- Effort: Opus **high**.
+## U4 · Quick build option — ⬜
+Detailed assembly and cable management moved into M5.4. Consider an optional quick-build setting or earned upgrade for experienced players. Preserve server compatibility checks and inventory ownership.
 
 ## U5 · Extra player animations — ⬜ (from M12)
 Launch M12 animates the core actions (PC, carry, open, install, power). This update adds personality: a celebration on a good benchmark, a head-scratch on a fault, a screwdriver motion when closing the panel, and short one-shot reactions for trash, cash received and level up. IDs in `AnimationConfig` and `docs/ASSETS.md`, as in M12.
 Effort: Opus **medium**.
+
+## Blender model update · independent artist schedule
+The third contributor can work when available, including before launch. See the [brief in PLAN.md](PLAN.md#blender-model-update) and track deliveries in ASSETS.md. Existing generated models remain available while replacements are reviewed.

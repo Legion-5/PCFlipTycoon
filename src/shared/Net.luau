@@ -19,7 +19,7 @@ local Definitions: { [string]: RemoteKind } = {
 	GetMarket = "Function", -- () -> MarketSnapshot?
 	BuyListing = "Function", -- (listingId) -> BuyResult?
 	GetLedger = "Function", -- () -> BankSnapshot?
-	BuildAction = "Function", -- (action: "install" | "remove" | "closePanel" | "openPanel", uid?) -> BuildResult?
+	BuildAction = "Function", -- (action: "install" | "remove" | "closePanel" | "openPanel" | "tidy" | "step" | "cancel", uidOrToken?) -> BuildResult?
 	ExitBuild = "Event", -- ()
 
 	-- server -> client

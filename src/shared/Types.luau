@@ -96,9 +96,20 @@ export type BuildSnapshot = {
 	benchId: string,
 	parts: { PartView },
 	panelClosed: boolean,
+	cableManaged: boolean,
+}
+
+export type AssemblyPrompt = {
+	action: string,
+	token: string,
+	key: string,
+	index: number,
+	total: number,
+	label: string,
 }
 
 export type BuildResult = {
+	prompt: AssemblyPrompt?,
 	ok: boolean,
 	message: string,
 	snapshot: BuildSnapshot?,
