@@ -16,8 +16,8 @@ The game itself lives in a Roblox group's Team Create place. The code lives in t
 | Last updated | 2026-12-21 |
 | Handed over by | Partner (macOS, Codex) |
 | Handed to | Legion · [Resume here](LEGION_HANDOFF.md) |
-| Currently working | Nobody |
-| Rojo connected by | Nobody |
+| Currently working | Legion (Legion-Mac), since 2026-12-21 |
+| Rojo connected by | Legion (Legion-Mac), since 2026-12-21 |
 | Done and tested | M1–M4 and M5.1–5.2 owner tested. M5.3–M8 built. M11 assets ready. M12 phase 1 approved. Phase 2 graph published, wired and tested in fresh Play, 140/140 passed. Owner save restored to $169. |
 | In progress | M12 phase 2 awaits owner playtesting. Partner stopped Rojo and closed the Team Create place after Studio confirmed no unsaved changes. |
 | Next step | Legion follows section 5 and checks the M12 phase 2 walkthrough in docs/CHANGELOG.md. Address feedback first. After owner approval, start phase 3 (medium effort) on tweens, sounds and particles. |
