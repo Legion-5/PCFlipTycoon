@@ -16,8 +16,8 @@ The game itself lives in a Roblox group's Team Create place. The code lives in t
 | Last updated | 2026-12-21 |
 | Handed over by | Legion (Legion-Mac) |
 | Handed to | Partner (macOS) |
-| Currently working | Nobody |
-| Rojo connected by | Nobody |
+| Currently working | Partner (macOS), 2026-12-21 |
+| Rojo connected by | Partner (macOS), 2026-12-21 |
 | Done and tested | M1–M4 and M5.1–5.2 owner tested. M5.3–M8 built. M8 and KerbSide updates passed 138/138 in fresh Play. Schema 2 repairs old Mint purchases. Desktop tutorial through pickup, rejoin, Jobs and mobile Skip checked. Review fixes (tutorial ending early, false WRONG labels) passed 139/139. |
 | In progress | No work in progress. Play and Rojo stopped. The review fixes are in Git and synced to Studio, but the place hasn't been saved to Roblox since. Owner playtest pending. |
 | Next step | Medium effort. Check desktop clarity and the KerbSide walkthrough, then follow docs/CHANGELOG.md for M8, including a real controller. M11 art and audio waits for approval. Phone U1 and repair U6 stay postponed. |
