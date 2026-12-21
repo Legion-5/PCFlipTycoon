@@ -59,8 +59,9 @@ The owner is handing the next milestone to the collaborator, working from his ow
 **Done when:** a player can open the PC, browse, filter, sort and buy; cash drops server-side; another client cannot buy from someone else's PC.
 **Result:** all five steps built. Each player has their own feed, and buying requires standing at your own desk, so nobody can buy through another plot's PC. Purchases are saved as `Order`s; M4 turns them into boxes. Details and test steps in CHANGELOG.
 
-## M4 · Delivery and boxes — ⬜
+## M4 · Delivery and boxes — ✅ built and self-tested 2026-12-20 (waiting for the owner's playtest)
 Orders and timers, doorbell, box spawn at the door (3 sizes), pick-up with carry pose, open at the bench (tape rip, flaps, pop), trash for $2. Pending orders survive rejoin (box spawns on return).
+**Result:** all built (see CHANGELOG). Not yet: a real carry animation (arms stay at the sides; needs an uploaded animation, listed in ASSETS.md) and an inventory screen (M5's part tray shows unboxed parts).
 
 ## M5 · Building and compatibility — ⬜
 Build mode camera, part tray, slot highlights, install with snap tween and sound, red/green reasons, step order, remove parts, close panel. Build state saved.

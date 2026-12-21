@@ -79,6 +79,20 @@ function SoundController.play(category: string, name: string)
 	end
 end
 
+-- Plays a sound from a part in the world (3D, uses the SFX volume).
+function SoundController.playAt(category: string, name: string, part: BasePart)
+	local source = sounds[key(category, name)]
+	if not source then
+		return
+	end
+	local sound = source:Clone()
+	sound.Parent = part
+	sound.Ended:Once(function()
+		sound:Destroy()
+	end)
+	sound:Play()
+end
+
 function SoundController.playUi(name: string)
 	if name == "Hover" then
 		local now = os.clock()

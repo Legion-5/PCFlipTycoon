@@ -24,6 +24,7 @@ local Definitions: { [string]: RemoteKind } = {
 	Toast = "Event", -- (text, kind)
 	InventoryDelta = "Event", -- (added: { PartView }, removedUids: { string })
 	MarketDelta = "Event", -- (added: { ListingView }, removed: { RemovedListing }, nextRefreshAt)
+	Delivery = "Event", -- (kind: DeliveryEventKind, box: Model?, info: { [string]: any }?)
 }
 
 local Net = {}

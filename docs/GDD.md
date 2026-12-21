@@ -580,6 +580,8 @@ Key starting values (*tune*):
 - (M3) **Each player has their own KerbSide feed**, rolled for their level and not saved (a rejoin rolls a new one). Players never compete for the same listing; the "other buyers" who take good deals are simulated. Every feed keeps at least 5 listings at $30 or less so a new player can buy within a minute.
 - (M3) A purchase is saved as an `Order` that holds the listed parts (with their hidden truth); M4 delivers it as a box. Buying requires standing within 14 studs of your own desk.
 - (M3) The marketplace shows a "Market est." price at the listed condition, so players can spot deals; the true condition stays hidden.
+- (M4) Opening a box reveals each part's true condition (with a "Not as described" or "Lucky!" toast). Faults stay hidden until testing (M6).
+- (M4) Boxes are put down only at the workbench (small/medium on the bench, large on the floor beside it), one at a time. Dying while carrying returns the box to the door.
 - (M3) While the PC is open the character can't move or jump (`MovementController.freeze`); the HUD stats hide, toasts stay.
 
 ---

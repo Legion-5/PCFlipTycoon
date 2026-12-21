@@ -18,6 +18,7 @@ local Config = {
 	Inventory = require(script.Inventory),
 	Market = require(script.Market),
 	PC = require(script.PC),
+	Delivery = require(script.Delivery),
 }
 
 return Config

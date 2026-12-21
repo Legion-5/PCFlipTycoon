@@ -1,0 +1,281 @@
+--!strict
+-- The client side of parcels (GDD 5.3). The server does all the logic through
+-- prompts on the boxes; this controller:
+--   - hides box prompts (and the bench's "Put box down") on other people's
+--     plots, and shows "Put box down" only while you carry a box,
+--   - plays the doorbell, pick-up, drop, tape-rip and trash sounds and toasts,
+--   - animates every box that opens (flaps swing open, tape vanishes) for
+--     everyone who can see it, and pops the unboxed parts up for the owner.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Theme = require(Shared.Theme)
+local Net = require(Shared.Net)
+local PartCatalog = require(Shared.PartCatalog)
+local TweenUtil = require(Shared.Util.TweenUtil)
+
+local SoundController = require(script.Parent.SoundController)
+local ToastController = require(script.Parent.ToastController)
+
+local DeliveryController = {}
+
+local D = Config.Delivery
+local player = Players.LocalPlayer
+local PLACE_PROMPT = "PlaceBox"
+local MAX_POPS = 4 -- parts shown popping out of one box (junk PCs hold more)
+local POP_STAGGER = 0.15
+local CONDITION_ORDER = { "Broken", "Poor", "Fair", "Good", "Mint" } -- worst to best
+
+local plotsFolder: Instance? = nil
+
+-- Prompt visibility ---------------------------------------------------------------
+
+local function plotOf(instance: Instance): Model?
+	local current: Instance? = instance
+	while current and current.Parent ~= plotsFolder do
+		current = current.Parent
+	end
+	return if current and current:IsA("Model") then current else nil
+end
+
+local function isMine(instance: Instance): boolean
+	local plot = plotOf(instance)
+	return plot ~= nil and plot:GetAttribute("OwnerUserId") == player.UserId
+end
+
+local function refreshPrompt(prompt: ProximityPrompt)
+	if prompt:GetAttribute("OwnerOnly") ~= true and prompt.Name ~= PLACE_PROMPT then
+		return
+	end
+	local show = isMine(prompt)
+	if prompt.Name == PLACE_PROMPT then
+		show = show and player:GetAttribute("Carrying") == true
+	end
+	prompt.Enabled = show
+end
+
+local function refreshAll()
+	if not plotsFolder then
+		return
+	end
+	for _, descendant in plotsFolder:GetDescendants() do
+		if descendant:IsA("ProximityPrompt") then
+			refreshPrompt(descendant)
+		end
+	end
+end
+
+-- Opening animation ------------------------------------------------------------------
+
+local function swingFlap(flap: BasePart, direction: number)
+	local hinge = flap:FindFirstChild("Hinge")
+	if not hinge or not hinge:IsA("Attachment") then
+		return
+	end
+	local pivot = hinge.WorldCFrame
+	local offset = pivot:ToObjectSpace(flap.CFrame)
+	local angle = Instance.new("NumberValue")
+	angle.Value = 0
+	angle.Changed:Connect(function(degrees: number)
+		if flap.Parent then
+			flap.CFrame = pivot * CFrame.Angles(0, 0, math.rad(degrees) * direction) * offset
+		end
+	end)
+	local tween = TweenUtil.play(angle, TweenInfo.new(D.FlapSeconds, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Value = D.FlapOpenDegrees })
+	tween.Completed:Once(function()
+		angle:Destroy()
+	end)
+end
+
+local function animateOpen(box: Model)
+	if box:GetAttribute("AnimatedOpen") then
+		return
+	end
+	box:SetAttribute("AnimatedOpen", true) -- local only, stops a second run
+	local left = box:FindFirstChild("FlapL")
+	local right = box:FindFirstChild("FlapR")
+	-- The left flap's hinge is on its -X edge, so it swings the other way.
+	if left and left:IsA("BasePart") then
+		swingFlap(left, 1)
+	end
+	if right and right:IsA("BasePart") then
+		swingFlap(right, -1)
+	end
+	local tape = box:FindFirstChild("Tape")
+	if tape and tape:IsA("BasePart") then
+		TweenUtil.play(tape, Theme.Motion.Fast, { Transparency = 1 })
+	end
+end
+
+local function watchBox(box: Model)
+	local function check()
+		if box:GetAttribute("State") == "Empty" then
+			animateOpen(box)
+		end
+	end
+	box:GetAttributeChangedSignal("State"):Connect(check)
+	check()
+end
+
+-- Placeholder "part pops out" effect: a coloured block with its name.
+local function popPart(box: Model, partId: string, condition: string, index: number)
+	local def = PartCatalog.get(partId)
+	local body = box.PrimaryPart
+	if not def or not body then
+		return
+	end
+	local startCFrame = body.CFrame * CFrame.new(0, body.Size.Y / 2 + 0.4, 0)
+	local block = Instance.new("Part")
+	block.Name = "UnboxPop"
+	block.Anchored = true
+	block.CanCollide = false
+	block.CanQuery = false
+	block.CanTouch = false
+	block.CastShadow = false
+	block.Size = Vector3.new(0.9, 0.5, 0.9)
+	block.Material = Enum.Material.SmoothPlastic
+	block.Color = Theme.Retro.Category[def.category] or Theme.Colors.Accent
+	block.CFrame = startCFrame
+	local billboard = Instance.new("BillboardGui")
+	billboard.Size = UDim2.fromOffset(220, 46)
+	billboard.StudsOffset = Vector3.new(0, 1, 0)
+	billboard.AlwaysOnTop = true
+	billboard.LightInfluence = 0
+	billboard.Parent = block
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Text = `{PartCatalog.displayName(def)}\n{condition}`
+	label.TextColor3 = Theme.Colors.Text
+	label.TextStrokeTransparency = 0.3
+	label.FontFace = Theme.Fonts.Bold
+	label.TextScaled = true
+	label.Parent = billboard
+	block.Parent = Workspace
+
+	local spread = (index - 1) * 0.8 - 1.2
+	local up = TweenUtil.play(block, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+		CFrame = startCFrame * CFrame.new(spread, D.PopHeight, 0) * CFrame.Angles(0, math.rad(180), 0),
+	})
+	up.Completed:Once(function()
+		TweenUtil.play(block, TweenInfo.new(D.PopSeconds, Enum.EasingStyle.Sine), { Transparency = 1 })
+		local fade = TweenUtil.play(label, TweenInfo.new(D.PopSeconds, Enum.EasingStyle.Sine), { TextTransparency = 1, TextStrokeTransparency = 1 })
+		fade.Completed:Once(function()
+			block:Destroy()
+		end)
+	end)
+end
+
+-- Server events ---------------------------------------------------------------------
+
+local function doorbellPart(): BasePart?
+	local plotIndex = player:GetAttribute("PlotIndex")
+	local plot = plotsFolder and plotsFolder:FindFirstChild(Config.Plots.ModelPrefix .. tostring(plotIndex))
+	local bedroom = plot and plot:FindFirstChild(Config.Plots.BedroomName)
+	local door = bedroom and bedroom:FindFirstChild("Door")
+	local bell = door and door:FindFirstChild("Doorbell")
+	return if bell and bell:IsA("BasePart") then bell else nil
+end
+
+local function bodyOf(box: unknown): BasePart?
+	if typeof(box) == "Instance" and (box :: Instance):IsA("Model") then
+		return (box :: Model).PrimaryPart
+	end
+	return nil
+end
+
+local function onEvent(kind: unknown, box: unknown, info: unknown)
+	local details: { [string]: any } = if type(info) == "table" then info :: any else {}
+	local body = bodyOf(box)
+	if kind == "Arrived" then
+		local bell = doorbellPart()
+		if bell then
+			SoundController.playAt("Delivery", "Doorbell", bell)
+		else
+			SoundController.play("Delivery", "Doorbell")
+		end
+		local title = if type(details.title) == "string" then details.title else "your order"
+		ToastController.show(`Ding-dong! Parcel at the door: {title}`, "Info")
+	elseif kind == "PickedUp" then
+		SoundController.play("Delivery", "BoxPickUp")
+	elseif kind == "PutDown" then
+		if body then
+			SoundController.playAt("Delivery", "BoxDrop", body)
+		end
+	elseif kind == "Opened" then
+		if body then
+			SoundController.playAt("Delivery", "TapeRip", body)
+		end
+		local model = if typeof(box) == "Instance" and (box :: Instance):IsA("Model") then box :: Model else nil
+		if model then
+			animateOpen(model)
+		end
+		local parts = if type(details.parts) == "table" then details.parts else {}
+		for i, entry in parts do
+			if type(entry) ~= "table" or type(entry.partId) ~= "string" or type(entry.condition) ~= "string" then
+				continue
+			end
+			local def = PartCatalog.get(entry.partId)
+			if model and i <= MAX_POPS then
+				task.delay((i - 1) * POP_STAGGER, popPart, model, entry.partId, entry.condition, i)
+			end
+			if def and type(entry.listed) == "string" and entry.listed ~= entry.condition then
+				local listedRank = table.find(CONDITION_ORDER, entry.listed) or 0
+				local trueRank = table.find(CONDITION_ORDER, entry.condition) or 0
+				if trueRank < listedRank then
+					ToastController.show(`Not as described: {PartCatalog.displayName(def)} is {entry.condition}, not {entry.listed}.`, "Warning")
+				else
+					ToastController.show(`Lucky! {PartCatalog.displayName(def)} is better than listed: {entry.condition}.`, "Success")
+				end
+			end
+		end
+		local title = if type(details.title) == "string" then details.title else "the box"
+		local count = #parts
+		ToastController.show(if count == 1 then `Unboxed {title}.` else `Unboxed {title}: {count} parts.`, "Success")
+		SoundController.playUi("Success")
+	elseif kind == "Trashed" then
+		SoundController.play("Delivery", "Trash")
+	elseif kind == "Refused" then
+		SoundController.playUi("Error")
+		if type(details.message) == "string" then
+			ToastController.show(details.message, "Warning")
+		end
+	end
+end
+
+-- Lifecycle -----------------------------------------------------------------------------
+
+function DeliveryController.init()
+	Net.event("Delivery").OnClientEvent:Connect(onEvent)
+	player:GetAttributeChangedSignal("Carrying"):Connect(refreshAll)
+
+	task.spawn(function()
+		local plots = Workspace:WaitForChild(Config.Plots.FolderName, 30)
+		if not plots then
+			return
+		end
+		plotsFolder = plots
+		plots.DescendantAdded:Connect(function(descendant: Instance)
+			if descendant:IsA("ProximityPrompt") then
+				refreshPrompt(descendant)
+			elseif descendant:IsA("Model") and descendant:GetAttribute("OrderId") ~= nil then
+				watchBox(descendant)
+			end
+		end)
+		for _, plot in plots:GetChildren() do
+			plot:GetAttributeChangedSignal("OwnerUserId"):Connect(refreshAll)
+		end
+		for _, descendant in plots:GetDescendants() do
+			if descendant:IsA("Model") and descendant:GetAttribute("OrderId") ~= nil then
+				watchBox(descendant)
+			end
+		end
+		refreshAll()
+	end)
+end
+
+return DeliveryController

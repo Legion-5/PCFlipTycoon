@@ -1,5 +1,54 @@
 # Changelog
 
+## 2026-12-20 · M4 delivery and boxes (Partner, macOS)
+**Studio** (new instances only)
+- `ReplicatedStorage.Assets.Boxes`: `Small`, `Medium` and `Large` cardboard boxes (body, two hinged flaps with `Hinge` attachments, tape, a "KerbSide" shipping label).
+- Bedroom template: `Bench.Top.BoxSpot` and `Structure.Floor.BoxFloorSpot` attachments, a `Bench.BoxDropAnchor` part with the "Put box down" prompt, and the trash can moved 3 studs left so it doesn't overlap the box spots by the door.
+
+**Shared**
+- `Config.Delivery` (door spots and stacking, carry speed 70 %, carry offset, prompt range, $2 trash refund, flap and pop timings). New `Delivery` remote (server → client). Types `BoxState`, `DeliveryEventKind`.
+
+**Server**
+- `DeliveryService`:
+  - When an order's timer ends, a box of the right size appears on the next free spot inside the door (6 spots, then it stacks).
+  - Prompts on the box: **Pick up** at the door; **Open box** (E) and **Pick up** (F) on the bench; **Trash (+$2)** when empty. The server checks the plot owner on every prompt.
+  - Carrying: one box at a time, welded in front of the character. The player gets the `Carrying` attribute and sprint is blocked.
+  - **Put box down** at the workbench: small and medium boxes go on the bench, large ones on the floor beside it. One box at the bench at a time.
+  - Opening puts every part into the inventory with its **true condition shown** (faults stay hidden) and marks the order Opened.
+  - Trashing pays $2 and deletes the order.
+  - Dying or respawning while carrying sends the box back to the door.
+  - Rejoining: delivered boxes are back at the door, boxes left open are gone, and orders that arrived while you were away are delivered with an "N parcels arrived while you were away" toast.
+- `MarketService`: the parcel limit (10) and the inventory room check now count boxes still waiting to be opened.
+- `DebugHook`: `arriveAll`, `boxAction(action, orderId)`, `boxes`.
+
+**Client**
+- `DeliveryController`:
+  - Box prompts show only on your own plot, and "Put box down" only while you carry a box.
+  - Sounds: doorbell (3D at the door bell) with a "Ding-dong! Parcel at the door" toast, pick-up, drop, tape rip, trash.
+  - Opening animation: flaps swing open and the tape vanishes, for everyone watching. The owner also sees the parts pop out as coloured blocks with name and condition.
+  - Toasts: "Unboxed …", "Not as described: X is Poor, not Good." when a part is worse than listed, and "Lucky! …" when it's better.
+- `MovementController`: 70 % walk speed while carrying.
+- `SoundController.playAt`: 3D sounds that use the SFX volume.
+
+**Self-test (Studio MCP playtest, your real save)**
+- On join, the 3 orders from your M3 playtest arrived as "away" deliveries. I bought 2 cheap parts ($3, left as boxes for you), and `arriveAll` delivered them with the doorbell. 5 boxes sat on the door spots without overlapping.
+- Real **E** prompt on your junk PC box (Large): carried, walk speed 11.2 (70 %), sprint blocked. **E** on "Put box down" at the bench: placed on the floor spot, walk speed back to 16. The bench prompt was hidden on the other 5 plots.
+- **E** to open: tape rip, flaps opened, parts popped. Toasts: "Unboxed Flow M PC (Quad X-450): 5 parts." and one better-than-listed CPU. The 5 parts are in the inventory, revealed, faults hidden.
+- **E** to trash: +$2 (15 → 17); the box and its order were removed.
+- Debug actions: picking up a second box → "Your hands are full"; putting a second box on a busy bench → refused; dying while carrying → the box went back to the door and `Carrying` cleared.
+- Stopped and replayed: the 4 remaining boxes came back at the door, cash $17, 5 parts in the inventory.
+- Unit tests 65/65. Output: no errors or warnings from our scripts.
+
+**How to playtest M4**
+1. Rojo connected, Play. You start with 4 boxes inside your door (from your earlier test buys).
+2. Walk to a box and press **E** (gamepad X) to pick it up. You walk slower and can't sprint.
+3. Go to the workbench (right side of the room): a **Put box down** prompt appears. Press E. Small boxes go on the bench; the big junk-PC box goes on the floor beside it.
+4. Press **E** to open it. Expect a tape rip, the flaps swing open, the parts float up with their names, and an "Unboxed …" toast. Parts sold worse than described show a yellow "Not as described" toast.
+5. Press **E** again to trash the empty box: +$2 with a cash sound.
+6. Try to pick up a second box while carrying one ("Your hands are full"), and to put a box on a bench that already has one.
+7. Buy something cheap on the PC and wait 20–45 s near the door: doorbell and "Ding-dong!" toast, and a new box appears.
+8. Stop and Play again: unopened boxes are back by the door.
+
 ## 2026-12-20 · M3 in-game PC and KerbSide marketplace (Partner, macOS)
 **Studio** (new instances only)
 - `ReplicatedStorage.Assets.Templates.Bedroom` (104 parts, GDD palette): walls with a door and window, carpet, rug, bed, wardrobe, desk with a beige CRT monitor (`Desk.Monitor.Screen` with a SurfaceGui), keyboard, lamp, old tower, chair, workbench with an open build case and a `CaseMount` attachment (M5), trash can (M4), doorbell, and an invisible `Door.DeliveryPoint` (M4). `Desk.PromptAnchor` holds the "Use PC" ProximityPrompt; `Desk.CameraPoint` is where the camera goes.

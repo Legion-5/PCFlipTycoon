@@ -9,7 +9,10 @@
 
 ## Game / Studio settings
 - **Server command bar / MCP can't reach the playtest server while collaborators are in the live session** ("Another user is already debugging the Server DataModel"; MCP: "Target is not reachable"). Run debug commands when you're alone in the place, or restart the playtest after they leave.
-- **Bought parts don't arrive yet (M3).** Purchases are charged and saved as pending orders in the profile, but boxes, the doorbell and opening come in M4, which delivers any orders already saved.
+- **No carry animation yet.** The box is welded in front of the character but the arms stay down. A carry animation has to be uploaded under the group (ASSETS.md).
+- **No inventory screen yet.** Unboxed parts are in the inventory but only show in toasts and the pop effect until M5's build tray.
+- **Junk PCs unbox as loose parts.** The tutorial (GDD 5.10) wants the junk PC to land on the bench as a build. M5 should decide whether opening a Large box places the machine straight onto the bench.
+- **Box positions aren't saved.** On rejoin every unopened box is back at the door, and a box left opened (empty) is gone.
 - **The bedroom template lives in the place, not in git.** `ReplicatedStorage.Assets.Templates.Bedroom` was built through the Studio MCP. Save/publish the place (File → Save to Roblox) so the other collaborator and live servers have it. If it's missing, plots stay empty and the output warns.
 - **Marketplace feeds are per player and not saved.** A rejoin rolls a new feed. That's intended: listings are short-lived, and orders are saved.
 - **Studio MCP clicks:** `user_mouse_input` x/y are GUI coordinates (without the 58 px top-bar inset that screenshots include), and clicking by `instance_path` can miss inside the PC desktop (a ScreenGui that ignores the inset). Work out points from `AbsolutePosition` instead.

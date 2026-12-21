@@ -168,9 +168,15 @@ export type Order = {
 	price: number,
 	orderedAt: number,
 	arriveAt: number,
-	status: string, -- "Pending" | "Delivered" | "Opened"
+	status: string, -- "Pending" | "Delivered" (box exists) | "Opened" (empty box, parts in inventory)
 	boxType: string, -- "Small" | "Medium" | "Large"
 }
+
+-- Where a box is (attribute "State" on the box model).
+export type BoxState = "Door" | "Carried" | "Bench" | "Empty"
+
+-- Server -> owner client notifications about their parcels.
+export type DeliveryEventKind = "Arrived" | "PickedUp" | "PutDown" | "Opened" | "Trashed" | "Refused"
 
 export type PlayerListing = {
 	uid: string,

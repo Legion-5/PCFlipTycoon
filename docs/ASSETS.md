@@ -50,6 +50,13 @@ Optional later: per-tier tints (via `ImageColor3`, no extra assets).
 | KerbOS wallpaper / logo | M3 (placeholder in) | big faint "KerbOS" text on teal; a small pixel logo would do |
 | Monitor idle screen | M3 (placeholder in) | SurfaceGui text "KerbOS / press any key" on the desk CRT |
 
+## Animation and 3D (M4)
+| Asset | Used for | Placeholder now | Source plan | Status |
+|---|---|---|---|---|
+| Carry animation (R15, arms forward holding a box, loop) | carrying boxes (M4) | none: arms at the sides | Creator Store free animation, or a short custom one uploaded under the group | needed |
+| Cardboard boxes S / M / L | parcels (M4) | Parts in `Assets.Boxes` (body, flaps, tape, label) | keep Parts; maybe a cardboard texture (Creator Store) | placeholder |
+| Unboxed part pop | opening a box (M4) | coloured block + name label | real part models from `Assets.Parts` (M5) | placeholder |
+
 ## Audio (M1, all free Creator Store, in `src/shared/SoundConfig.luau`)
 Every sound is currently a free Creator Store sound. Community uploads (marked in SoundConfig) need the owner's listen-check before release. No generation planned unless a sound can't be found for free.
 
@@ -61,7 +68,7 @@ Every sound is currently a free Creator Store sound. Community uploads (marked i
 | UI.Success / LevelUp | placeholder (community) | check |
 | UI.Cash | final (ProSoundEffects) | |
 | PC.* | chosen | M3 uses PowerButton (open/close PC), HardDrive and Startup (first boot); the rest from M6. Fan, HardDrive and ShortCircuit are community uploads |
-| Delivery.* | chosen | used from M4; TapeRip is community |
+| Delivery.* | in use (M4) | Doorbell (3D at the door bell), BoxPickUp, BoxDrop, TapeRip (community, check), Trash |
 | Build.* | chosen | used from M5 |
 | Phone.Vibrate | chosen (community) | used from M9 |
 | Music.Bedroom / Garage | final (APM) | Garage used from M9 |

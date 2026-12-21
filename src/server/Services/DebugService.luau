@@ -16,6 +16,7 @@ local WalletService = require(script.Parent.WalletService)
 local PlotService = require(script.Parent.PlotService)
 local InventoryService = require(script.Parent.InventoryService)
 local MarketService = require(script.Parent.MarketService)
+local DeliveryService = require(script.Parent.DeliveryService)
 local PlayerStateService = require(script.Parent.PlayerStateService)
 local NetServer = require(script.Parent.Parent.Util.NetServer)
 
@@ -111,6 +112,17 @@ local commands: { [string]: Command } = {
 			table.clear(data.orders)
 		end
 		return data ~= nil
+	end,
+	-- Delivery (M4) ------------------------------------------------------------
+	arriveAll = function(player: Player): number
+		return DeliveryService.debugArriveAll(player)
+	end,
+	-- boxAction(action, orderId): "pickUp" | "place" | "open" | "trash"
+	boxAction = function(player: Player, action: string, orderId: string): string?
+		return DeliveryService.debugAction(player, action, orderId)
+	end,
+	boxes = function(player: Player): { [string]: any }
+		return DeliveryService.debugState(player)
 	end,
 	-- Sets XP directly (to test level-gated listings), then rebuilds the feed.
 	setXp = function(player: Player, xp: number): boolean

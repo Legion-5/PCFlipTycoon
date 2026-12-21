@@ -100,11 +100,16 @@ local function isFrozen(): boolean
 	return next(freezers) ~= nil
 end
 
+-- The server sets the "Carrying" attribute while the player holds a box.
+local function speedMultiplier(): number
+	return if player:GetAttribute("Carrying") == true then Config.Delivery.CarrySpeedMultiplier else 1
+end
+
 local function targetSpeed(sprint: boolean): number
 	if isFrozen() then
 		return 0
 	end
-	return if sprint then Movement.SprintSpeed else Movement.WalkSpeed
+	return (if sprint then Movement.SprintSpeed else Movement.WalkSpeed) * speedMultiplier()
 end
 
 -- Works out whether we should be sprinting now and tweens to it.
@@ -239,7 +244,7 @@ local function onCharacterAdded(character: Model)
 	end
 	humanoid = h
 	savedJump = nil
-	h.WalkSpeed = Movement.WalkSpeed
+	h.WalkSpeed = targetSpeed(false)
 	if isFrozen() then
 		applyFreeze()
 	end
@@ -383,6 +388,12 @@ function MovementController.start()
 	holdAction.StateChanged:Connect(apply)
 	toggleAction.Pressed:Connect(onToggle)
 	player:GetAttributeChangedSignal(Movement.ServerBlockAttribute):Connect(apply)
+	player:GetAttributeChangedSignal("Carrying"):Connect(function()
+		local h = humanoid
+		if h and not isFrozen() then
+			TweenUtil.play(h, speedInfo(), { WalkSpeed = targetSpeed(sprinting) })
+		end
+	end)
 	player.CharacterAdded:Connect(onCharacterAdded)
 	if player.Character then
 		task.spawn(onCharacterAdded, player.Character)

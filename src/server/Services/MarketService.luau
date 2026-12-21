@@ -202,7 +202,7 @@ end
 local function pendingItemCount(data: Types.ProfileData): number
 	local n = 0
 	for _, order in data.orders do
-		if order.status == "Pending" then
+		if order.status ~= "Opened" then -- on the way or still boxed
 			n += #order.items
 		end
 	end
@@ -212,7 +212,7 @@ end
 local function pendingOrderCount(data: Types.ProfileData): number
 	local n = 0
 	for _, order in data.orders do
-		if order.status == "Pending" then
+		if order.status ~= "Opened" then -- parcels on the way or at the door
 			n += 1
 		end
 	end
@@ -246,7 +246,7 @@ local function buy(player: Player, listingId: string): Types.BuyResult
 		return fail("Use the PC in your own bedroom to buy.")
 	end
 	if pendingOrderCount(data) >= Market.MaxPendingOrders then
-		return fail("Too many parcels on the way. Wait for some to arrive.")
+		return fail("Too many parcels. Open the ones you have first.")
 	end
 	if InventoryService.count(player) + pendingItemCount(data) + #listing.items > Config.Inventory.MaxItems then
 		return fail("You have no room for more parts.")
