@@ -25,6 +25,7 @@ local PILL_HEIGHT = Theme.TouchTarget
 
 local cashLabel: TextLabel
 local cashPill: Frame
+local floatLayer: Frame
 local levelLabel: TextLabel
 local xpFill: Frame
 local xpText: TextLabel
@@ -69,19 +70,28 @@ local function badge(text: string, color: Color3, textColor: Color3): Frame
 	})
 end
 
+-- The floating "+$2" lives in its own layer over the top-left group, outside
+-- the pills' list layout, so it never stretches the cash pill. Its width
+-- follows its text.
+local FLOAT_X = 60 -- design units from the left of the cash pill
+local FLOAT_RISE = 30
+
 local function floatDelta(delta: number)
 	local text = Components.label({
+		name = "CashFloat",
 		text = Format.signedMoney(delta),
-		size = UDim2.fromOffset(160, 30),
-		position = UDim2.new(0, 60, 1, 4),
+		size = UDim2.fromOffset(0, 30),
+		position = UDim2.fromOffset(FLOAT_X, PILL_HEIGHT + 4),
 		font = Theme.Fonts.Heavy,
 		textSize = Theme.TextSize.Label,
 		color = if delta >= 0 then Colors.Success else Colors.Danger,
+		autoX = true,
 	})
+	text.TextTruncate = Enum.TextTruncate.None
 	text.TextTransparency = 0
-	text.Parent = cashPill
+	text.Parent = floatLayer
 	local tween = TweenUtil.play(text, TweenInfo.new(1.1, Enum.EasingStyle.Quint), {
-		Position = UDim2.new(0, 60, 1, 34),
+		Position = UDim2.fromOffset(FLOAT_X, PILL_HEIGHT + 4 + FLOAT_RISE),
 		TextTransparency = 1,
 	})
 	tween.Completed:Once(function()
@@ -153,6 +163,17 @@ function HudController.init()
 	}, { Components.list(Enum.FillDirection.Horizontal, Theme.Spacing.M) })
 	UIController.scaled(left)
 	table.insert(worldGroups, left)
+
+	-- Same position and scale as the top-left group, but no layout.
+	floatLayer = Components.make("Frame", {
+		Name = "CashFloats",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromOffset(0, 0),
+		Position = UDim2.fromOffset(16, 12),
+		Parent = hud,
+	})
+	UIController.scaled(floatLayer)
+	table.insert(worldGroups, floatLayer)
 
 	cashPill = pill("Cash", 1)
 	cashPill.Parent = left
