@@ -114,6 +114,40 @@ local commands: { [string]: Command } = {
 		return data ~= nil
 	end,
 	-- Delivery (M4) ------------------------------------------------------------
+	-- giveBoxes(count?, partId?) -> creates free test orders (random unlocked
+	-- parts unless partId is given) that arrive at the door within a second.
+	giveBoxes = function(player: Player, count: number?, partId: string?): number
+		local data = DataService.getData(player)
+		if not data then
+			return 0
+		end
+		local pool = {}
+		for _, def in PartCatalog.all() do
+			if def.tier <= 2 then
+				table.insert(pool, def)
+			end
+		end
+		local n = math.clamp(math.floor(count or 1), 1, 6)
+		for _ = 1, n do
+			local def = if partId then PartCatalog.get(partId) else pool[math.random(1, #pool)]
+			if not def then
+				warn(`[Debug] giveBoxes: unknown part {partId}`)
+				return 0
+			end
+			table.insert(data.orders, {
+				id = game:GetService("HttpService"):GenerateGUID(false):gsub("-", ""),
+				listingId = "debug",
+				title = PartCatalog.displayName(def),
+				items = { { partId = def.id, condition = "Good", trueCondition = "Good", faults = {} } },
+				price = 0,
+				orderedAt = os.time(),
+				arriveAt = os.time(),
+				status = "Pending",
+				boxType = if def.category == "Case" then "Medium" else "Small",
+			})
+		end
+		return n
+	end,
 	arriveAll = function(player: Player): number
 		return DeliveryService.debugArriveAll(player)
 	end,
