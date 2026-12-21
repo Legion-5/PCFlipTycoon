@@ -20,7 +20,7 @@ The game itself lives in a Roblox group's Team Create place. The code lives in t
 | Rojo connected by | Partner (macOS), 2026-12-21 |
 | Done and tested | M1–M4 and M5.1–5.2 owner tested. M5.3–M8 built. M8 and KerbSide updates passed 138/138 in fresh Play. Schema 2 repairs old Mint purchases. Desktop tutorial through pickup, rejoin, Jobs and mobile Skip checked. Review fixes (tutorial ending early, false WRONG labels) passed 139/139. |
 | In progress | **M12 phase 2, player animations (paused mid-step, see "Phase 2 notes" below).** 6 animations generated and owned by the group; IDs in `src/shared/AnimationConfig.luau`. Next: build the Animation Graph in Studio from code, owner publishes it, then wire it in. Nothing animates in game yet. |
-| Next step | High effort. Follow "Phase 2 notes" below. |
+| Next step | High effort. **Read `CODEX_HANDOFF.md` first** (full state and steps for phase 2), then the "Phase 2 notes" below. |
 | Open items | Decide whether KerbSide should always stock a junk PC (docs/CHANGELOG.md). Verify full touch and controller playthroughs and higher-tier fit. Third contributor can take the Blender update in docs/PLAN.md when available. |
 
 ---

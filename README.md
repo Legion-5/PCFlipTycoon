@@ -10,6 +10,7 @@ A Roblox tycoon about buying used PC parts, building PCs and flipping them (earl
 |---|---|
 | `README.md` (this file) | Where the project stands, at a glance |
 | `HANDOVER.md` | Who's working, setup on Windows/macOS, start and end of session steps |
+| `CODEX_HANDOFF.md` | Where M12 phase 2 (player animations) stands and exactly what to do next |
 | `AGENTS.md` and `CLAUDE.md` | Project briefs for Codex and Claude |
 | `docs/PLAN.md` | Milestones and the details of each |
 | `docs/CHANGELOG.md` | What changed, how it was tested, and how to playtest it |
