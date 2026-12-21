@@ -69,6 +69,7 @@ export type PartInstance = {
 	cableManaged: boolean,
 	sourceListingId: string?,
 	acquiredAt: number, -- os.time()
+	testedOk: boolean?, -- was in a PC that passed Power On
 }
 
 -- What the client may see of a PartInstance. Never includes hidden faults or
@@ -230,25 +231,96 @@ export type BoxState = "Door" | "Carried" | "Bench" | "Empty"
 -- Server -> owner client notifications about their parcels.
 export type DeliveryEventKind = "Arrived" | "PickedUp" | "PutDown" | "Opened" | "Trashed" | "Refused"
 
+-- Selling (M7) -----------------------------------------------------------------
+
+export type ListingState = "Listed" | "Stored" | "Sold" -- Sold = the buyer is on the way
+export type TestedLabel = "Passed" | "Untested" | "Faulty"
+
+-- Something the player has put up for sale (saved). It holds the item itself:
+-- a finished PC taken off the bench, or a loose part out of the inventory.
 export type PlayerListing = {
 	uid: string,
-	itemUid: string,
+	title: string,
+	build: Build?,
+	part: PartInstance?,
 	askPrice: number,
-	marketAtList: number,
-	state: string,
-	listedAt: number,
+	estimate: number, -- market estimate shown when it was listed
+	declaredFaulty: boolean,
+	state: ListingState,
+	secondsLeft: number, -- play time before it's stored
+	spot: number, -- place in the sale corner
+	nextOfferIn: number, -- seconds
+	sale: { price: number, scam: boolean, buyerType: string, buyerName: string }?,
 }
 
+export type ChatLine = { from: "Buyer" | "You" | "Info", text: string }
+
+-- A buyer's chat (saved while open). Server only: the client sees OfferView.
 export type Offer = {
 	id: string,
 	listingUid: string,
+	title: string,
 	buyerType: string,
-	patience: number,
+	buyerName: string,
 	price: number,
-	state: string,
+	limit: number, -- hidden
+	patience: number, -- hidden
+	state: "Open" | "Closed",
 	sentAt: number,
 	expiresAt: number,
+	quickUntil: number?, -- answer before this for a bonus
+	lines: { ChatLine },
 }
+
+export type PlayerListingView = {
+	uid: string,
+	title: string,
+	category: ListingCategory,
+	askPrice: number,
+	estimate: number,
+	tested: TestedLabel,
+	score: number?, -- benchmark of a PC that passed
+	state: ListingState,
+	secondsLeft: number,
+	offers: number, -- open ones
+}
+
+export type OfferView = {
+	id: string,
+	listingUid: string,
+	title: string,
+	buyerName: string,
+	price: number,
+	askPrice: number,
+	estimate: number,
+	open: boolean,
+	sentAt: number,
+	expiresAt: number,
+	quickUntil: number?,
+	lines: { ChatLine },
+}
+
+export type SellingSnapshot = {
+	listings: { PlayerListingView },
+	offers: { OfferView }, -- newest first
+	slots: number,
+	benchFree: boolean,
+	serverNow: number,
+}
+
+-- Something the player could list right now.
+export type SellableView = {
+	uid: string, -- "bench" for the finished PC on the workbench
+	title: string,
+	category: ListingCategory,
+	condition: Condition?, -- parts only
+	tested: TestedLabel,
+	score: number?,
+	estimate: number,
+	estimateFaulty: number, -- if declared faulty
+}
+
+export type SellingResult = { ok: boolean, message: string }
 
 export type ProfileData = {
 	schema: number,

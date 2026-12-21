@@ -131,21 +131,8 @@ local function mountCFrame(bench: Model): CFrame?
 	return if mount and mount:IsA("Attachment") then mount.WorldCFrame else nil
 end
 
--- Rebuilds the PC model on the player's bench from their saved build.
-local function render(player: Player)
-	local bench = benchOf(player)
-	local build = getBuild(player)
-	if not bench or not build then
-		return
-	end
-	local old = bench:FindFirstChild(MODEL_NAME)
-	if old then
-		old:Destroy()
-	end
-	local mount = mountCFrame(bench)
-	if not mount or #build.parts == 0 then
-		return
-	end
+-- The PC's 3D model, standing on `mount` (its open side faces mount's -Z).
+function BuildService.assemble(build: Build, mount: CFrame): Model
 	local view = viewOf(build)
 	local holder = Instance.new("Model")
 	holder.Name = MODEL_NAME
@@ -165,7 +152,25 @@ local function render(player: Player)
 			model.Parent = holder
 		end
 	end
-	holder.Parent = bench
+	holder.WorldPivot = mount
+	return holder
+end
+
+-- Rebuilds the PC model on the player's bench from their saved build.
+local function render(player: Player)
+	local bench = benchOf(player)
+	local build = getBuild(player)
+	if not bench or not build then
+		return
+	end
+	local old = bench:FindFirstChild(MODEL_NAME)
+	if old then
+		old:Destroy()
+	end
+	local mount = mountCFrame(bench)
+	if mount and #build.parts > 0 then
+		BuildService.assemble(build, mount).Parent = bench
+	end
 end
 
 -- Session ---------------------------------------------------------------------
@@ -553,8 +558,55 @@ function BuildService.recordTest(player: Player, outcome: Types.TestOutcome, sco
 	end
 	build.lastTestOutcome = outcome
 	build.lastTestScore = score
+	if outcome == "Pass" then
+		for _, part in build.parts do
+			part.testedOk = true -- shown when the part is sold on its own
+		end
+	end
 	DataService.requestSave(player)
 	NetServer.fire("BuildState", player, "Changed", snapshot(build), { tested = true })
+end
+
+-- Selling (ListingService) -----------------------------------------------------------
+
+-- The finished PC on the bench (panel closed), or nil.
+function BuildService.getFinished(player: Player): Build?
+	local build = getBuild(player)
+	return if build and build.panelClosed and #build.parts > 0 then build else nil
+end
+
+-- Takes the finished PC off the bench, leaving it free for the next one.
+function BuildService.takeFinished(player: Player): Build?
+	local data = DataService.getData(player)
+	local build = BuildService.getFinished(player)
+	local index = data and build and table.find(data.builds, build)
+	if not data or not build or not index then
+		return nil
+	end
+	exit(player, true)
+	BuildService.Changed:Fire(player) -- switches it off
+	table.remove(data.builds, index)
+	build.id = HttpService:GenerateGUID(false)
+	build.benchId = ""
+	build.poweredOn = false
+	render(player)
+	return build
+end
+
+-- Puts a PC taken off the bench back on it. False when the bench is in use.
+function BuildService.putBack(player: Player, build: Build): boolean
+	local data = DataService.getData(player)
+	local current = getBuild(player)
+	local index = data and current and table.find(data.builds, current)
+	if not data or not current or not index or #current.parts > 0 then
+		return false
+	end
+	build.id = B.BenchId
+	build.benchId = B.BenchId
+	data.builds[index] = build
+	render(player)
+	DataService.requestSave(player)
+	return true
 end
 
 -- Lifecycle -----------------------------------------------------------------------

@@ -122,40 +122,40 @@ A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds
 - Stage 2: the part-tester bench tests one part's health before installing.
 
 ### 5.6 Listings (selling)
-- **My Listings** app: PCs and parts you are selling. Each listing: title (auto), tested status, market estimate, your asking price, offers count.
-- **Asking price slider:** from 40 % to 200 % of market. Market is marked on the slider with a tick and label ("Market $112"). Price above 110 % of market shows a warning label "Few buyers at this price".
+- **My Listings** app: what's for sale (price, offers, time left) and **Sell something**: the finished PC on the bench (panel closed) or any loose part.
+- **Listing takes the item.** A PC leaves the bench, so the next build can start; a part leaves the inventory (shown as a small box). It stands in the **sale corner** by the door with a price tag. 4 spots.
+- **Tested status:** *Tested* (passed Power On; sold parts count too if they were in a PC that passed), *Untested*, or *Faulty* (failed its test, or the player ticks "Sell as faulty"). Faulty is worth 30 % less but is honest. The market estimate never hints at a fault the player doesn't know about.
+- **Asking price slider:** from 40 % to 200 % of the market estimate, with a green tick at the market price. Above 110 % the app warns "Few buyers at this price". Each item has its own fixed market noise (± 10 %).
 - Listing slots: **2** in Stage 1; upgrades add more in Stage 2 (5 → 8 → 12).
-- A listing stays active for **8 minutes** of play or until sold, then expires to the "Stored" state (can relist free).
+- A listing stays up for **8 minutes** of play. Then (or when taken down) a PC is **stored** in the sale corner, free to relist or put back on an empty bench; a part goes back to the inventory.
 
 ### 5.7 Offers and negotiation
-- Offers arrive via timers. Base interval per listing: 25–60 s. Price multiplier: `interval × (1 + max(0, ask/market − 1) × 2.5)`. Pricing at 150 % market roughly doubles the wait.
-- Offer chance per tick scales down above market and up at or below market.
-- **Buyer types** (hidden patience 0–100 per buyer):
+- Base interval per listing: 25–60 s. Above market: `interval × (1 + (ask/market − 1) × 2.5)`. Below market: `× ask/market`, at least 0.6. Each star above 3 speeds it up by 5 %. At most 3 open offers per listing; an offer waits 3 minutes.
+- Asking above (below) market also moves offers up (down) by a quarter of the difference, at most 10 %. Only collectors offer more than the asking price.
+- **Buyer types.** The type, the limit and the patience (0–100) stay on the server.
 
-| Type | Offer vs market | Behaviour | Share of offers |
-|---|---|---|---|
-| Lowballer | 60–75 % | Starts far low; counters with small moves | 25 % |
-| Fair | 85–100 % | Reasonable; accepts near-market counters | 35 % |
-| Impatient | 80–95 % | Times out after 45 s; accept fast for a bonus | 15 % |
-| Collector | 110–130 % of market (score ≥ 600 only) | Rare, buys high-score builds | 5 % |
-| Scammer | Near market | Asks you to ship first and pay after. Accepting = PC lost, no money, rating −1★ | 20 % |
+| Type | Opening offer vs value | Hidden limit | Behaviour | Share of offers |
+|---|---|---|---|---|
+| Lowballer | 60–75 % | 78–90 % | Starts far low | 25 % |
+| Fair | 85–100 % | 100–112 % | Reasonable | 35 % |
+| Impatient | 80–95 % | 95–105 % | Leaves after 45 s, little patience; +5 % if accepted within 15 s | 15 % |
+| Collector | 110–130 % | 130–145 % | Rare, only PCs with score ≥ 600 | 5 % |
+| Scammer | 95–105 % | none | Agrees to any price. Always wants it shipped first. Accepting = item lost, no money | 20 %, only after the first sale |
 
-- **Actions:** Accept (instant), Counter (enter a number; buyer answers accept / counter-back / walk away), Decline.
-- **Counter logic:** each buyer has a hidden floor = market × floor ratio (Lowballer 0.70, Fair 0.88, Impatient 0.85, Collector 1.00). If the counter ≥ floor, the buyer accepts with probability `patience/100`. Otherwise they counter back halfway toward your price, and patience drops 15–25 points. Patience ≤ 0 → walk away.
-- **Scammer tell:** the message says "ship first, pay on arrival". The game teaches: toast on decline ("Good call. Scammers ask you to ship first.") and a one-time tutorial tip.
-- **Accepting:** the buyer walks to the front door, carries the PC away (see 5.8), cash popup, cha-ching, reputation update.
+- **Actions** in **Messages**: Accept, Ask for more (counter), Decline.
+- **Counter:** between the offer and the asking price. Within the buyer's limit it's accepted with a chance equal to their patience. Otherwise they come back halfway (never above the limit) and lose 15–25 patience, 20 more for a greedy counter (over 125 % of the limit). At 0 they leave.
+- **Scammer lesson:** every scammer line mentions shipping first or paying later. Declining says "Good call"; being scammed explains the trick.
 
 ### 5.8 Pickup and reputation
-- NPC walks in via the front door, picks up the PC (carry anim), exits. Pickup time: 8–15 s.
-- Cash popup: floating "+$". Sell SFX.
+- After a deal the buyer walks in from the street, picks the item up (about 5–6 s) and carries it off. Clients animate it; the server settles the sale at the pickup moment. If the seller leaves first, it's settled at once.
+- Floating "+$" at the sale corner, cha-ching, and the buyer's comment.
 - **Seller Rating** (1–5★, starts at 3.0):
-  - Honest listing (tested, condition as displayed): +0.10 (was +0.05: the garage's 3.5★ would have needed 10 sales, not 6)
-  - Undisclosed fault sold (buyer returns it): −0.25
-  - Scam accepted: −0.4
-  - Fast delivery (< 1 min after accept): +0.02
-  - Collector sale: +0.1
-  - Rating is clamped and shown as stars with half-steps.
-- Your rating affects buyers only: higher rating means slightly more frequent offers (+5 % per star above 3). Misleading marketplace listings depend on the *seller's* rating, not yours.
+  - Sold as described (tested, or declared faulty): +0.10
+  - Untested and fine: no change
+  - Untested and it was faulty: −0.25 (and offers were 30 % lower: buyers notice)
+  - Scammed: −0.40
+  - Collector sale: +0.10 extra
+- Your rating affects buyers only (see 5.7). Misleading marketplace listings depend on the *seller's* rating, not yours.
 
 ### 5.9 Progression
 - **XP sources:** list a PC +5; a sale +round(sale/10); a build completed +15; POST success +10; first-time tutorial steps +10 each; neighbour side job +10.
@@ -360,13 +360,8 @@ export type Listing = {         -- marketplace (world-wide feed) entry
     faultRolled: boolean,
 }
 export type Order = { id: string, listingId: string, arriveAt: number, status: "Pending" | "Delivered" | "Opened", boxType: string }
-export type Offer = {
-    id: string, listingUid: string, buyerType: string,
-    patience: number, price: number, state: "Open" | "Countered" | "Accepted" | "Declined" | "Expired",
-    sentAt: number, expiresAt: number,
-}
 ```
-Listings created by the player are **PlayerListing** (`{ uid, pcUid|partUid, askPrice, marketAtList, offers, state }`).
+Selling uses `PlayerListing` (the item itself: a `Build` or a `PartInstance`, plus price, state `Listed | Stored | Sold`, time left and sale-corner spot) and `Offer` (a buyer's chat with its hidden type, limit and patience). Both are in `src/shared/Types.luau`; clients only get `PlayerListingView` and `OfferView`.
 
 ### 6.9 Profile (saved, schema v1)
 ```lua
@@ -414,8 +409,8 @@ Transaction: `{ t: number, kind: string, amount: number, note: string }`.
 - `MarketService`: feed generation, refresh timer, buy, good-deal takeover, fault rolling.
 - `DeliveryService`: orders, timers, box spawns.
 - `BuildService`: build state, install and remove with rules check, POST and fault symptoms.
-- `ListingService`: player listings, asking price validation.
-- `BuyerService`: offer timers, buyer types, counters, pickup.
+- `ListingService`: player listings, asking price checks, sale corner.
+- `BuyerService`: offers, counters, pickup, rating, offline offers. The rules are in `src/shared/Selling`, shared with `Tests/EconomySim`.
 - `ProgressionService`: XP, levels, unlocks, rating.
 - `TutorialService`, `OfflineService`, `SideJobService`, plus later `GarageService`, `RefurbService`, `JunkService`, `ContractService`.
 
@@ -498,7 +493,7 @@ Key starting values (*tune*):
 | Listing slots (Stage 1) | 2 |
 | Listing lifetime | 8 min |
 | Offer base interval | 25–60 s |
-| Impatient timeout | 45 s |
+| Impatient timeout | 45 s, bonus within 15 s |
 | Neighbour job pay | $55, cooldown 3 min |
 | Trash refund | $2 |
 | PSU headroom | 1.2 |
@@ -618,6 +613,11 @@ Key starting values (*tune*):
 - (M5) A junk PC (large box) opened while the bench is empty goes straight onto the bench as a build with only its missing part to add; otherwise it unboxes as loose parts.
 - (2026-12-20, owner) Levels unlock tiers, not categories. The old gates (case and cooler L2, GPU L3, junk PCs L4) left new players without a case, so no PC could be finished.
 - (2026-12-20) **Built-in graphics:** the cheaper tier 1 CPU of each brand (Duet D7350, Bulk 2-Core 2190) boots without a card; the faster ones (T3-2150, Bulk 2-Core 2290) and all tier 2 CPUs need one. A first PC is cheap and simple, and a graphics card is the first real upgrade. Toastwell brings built-in graphics back from tier 3; Threadbare never does.
+- (M7) Buyers have a hidden **maximum**, not a "floor ratio" as first written: with a floor, asking for more would always have worked.
+- (M7) Sold PCs leave the bench right away and wait in a sale corner, so one bench doesn't block the next build.
+- (M7) "Sell as faulty" lets players get rid of broken things honestly.
+- (M7) No scammers before the first sale, so nobody loses their very first PC.
+- (M7) Open chats end when the player leaves. New offers for the time away are rolled on rejoin (max 3 per listing, 8 in total, 2 hours).
 - (M6) A PC with a `RandomShutdown` fault **always** fails its test. At a 35 % chance per boot, a faulty PC would usually pass, and the player would only learn about it from an angry buyer.
 - (M6) A test counts only if it runs to the end. Powering off, opening the panel or leaving the bench cancels it, and changing any part clears the last result.
 - (M6) The game never names the faulty part. The monitor and the Diagnostics app describe the symptom and which parts to suspect.

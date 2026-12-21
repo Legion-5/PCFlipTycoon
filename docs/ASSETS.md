@@ -62,6 +62,8 @@ Optional later: per-tier tints (via `ImageColor3`, no extra assets).
 |---|---|---|---|---|
 | Carry animation (R15, arms forward holding a box, loop) | carrying boxes (M4) | none: arms at the sides | Creator Store free animation, or a short custom one uploaded under the group | needed |
 | Cardboard boxes S / M / L | parcels (M4) | Parts in `Assets.Boxes` (body, flaps, tape, label) | keep Parts; maybe a cardboard texture (Creator Store) | placeholder |
+| Buyers (5 looks), walk and carry animation | pickup (M7) | default R15 bodies in plain colours (`BuyerService`), Roblox's default walk, no carry pose | free Creator Store clothing/hair; carry animation shared with the player's | placeholder |
+| Sale corner mat and price tags | listings (M7) | a dark mat Part and a text tag, made in code | keep, maybe a small sign | placeholder |
 | Unboxed part pop | opening a box (M4) | coloured block + name label | real part models from `Assets.Parts` (M5) | placeholder |
 
 ## Audio (M1, all free Creator Store, in `src/shared/SoundConfig.luau`)

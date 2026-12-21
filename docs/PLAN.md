@@ -105,7 +105,10 @@ Power On sequence (beep, fans, BIOS screen, benchmark counter), fault symptoms (
 - `PostTest` (pure rules: hidden faults → symptom), `TestService` (server decides the result and when it ends), `TestController` (test monitor), `PoweredPcController` (fans, glow and sound for everyone nearby), `UI/Apps/Diagnostics`, numbers in `Config.Testing`.
 - For M7: `build.lastTestOutcome` / `lastTestScore` are saved on the build and cleared when a part changes. nil means untested. For M8: grant XP from `TestService.Finished` (guard against repeat tests of the same PC).
 
-## M7 · Listings, offers and negotiation — ⬜
+## M7 · Listings, offers and negotiation — 🧪 built, owner playtest pending
+- `Selling` (pure rules), `ListingService`, `BuyerService`, `SellingController`, `BuyerVisitController`, apps My Listings and Messages, numbers in `Config.Offers`, texts in `Config.Buyers`.
+- For M8: grant XP from `ListingService.Listed` and `BuyerService.Sold`; a "While you were away" window can replace the toast in `BuyerService.catchUp`.
+
 My Listings with the asking-price slider and market tick, listing slots and expiry, offer timers by price ratio, five buyer types with hidden patience, Accept / Counter / Decline, scammer lesson, NPC pickup walk, cash popup, rating update, offline offers with caps.
 
 ## M8 · Progression and onboarding — ⬜
@@ -130,7 +133,7 @@ Extra reactions (celebrations, head-scratch, cash and level-up moments, screwdri
 Use the R15 Animator with animation assets listed in `docs/ASSETS.md` (free Creator Store or uploaded under the group; IDs in an `AnimationConfig`, never in scripts). Roblox's `generate_animation` tool in Studio can make placeholders. Follow current Roblox best practice (Animation Graphs, the Avatar Joint Upgrade) and check it before starting. Earlier milestones may add simple versions (e.g. the M4 carry pose); this pass makes them consistent and polished.
 
 ## M13 · Balance simulation — ⬜
-Started early: `Tests/EconomySim` covers the bedroom (Stage 1) with GDD numbers for selling and XP. Still to do: switch it to the real M7/M8 code, add the garage, suppliers and passes. Check that $3,000 revenue by 60–90 min still works at the new prices.
+Started early: `Tests/EconomySim` covers the bedroom (Stage 1) with the real selling rules and GDD numbers for XP. Still to do: switch it to the real M8 code, add the garage, suppliers and passes. Check that $3,000 revenue by 60–90 min still works at the new prices.
 `tools/` or a server-only test module that simulates a typical player using the real `Config` and `Valuation` and prints a timeline. Tune Config until: first purchase < 60 s, first sale ≈ 5 min, a satisfying level curve through the Stage 1 content, no softlock. (Garage 25–35 min and supplier 60–90 min targets apply when U2 and U3 ship.) Also simulate a player who owns the M14 passes (2x Cash, Express Delivery, extra slots) and check that free players are not left far behind.
 
 ## M14 · Monetisation (game passes and developer products) — ⬜

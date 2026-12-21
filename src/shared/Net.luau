@@ -23,6 +23,11 @@ local Definitions: { [string]: RemoteKind } = {
 	ExitBuild = "Event", -- ()
 	PowerAction = "Function", -- (action: "on" | "off") -> PowerResult?
 	GetBuild = "Function", -- () -> BuildSnapshot?
+	GetSelling = "Function", -- () -> SellingSnapshot?
+	GetSellables = "Function", -- () -> { SellableView }?
+	CreateListing = "Function", -- (uid: "bench" | partUid, askPrice, declaredFaulty) -> SellingResult?
+	ListingAction = "Function", -- (action: "unlist" | "relist" | "bench", listingUid, askPrice?) -> SellingResult?
+	OfferAction = "Function", -- (action: "accept" | "decline" | "counter", offerId, amount?) -> SellingResult?
 
 	-- server -> client
 	Toast = "Event", -- (text, kind)
@@ -30,6 +35,9 @@ local Definitions: { [string]: RemoteKind } = {
 	MarketDelta = "Event", -- (added: { ListingView }, removed: { RemovedListing }, nextRefreshAt)
 	BuildState = "Event", -- (kind: BuildEventKind, snapshot: BuildSnapshot?, info: { [string]: any }?)
 	TestFinished = "Event", -- (outcome: TestOutcome, score)
+	SellingState = "Event", -- (snapshot: SellingSnapshot)
+	SaleDone = "Event", -- (info: { amount, title, scam, spot })
+	BuyerPickup = "Event", -- to everyone: (item: Model, plotIndex, spot, variant)
 	Delivery = "Event", -- (kind: DeliveryEventKind, box: Model?, info: { [string]: any }?)
 }
 

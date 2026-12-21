@@ -5,10 +5,12 @@
 -- they are the main way to act (44 px or more after UI scaling).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Theme = require(Shared.Theme)
 local TweenUtil = require(Shared.Util.TweenUtil)
+local Trove = require(Shared.Util.Trove)
 
 local Components = require(script.Parent.Components)
 
@@ -263,6 +265,117 @@ function Retro.rating(rating: number, textSize: number?): TextLabel
 	label.AutomaticSize = Enum.AutomaticSize.X
 	label.Size = UDim2.fromOffset(0, (textSize or Retro.SmallText) + 6)
 	return label
+end
+
+export type SliderOptions = {
+	min: number,
+	max: number,
+	value: number,
+	marker: number?, -- a tick on the track, e.g. the market price
+	markerText: string?,
+	position: UDim2?,
+	onChanged: (number) -> (),
+}
+
+Retro.SliderHeight = 82
+
+-- [-] track [+] for whole numbers, with an optional marked value. The buttons
+-- step by about 1 % of the range, so big prices don't take forever.
+function Retro.slider(options: SliderOptions): Frame
+	local low, high = options.min, math.max(options.min, options.max)
+	local value = math.clamp(options.value, low, high)
+	local step = math.max(1, math.floor((high - low) / 100 + 0.5))
+	local trove = Trove.new()
+	local size = Retro.TouchTarget
+	local frame: Frame = make("Frame", {
+		Name = "Slider",
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, 0, 0, Retro.SliderHeight),
+		Position = options.position or UDim2.new(),
+	})
+	local track: TextButton = make("TextButton", {
+		Name = "Track",
+		Text = "",
+		AutoButtonColor = false,
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, -2 * (size + 16), 0, size),
+		Position = UDim2.new(0.5, 0, 0, 0),
+		AnchorPoint = Vector2.new(0.5, 0),
+		Selectable = false,
+		Parent = frame,
+	})
+	local rail = Retro.field({ Name = "Rail", Size = UDim2.new(1, 0, 0, 12), Position = UDim2.fromScale(0, 0.5), AnchorPoint = Vector2.new(0, 0.5), Parent = track })
+	local function fraction(v: number): number
+		return if high > low then (v - low) / (high - low) else 0
+	end
+	local marker = options.marker
+	if marker and marker >= low and marker <= high then
+		make("Frame", {
+			Name = "Marker",
+			BackgroundColor3 = R.Good,
+			BorderSizePixel = 0,
+			Size = UDim2.fromOffset(4, 34),
+			Position = UDim2.fromScale(fraction(marker), 0.5),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Parent = track,
+		})
+		local text = Retro.label({
+			name = "MarkerText",
+			text = options.markerText or "",
+			size = UDim2.fromOffset(160, 22),
+			position = UDim2.new(fraction(marker), 0, 1, 4),
+			anchor = Vector2.new(0.5, 0),
+			alignX = Enum.TextXAlignment.Center,
+			textSize = Retro.SmallText,
+			color = R.Good,
+		})
+		text.Parent = track
+	end
+	local knob: Frame = make("Frame", { Name = "Knob", BackgroundColor3 = R.WindowFace, BorderSizePixel = 0, Size = UDim2.fromOffset(20, 38), AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 3, Parent = track })
+	Retro.bevel(knob, true)
+
+	local function set(new: number)
+		local rounded = math.clamp(math.floor(new + 0.5), low, high)
+		if rounded ~= value then
+			value = rounded
+			knob.Position = UDim2.fromScale(fraction(value), 0.5)
+			options.onChanged(value)
+		end
+	end
+	knob.Position = UDim2.fromScale(fraction(value), 0.5)
+	local function fromScreen(x: number)
+		local width = track.AbsoluteSize.X
+		if width > 0 then
+			set(low + math.clamp((x - track.AbsolutePosition.X) / width, 0, 1) * (high - low))
+		end
+	end
+	local dragging = false
+	trove:Connect(track.InputBegan, function(input: InputObject)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			fromScreen(input.Position.X)
+		end
+	end)
+	trove:Connect(UserInputService.InputChanged, function(input: InputObject)
+		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+			fromScreen(input.Position.X)
+		end
+	end)
+	trove:Connect(UserInputService.InputEnded, function(input: InputObject)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = false
+		end
+	end)
+	frame.Destroying:Once(function()
+		trove:Clean()
+	end)
+	Retro.button({ name = "Minus", text = "-", size = UDim2.fromOffset(size, size), textSize = 26, onActivated = function()
+		set(value - step)
+	end }).Parent = frame
+	Retro.button({ name = "Plus", text = "+", size = UDim2.fromOffset(size, size), position = UDim2.fromScale(1, 0), anchor = Vector2.new(1, 0), textSize = 26, onActivated = function()
+		set(value + step)
+	end }).Parent = frame
+	return frame
 end
 
 -- A vertical scrolling list with a UIListLayout.

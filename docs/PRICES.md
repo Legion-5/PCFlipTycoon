@@ -91,7 +91,7 @@
 - Asking prices: [500 GB drives](https://www.ebay.com/b/500GB-2-5-Inch-SATA-Computer-Internal-Hard-Disk-Drives/56083/bn_71156543), [600 W PSUs](https://www.ebay.com/shop/evga-600?_nkw=evga+600), [750 W PSUs](https://www.ebay.com/shop/evga-750w-power-supply?_nkw=evga+750w+power+supply), [Hyper 212 EVO](https://www.ebay.com/shop/hyper-212-evo?_nkw=hyper+212+evo), [H100i](https://www.ebay.com/b/Corsair-H100i/131503/bn_7023362919), [1 TB drives and SSDs](https://electronics.alibaba.com/buyingguides/1tb-second-hand-hdd-vs-ssd-what%E2%80%99s-worth-buying-in-2026)
 
 ## Economy check
-`Tests/EconomySim` plays 100 typical new players for an hour. Selling and XP follow the GDD, because M7 and M8 aren't built yet.
+`Tests/EconomySim` plays 100 typical new players for an hour. XP follows the GDD, because M8 isn't built yet. Selling used the GDD's numbers at the time; with the real M7 rules (2026-12-21) the first sale is at 3:06, level 5 at 29:11 and the sixth sale at 27:57.
 
 | | Before | Now | Target |
 |---|---|---|---|

@@ -18,6 +18,8 @@ local InventoryService = require(Services.InventoryService)
 local MarketService = require(Services.MarketService)
 local BuildService = require(Services.BuildService)
 local TestService = require(Services.TestService)
+local ListingService = require(Services.ListingService)
+local BuyerService = require(Services.BuyerService)
 local DeliveryService = require(Services.DeliveryService)
 local DebugService = require(Services.DebugService)
 
@@ -34,6 +36,8 @@ local ORDER: { Service } = {
 	MarketService :: any,
 	BuildService :: any,
 	TestService :: any,
+	ListingService :: any,
+	BuyerService :: any,
 	DeliveryService :: any,
 	DebugService :: any,
 }

@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
+local Config = require(Shared.Config)
 local Types = require(Shared.Types)
 local Progression = require(Shared.Progression)
 
@@ -40,6 +41,17 @@ end
 function PlayerStateService.refresh(player: Player)
 	local data = DataService.getData(player)
 	if data then
+		publish(player, data)
+	end
+end
+
+-- Changes the seller rating, kept within the allowed range.
+function PlayerStateService.addRating(player: Player, change: number)
+	local data = DataService.getData(player)
+	if data then
+		-- Two decimals: many small steps would pile up rounding noise.
+		local rating = math.floor((data.rating + change) * 100 + 0.5) / 100
+		data.rating = math.clamp(rating, Config.Economy.RatingMin, Config.Economy.RatingMax)
 		publish(player, data)
 	end
 end

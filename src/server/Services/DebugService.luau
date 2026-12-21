@@ -19,6 +19,8 @@ local MarketService = require(script.Parent.MarketService)
 local DeliveryService = require(script.Parent.DeliveryService)
 local BuildService = require(script.Parent.BuildService)
 local TestService = require(script.Parent.TestService)
+local ListingService = require(script.Parent.ListingService)
+local BuyerService = require(script.Parent.BuyerService)
 local PlayerStateService = require(script.Parent.PlayerStateService)
 local NetServer = require(script.Parent.Parent.Util.NetServer)
 
@@ -34,6 +36,19 @@ local STARTER_PC = {
 	"sto_stackr_hdd_80",
 	"psu_voltic_350",
 }
+
+local function deepCopy(value: any): any
+	if type(value) ~= "table" then
+		return value
+	end
+	local copy = {}
+	for k, v in value do
+		copy[k] = deepCopy(v)
+	end
+	return copy
+end
+
+local backups: { [Player]: any } = {}
 
 type Command = (player: Player, ...any) -> any
 
@@ -56,6 +71,32 @@ local commands: { [string]: Command } = {
 			dataStoreState = DataService.getDataStoreState(),
 			rejected = NetServer.getRejectedCounts(),
 		}
+	end,
+	-- Playtests use real saves. backup() first, then restore() at the end puts
+	-- everything back and saves it; stop the playtest right after restore().
+	backup = function(player: Player): boolean
+		backups[player] = deepCopy(DataService.getData(player))
+		return backups[player] ~= nil
+	end,
+	restore = function(player: Player): boolean
+		local data: any = DataService.getData(player)
+		local saved = backups[player]
+		if not data or not saved then
+			return false
+		end
+		table.clear(data)
+		for key, value in deepCopy(saved) do
+			data[key] = value
+		end
+		return DataService.debugSaveNow(player)
+	end,
+	-- The whole save as text, and back again (to survive a rejoin test).
+	exportSave = function(player: Player): string
+		return game:GetService("HttpService"):JSONEncode(DataService.getData(player))
+	end,
+	importSave = function(player: Player, json: string): boolean
+		backups[player] = game:GetService("HttpService"):JSONDecode(json)
+		return true
 	end,
 	saveNow = function(player: Player): boolean
 		return DataService.debugSaveNow(player)
@@ -238,6 +279,22 @@ local commands: { [string]: Command } = {
 	-- Presses the power button without sitting; returns the plan.
 	powerOn = function(player: Player): any
 		return TestService.debugPowerOn(player)
+	end,
+	-- Selling (M7) ------------------------------------------------------------------
+	-- list("bench" | partUid, ask?, declaredFaulty?) while at the PC; the price
+	-- defaults to the market estimate.
+	list = function(player: Player, uid: string, ask: number?, declared: boolean?): any
+		return ListingService.debugCreate(player, uid, ask, declared)
+	end,
+	selling = function(player: Player): any
+		return ListingService.debugSnapshot(player)
+	end,
+	-- offer(buyerType?): "Lowballer" | "Fair" | "Impatient" | "Collector" | "Scammer"
+	offer = function(player: Player, buyerType: string?): any
+		return BuyerService.debugOffer(player, buyerType)
+	end,
+	offers = function(player: Player): any
+		return BuyerService.debugOffers(player)
 	end,
 	-- Sets XP directly (to test level-gated listings), then rebuilds the feed.
 	setXp = function(player: Player, xp: number): boolean

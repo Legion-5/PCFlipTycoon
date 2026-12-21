@@ -21,6 +21,7 @@ local Config = {
 	PC = require(script.PC),
 	Delivery = require(script.Delivery),
 	Offers = require(script.Offers),
+	Buyers = require(script.Buyers),
 }
 
 return Config

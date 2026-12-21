@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-21 · M7 Listings, offers and negotiation (Legion, on the Mac)
+- **My Listings:** sell the finished PC on the bench or a loose part. The price slider marks the market estimate and warns when it's too high. Untested things can be sold as faulty, honestly. Take down, reprice, store, relist, or put a PC back on the bench.
+- **Sale corner** by the door: whatever is for sale stands there with a price tag, so the bench is free for the next build.
+- **Messages:** buyers write with offers. Accept, ask for more or decline. Five buyer types with hidden limits and patience; the icon shows unread chats. Scammers want it shipped first and never pay; none show up before the first sale.
+- **Pickup:** the buyer walks in, takes the item and carries it out. Money, "+$", rating and a comment follow. Leaving during a pickup still pays out.
+- **Offline:** listings collect offers while the player is away.
+- The server owns values, limits and results; the client never gets a buyer's type, limit or patience, or a hint about a hidden fault.
+- Debug: `list`, `offer(type?)`, `offers`, `selling`, and `backup` / `restore` / `exportSave` / `importSave` for testing on a real save.
+- **Tested in Studio Play:** 116/116 unit tests, no errors or warnings. Sold a PC through the UI, haggled, got scammed, sold a hidden fault, stored, relisted, refused bad prices and requests, left during a pickup and rejoined. My Listings and Messages checked on desktop and two phone sizes.
+- **Owner playtest**
+  1. Build a PC, test it, then open **My Listings → Sell something** on the desk PC. Set a price and put it up for sale. Look at the sale corner by the door.
+  2. Wait for offers (25–60 s) and open **Messages**. Ask one buyer for more, more than once. Does the haggling feel fair?
+  3. Accept, leave the PC and watch the buyer pick it up.
+  4. After your first sale scammers can write. Can you tell who they are? Try accepting one.
+  5. Sell a loose part, once as it is and once as faulty.
+  6. Leave something for sale, stop playing for a few minutes and rejoin.
+  To skip the wait: `game.ServerScriptService.Server.DebugHook:Invoke("offer", game.Players:GetPlayers()[1].UserId, "Fair")` in the Server command bar.
+
 ## 2026-12-21 · Recognizable part names (Legion, on the Mac)
 - **All 67 parts renamed** after real naming patterns, like T7-3780, RN 975 4GB and Cutlass 4GB DDR3-1600. Brands, specs, prices and part ids are unchanged, so saves carry over.
 - Two approved samples changed because they matched real laptop chips: RN 965 → **RN 975**, D9 385 → **D9 388**.

@@ -18,7 +18,7 @@ A Roblox tycoon about buying used PC parts, building PCs and flipping them (earl
 
 ## Progress
 
-> **M5 and M6 are built and tested in Studio; owner playtests pending.** Test steps are in docs/CHANGELOG.md. Next: M7.
+> **M7 (selling) is built and tested in Studio; owner playtest pending.** Test steps are in docs/CHANGELOG.md. Next: M8.
 
 Last updated: 2026-12-21 by Legion (on the Mac "Legion-Mac")
 
@@ -32,7 +32,7 @@ Last updated: 2026-12-21 by Legion (on the Mac "Legion-Mac")
 | M4 | Delivery and boxes | ✅ Done | Doorbell, carry, open at the bench, trash |
 | M5 | Building and compatibility | 🧪 | Catalog models, guided installs and removals, optional cable management. 77/77 tests passed. |
 | M6 | Testing / POST | 🧪 | Power On, test monitor, 4 symptoms, spinning fans, Diagnostics app. 100/100 tests passed. |
-| M7 | Listings, offers and negotiation | ⬜ | |
+| M7 | Listings, offers and negotiation | 🧪 | Sale corner, price slider, 5 buyer types, haggling, scams, pickup walk, offline offers. 116/116 tests passed. |
 | M8 | Progression and onboarding | ⬜ | |
 | M9 | Garage (Stage 2) | ⬜ | |
 | M10 | Suppliers (Stage 3) | ⬜ | |
@@ -46,6 +46,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done (owner playtest passed) 
 
 Newest first. One line each; details are in `docs/CHANGELOG.md`. Keep about the last 10.
 
+- 2026-12-21 · M7 selling: list PCs and parts, haggle in Messages, spot scammers, buyers pick things up
 - 2026-12-21 · All 67 parts renamed after real naming patterns, with tags and brand colours
 - 2026-12-20 · Real used prices for all 67 parts, finished PCs worth 30 % more, economy simulation and target test (docs/PRICES.md)
 - 2026-12-20 · KerbSide always stocks a working tier 1 part in every category

@@ -143,16 +143,6 @@ end
 
 -- Buying ------------------------------------------------------------------------
 
-local function nearOwnPc(player: Player): boolean
-	local anchor = PlotService.getPcAnchor(player)
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if not anchor or not root or not root:IsA("BasePart") then
-		return false
-	end
-	return (root.Position - anchor.Position).Magnitude <= Config.PC.MaxUseDistance
-end
-
 local function pendingItemCount(data: Types.ProfileData): number
 	local n = 0
 	for _, order in data.orders do
@@ -196,7 +186,7 @@ local function buy(player: Player, listingId: string): Types.BuyResult
 	if not listing then
 		return fail("That listing is gone.")
 	end
-	if not nearOwnPc(player) then
+	if not PlotService.isAtPc(player) then
 		return fail("Use the PC in your own bedroom to buy.")
 	end
 	if pendingOrderCount(data) >= Market.MaxPendingOrders then

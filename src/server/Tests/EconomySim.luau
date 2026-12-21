@@ -1,8 +1,7 @@
 --!strict
 -- Plays the bedroom economy as a typical new player and records the timeline.
--- It uses the real feed, catalog, building rules, Power On rules and values.
--- Selling (M7), XP and the tutorial (M8) aren't built yet, so those follow the
--- GDD (5.6–5.10, Config.Offers). PLAYER holds the assumptions about how fast a
+-- It uses the real feed, catalog, building, Power On and selling rules. XP and
+-- the tutorial (M8) aren't built yet, so those follow the GDD (5.9, 5.10). PLAYER holds the assumptions about how fast a
 -- person plays; everything else comes from Config.
 --
 -- One seed is one player. Print a summary (during Play, Server command bar):
@@ -17,6 +16,7 @@ local PartCatalog = require(Shared.PartCatalog)
 local Compatibility = require(Shared.Compatibility)
 local PostTest = require(Shared.PostTest)
 local Progression = require(Shared.Progression)
+local Selling = require(Shared.Selling)
 local Valuation = require(Shared.Valuation)
 
 local Market = script.Parent.Parent.Market
@@ -376,34 +376,26 @@ function EconomySim.run(seed: number, seconds: number, startCash: number?): Resu
 				table.insert(ram, part.def)
 			end
 		end
-		local score = Valuation.benchmarkScore(cpu, gpu, ram)
-		local value = Valuation.pcValue(priced, { finished = true })
-		-- Offers come in until one is good enough.
+		local goods: Selling.Goods = {
+			id = newId(),
+			parts = priced,
+			isPc = true,
+			passed = true,
+			declaredFaulty = false,
+			hasFault = false,
+			score = Valuation.benchmarkScore(cpu, gpu, ram),
+		}
+		-- Listed at market price. Offers come in until one is good enough; this
+		-- player spots scammers and doesn't haggle.
+		local estimate = Selling.estimate(goods)
 		local at = t
 		while true do
-			at += rng:NextInteger(Config.Offers.IntervalMin, Config.Offers.IntervalMax)
-			local total, names = 0, {}
-			for name, buyer in Config.Offers.BuyerTypes do
-				if score >= (buyer.MinScore or 0) then
-					total += buyer.Weight
-					table.insert(names, name)
-				end
-			end
-			table.sort(names)
-			local roll = rng:NextNumber() * total
-			local pick = names[#names]
-			for _, name in names do
-				roll -= Config.Offers.BuyerTypes[name].Weight
-				if roll <= 0 then
-					pick = name
-					break
-				end
-			end
-			local buyer = Config.Offers.BuyerTypes[pick]
-			local share = buyer.OfferMin + rng:NextNumber() * (buyer.OfferMax - buyer.OfferMin)
-			if not buyer.Scam and share >= PLAYER.MinOffer then
-				at += PLAYER.AnswerOffer + rng:NextInteger(Config.Offers.PickupMin, Config.Offers.PickupMax)
-				table.insert(pending, { t = at, price = math.floor(value * share + 0.5), cost = spent })
+			at += Selling.offerInterval(rng, estimate, estimate, Config.Economy.StartRating)
+			local buyerType = Selling.rollBuyer(rng, goods.score, #result.sales >= Config.Offers.ScamMinSales)
+			local deal = Selling.open(rng, buyerType, Selling.value(goods), estimate, estimate)
+			if not deal.scam and deal.price >= estimate * PLAYER.MinOffer then
+				at += PLAYER.AnswerOffer + Selling.pickupSeconds(1)
+				table.insert(pending, { t = at, price = deal.price, cost = spent })
 				return
 			end
 		end

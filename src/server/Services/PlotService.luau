@@ -164,6 +164,17 @@ function PlotService.getPcAnchor(player: Player): BasePart?
 	return if anchor and anchor:IsA("BasePart") then anchor else nil
 end
 
+-- Is the player standing at their own PC? Buying and selling need this.
+function PlotService.isAtPc(player: Player): boolean
+	local anchor = PlotService.getPcAnchor(player)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not anchor or not root or not root:IsA("BasePart") then
+		return false
+	end
+	return (root.Position - anchor.Position).Magnitude <= Config.PC.MaxUseDistance
+end
+
 -- The plot an instance belongs to, if any.
 function PlotService.plotOf(instance: Instance): Model?
 	for _, plot in plots do

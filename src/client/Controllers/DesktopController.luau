@@ -71,6 +71,7 @@ local boot: Frame
 local bootText: TextLabel
 local firstIcon: GuiObject? = nil
 local iconsFrame: Frame
+local badges: { [string]: TextLabel } = {}
 
 local isOpen = false
 local booted = false
@@ -541,6 +542,26 @@ local function buildIcon(def: AppTypes.AppDef, order: number): TextButton
 	caption.TextStrokeTransparency = 0.4
 	caption.Parent = button
 
+	-- How many new things the app has (DesktopController.setBadge).
+	local badge = Retro.label({
+		name = "Badge",
+		text = "",
+		size = UDim2.fromOffset(28, 28),
+		position = UDim2.new(0.5, ICON_TILE / 2 + 4, 0, 0),
+		anchor = Vector2.new(0.5, 0),
+		bold = true,
+		textSize = Retro.SmallText,
+		color = R.TitleText,
+		alignX = Enum.TextXAlignment.Center,
+	})
+	badge.BackgroundTransparency = 0
+	badge.BackgroundColor3 = R.Bad
+	badge.BorderSizePixel = 0
+	badge.ZIndex = 4
+	badge.Visible = false
+	badge.Parent = button
+	badges[def.id] = badge
+
 	local function setHover(on: boolean)
 		TweenUtil.play(button, Theme.Motion.Fast, { BackgroundTransparency = if on then 0.6 else 1 })
 	end
@@ -829,6 +850,15 @@ function DesktopController.close(done: (() -> ())?)
 			done()
 		end
 	end)
+end
+
+-- Shows a number on an app's icon; 0 hides it.
+function DesktopController.setBadge(id: string, count: number)
+	local badge = badges[id]
+	if badge then
+		badge.Text = tostring(math.min(count, 99))
+		badge.Visible = count > 0
+	end
 end
 
 -- Opens an app by id (e.g. from the tutorial in M8).
