@@ -82,7 +82,7 @@ Build mode camera, part tray, slot highlights, install with snap tween and sound
 
 **Brand names: satirical parodies of real companies** (added 2026-12-20, partner request). Rename the brands in `PartCatalog` and GDD 6.2 to funny parodies that players recognise, while staying clearly fictional as CLAUDE.md requires. Rules, to keep clear of Roblox IP takedowns and trademark trouble:
 - Never the real name, a one-letter change, or a sound-alike close enough to be mistaken for it (no "Intell", "Nvidea", "AMB").
-- No real logos, trademark colour schemes, slogans or real model numbers.
+- No real logos, exact trademark colours, slogans or real model numbers. (Updated 2026-12-20: colours may hint at the real company, and models follow real naming patterns. See CLAUDE.md and GDD 6.2.)
 - The joke can play on the company's reputation instead (e.g. a CPU brand famous for running hot, a GPU brand that's always out of stock, a PSU brand that's suspiciously cheap).
 - Propose the full list to both owners for approval before it goes in; the change is a data-only edit (brand strings in `PartCatalog` and the names in GDD 6.2), done at the start of M5.
 
@@ -130,6 +130,7 @@ Extra reactions (celebrations, head-scratch, cash and level-up moments, screwdri
 Use the R15 Animator with animation assets listed in `docs/ASSETS.md` (free Creator Store or uploaded under the group; IDs in an `AnimationConfig`, never in scripts). Roblox's `generate_animation` tool in Studio can make placeholders. Follow current Roblox best practice (Animation Graphs, the Avatar Joint Upgrade) and check it before starting. Earlier milestones may add simple versions (e.g. the M4 carry pose); this pass makes them consistent and polished.
 
 ## M13 · Balance simulation — ⬜
+Started early: `Tests/EconomySim` covers the bedroom (Stage 1) with GDD numbers for selling and XP. Still to do: switch it to the real M7/M8 code, add the garage, suppliers and passes. Check that $3,000 revenue by 60–90 min still works at the new prices.
 `tools/` or a server-only test module that simulates a typical player using the real `Config` and `Valuation` and prints a timeline. Tune Config until: first purchase < 60 s, first sale ≈ 5 min, a satisfying level curve through the Stage 1 content, no softlock. (Garage 25–35 min and supplier 60–90 min targets apply when U2 and U3 ship.) Also simulate a player who owns the M14 passes (2x Cash, Express Delivery, extra slots) and check that free players are not left far behind.
 
 ## M14 · Monetisation (game passes and developer products) — ⬜

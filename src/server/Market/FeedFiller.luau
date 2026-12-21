@@ -5,7 +5,9 @@
 --
 -- Listings are random, so on luck alone a feed can lack a case or the right
 -- RAM. Every fill therefore makes sure one complete, working, fairly priced
--- tier 1 PC can be bought from the feed (no softlock: GDD 5.1, 5.9).
+-- tier 1 PC can be bought from the feed, and that every part category has a
+-- working tier 1 listing (no softlock: GDD 5.1, 5.2). MarketService fills right
+-- after a purchase, a takeover or a refresh, so sold stock is back at once.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -121,8 +123,9 @@ local function starterGaps(rng: Random, listings: Listings): { PartDef }
 	return assert(best, "[FeedFiller] the catalog has no complete tier 1 PC")
 end
 
--- Tops the feed up: first whatever the starter PC lacks, then enough cheap
--- listings, then random ones up to FeedSize. The starter parts may push the
+-- Tops the feed up: first whatever the starter PC lacks, then any category
+-- without a working tier 1 part, then enough cheap listings, then random ones up
+-- to FeedSize. The guaranteed parts may push the
 -- feed a little over FeedSize; it shrinks back at the next refresh. Returns
 -- the listings it added.
 function FeedFiller.fill(rng: Random, listings: Listings, options: Options): { MarketListing }
@@ -144,6 +147,26 @@ function FeedFiller.fill(rng: Random, listings: Listings, options: Options): { M
 
 	for _, def in starterGaps(rng, listings) do
 		insert(ListingGenerator.generateStarter(rng, def, listingOptions(), FeedFiller.starterMaxPrice(def)))
+	end
+
+	local stocked: { [string]: boolean } = {}
+	for _, listing in listings do
+		local def = PartCatalog.get(listing.items[1].partId)
+		if listing.kind == "Part" and def and def.tier == 1 and reliable(listing, def) then
+			stocked[def.category] = true
+		end
+	end
+	for _, category in PartCatalog.Categories do
+		if not stocked[category] then
+			local tier1 = {}
+			for _, def in PartCatalog.byCategory(category) do
+				if def.tier == 1 then
+					table.insert(tier1, def)
+				end
+			end
+			local def = tier1[rng:NextInteger(1, #tier1)]
+			insert(ListingGenerator.generateStarter(rng, def, listingOptions(), FeedFiller.starterMaxPrice(def)))
+		end
 	end
 
 	local missingCheap = math.max(0, Market.MinCheapListings - cheapCount(listings))

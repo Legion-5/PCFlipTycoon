@@ -19,6 +19,7 @@ export type BuildQuality = {
 	cableManaged: boolean?,
 	cleaned: boolean?,
 	pasteFresh: boolean?,
+	finished: boolean?, -- a complete PC that passed its test, not a pile of parts
 }
 
 local function round(x: number): number
@@ -72,7 +73,7 @@ function Valuation.casePremium(parts: { PricedPart }): number
 end
 
 -- Market value of a whole PC, in whole dollars:
---   Σ partValue × (1 + buildBonus + casePremium) × noise × (1 − fault penalty)
+--   Σ partValue × (1 + buildBonus + casePremium + finishedPremium) × noise × (1 − fault penalty)
 -- `noise` is the per-PC market variation (1 = none); `hiddenFault` applies the
 -- penalty for a PC sold with an undiscovered fault.
 function Valuation.pcValue(parts: { PricedPart }, quality: BuildQuality?, noise: number?, hiddenFault: boolean?): number
@@ -83,7 +84,8 @@ function Valuation.pcValue(parts: { PricedPart }, quality: BuildQuality?, noise:
 	if sum <= 0 then
 		return 0
 	end
-	local multiplier = (1 + Valuation.buildBonus(quality) + Valuation.casePremium(parts)) * (noise or 1)
+	local finished = if quality and quality.finished then V.FinishedPremium else 0
+	local multiplier = (1 + Valuation.buildBonus(quality) + Valuation.casePremium(parts) + finished) * (noise or 1)
 	if hiddenFault then
 		multiplier *= 1 - V.HiddenFaultPenalty
 	end

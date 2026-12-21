@@ -182,6 +182,74 @@ return function(t: RunUnitTest.Context)
 		end
 	end)
 
+	-- A listing a new player can rely on: tier 1, works, fairly priced.
+	local function dependable(listing: MarketListing): boolean
+		if listing.kind ~= "Part" then
+			return false
+		end
+		local def = defOf(listing)
+		return def.tier == 1 and #listing.items[1].faults == 0 and listing.price <= FeedFiller.starterMaxPrice(def)
+	end
+	local function stock(listings: FeedFiller.Listings): { [string]: { string } }
+		local out: { [string]: { string } } = {}
+		for _, category in PartCatalog.Categories do
+			out[category] = {}
+		end
+		for id, listing in listings do
+			if dependable(listing) then
+				table.insert(out[listing.category], id)
+			end
+		end
+		return out
+	end
+
+	t.test("every category always has a working tier 1 listing", function()
+		for _, level in { 1, 3, 6, 9 } do
+			for seed = 1, 40 do
+				local listings: FeedFiller.Listings = {}
+				fill(Random.new(seed), listings, level, true)
+				for category, ids in stock(listings) do
+					if #ids == 0 then
+						error(`level {level}, feed {seed}: no {category} in stock`)
+					end
+				end
+			end
+		end
+	end)
+
+	t.test("sold out categories are restocked by the next fill", function()
+		for seed = 1, 20 do
+			local rng = Random.new(seed)
+			local listings: FeedFiller.Listings = {}
+			fill(rng, listings, 1, true)
+			for _, category in PartCatalog.Categories do
+				for _, id in stock(listings)[category] do
+					listings[id] = nil
+				end
+				expect.equal(#stock(listings)[category], 0)
+				fill(rng, listings, 1, false)
+				expect.truthy(#stock(listings)[category] > 0)
+			end
+		end
+	end)
+
+	t.test("a graphics card for sale fits the starter PC", function()
+		for seed = 1, 40 do
+			local listings: FeedFiller.Listings = {}
+			fill(Random.new(seed), listings, 1, true)
+			local view = Compatibility.emptyBuild()
+			for _, listing in (cheapestPc(listings) :: Plan).listings do
+				Compatibility.place(view, defOf(listing))
+			end
+			view.gpu = nil
+			local fits = false
+			for _, id in stock(listings).GPU do
+				fits = fits or (Compatibility.canInstall(view, defOf(listings[id])))
+			end
+			expect.truthy(fits)
+		end
+	end)
+
 	t.test("the guarantee holds at higher levels too", function()
 		for _, level in { 3, 6, 9 } do
 			for seed = 1, 20 do
@@ -211,7 +279,7 @@ return function(t: RunUnitTest.Context)
 			local listings: FeedFiller.Listings = {}
 			fill(rng, listings, 1, true)
 			local n = FeedFiller.count(listings)
-			expect.truthy(n >= Config.Market.FeedSize and n <= Config.Market.FeedSize + 6)
+			expect.truthy(n >= Config.Market.FeedSize and n <= Config.Market.FeedSize + #PartCatalog.Categories)
 			expect.equal(#FeedFiller.fill(rng, listings, { now = 1000, level = 1, newId = newId, initial = false }), 0)
 		end
 	end)

@@ -20,6 +20,7 @@ local Config = {
 	Market = require(script.Market),
 	PC = require(script.PC),
 	Delivery = require(script.Delivery),
+	Offers = require(script.Offers),
 }
 
 return Config

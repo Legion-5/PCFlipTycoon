@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-20 · Guaranteed stock and real used prices (Legion, on the Mac)
+Owner playtest feedback after M3.
+- **Guaranteed stock:** every feed always holds a working, fairly priced tier 1 listing in all eight categories, at every level. A sold, taken or expired listing is replaced at once. Coolers went from about 1 to 2 per feed.
+- **Prices:** all 67 parts rebased on December 2026 used prices. CPUs and graphics cards got much cheaper, motherboards more expensive. Sources, estimates and the full before/after list: `docs/PRICES.md`.
+- **Economy:** starting cash stays **$150**. A finished, tested PC is worth 30 % more than its parts (`FinishedPremium`, used by selling in M7), and the XP curve is a bit gentler (`XpBase` 40 → 35). Honest sales will give +0.10 rating instead of +0.05 (GDD, M8).
+- **`Tests/EconomySim`** plays the bedroom as typical new players. It showed the old numbers missed the targets: $8 profit per PC and level 5 only after 40 min. `Config.Offers` holds the GDD's selling numbers for it and for M7.
+- **Names:** CLAUDE.md rule updated; samples in GDD 6.2 wait for the owner's OK. Nothing renamed yet.
+- **Tests:** stock and restock in `StarterPc_Test`, new `Economy_Test`. 98/98 passed in Studio Play, no errors or warnings.
+- **Owner playtest:** open every KerbSide tab; each should have something. Buy the only cooler and check another appears. Compare prices with docs/PRICES.md. Existing saves keep their cash and parts, but parts are now worth the new prices.
+
 ## 2026-12-20 · Fix: new-player softlock (Legion, on the Mac)
 Owner playtest: a level 1 player couldn't finish a PC, because cases were locked until level 2.
 - **Unlocks:** every category and junk PCs are open from level 1. Levels unlock tiers: tier 1 at L1, tier 2 at **L3** (was L2), tier 3 at L6, tier 4 at L9. `CategoryMinLevel` and `JunkPcLevel` are gone from Config. Junk PCs no longer contain parts above the player's level.

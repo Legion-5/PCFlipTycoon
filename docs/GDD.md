@@ -50,7 +50,7 @@ Marketplace listing ──buy──► Delivery timer ──► Box at door ─�
 - Sources: sales of PCs and parts, junk-lot strip sales (Stage 2), supplier resales (Stage 3), neighbour side jobs.
 - Sinks: marketplace purchases, refurb consumables, upgrades, contract payments. Shipping is free and the garage unlock costs nothing (it is gated by progress, see 10).
 
-**Cheapest buildable PC** (the softlock reference): motherboard + CPU with stock cooler + RAM + storage + PSU + case, no GPU (the CPU has built-in graphics) ≈ **$71** at Good condition. **Every KerbSide feed can supply one** (see 5.2), at about $100 or less.
+**Cheapest buildable PC** (the softlock reference): motherboard + CPU with stock cooler + RAM + storage + PSU + case, no GPU (the CPU has built-in graphics) ≈ **$67** at Good condition. **Every KerbSide feed can supply one** (see 5.2), at about $100 or less.
 
 **Market value formula**
 
@@ -61,6 +61,7 @@ conditionMult  = Broken 0.15 | Poor 0.50 | Fair 0.75 | Good 0.90 | Mint 1.00
 buildBonus     = cableMgmt (0–5%) + cleaned (0–4%) + fresh paste (0–3%)
 marketNoise    = 1 ± 10% per listing, drawn once per PC, drifts ±3% per in-game hour
 PC value adds a chassis premium of 0–8 % for case quality  *(tune)*
+A finished PC that passed its test is worth 30 % more than its parts (FinishedPremium)
 ```
 
 A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds the fault)*, and it can be returned by a buyer (rating hit). Faults are found by testing before sale; a tested clean PC gets the full value.
@@ -71,7 +72,7 @@ A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds
 - Feed holds **24 listings**. Filters: category (CPU, Motherboard, RAM, GPU, Storage, PSU, Case, Cooler, Junk PC, Lots (Stage 2)). Sort: price, newest.
 - Every listing: icon, title, price, displayed condition (Broken/Poor/Fair/Good/Mint), seller name and rating (1–5★), time posted.
 - **Refresh:** every **90 s** a batch of 4–6 listings expire and 4–6 new ones are added (all categories roll; parts are limited to the tiers the player has unlocked).
-- **Starter PC guarantee:** every time a feed is filled, it's checked for one complete, compatible, fault-free tier 1 PC with every part at no more than 1.1 × base value. Whatever is missing is added, so the feed can briefly hold a few more than 24 listings. Hidden faults still exist on other listings.
+- **Starter PC guarantee:** every time a feed is filled, it's checked for one complete, compatible, fault-free tier 1 PC with every part at no more than 1.1 × base value. It also always holds a working tier 1 listing in **every** category, coolers and graphics cards included. Whatever is missing is added, and a sold listing is replaced at once, so the feed can briefly hold a few more than 24 listings. Hidden faults still exist on other listings.
 - **Good deals get taken:** a listing priced < 70 % of market by a seller rated ≥ 3.5★ has a **time-to-live of 60–150 s**. If you have not bought it, an "other buyer" takes it (toast "Gone: someone else bought that").
 - **Misleading listings:** the displayed condition may be **one tier better** than the true condition. Chance = `0.35 × (1 − sellerRating/5)`. The true condition is only revealed after the part is opened/tested.
 - **Faults:** a true-fault roll per listing: 6 % base, up to 22 % at 1★ sellers. Fault types: `NoBoot` (RAM, PSU, Motherboard), `Artifacting` (GPU), `RandomShutdown` (CPU thermal, PSU).
@@ -148,7 +149,7 @@ A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds
 - NPC walks in via the front door, picks up the PC (carry anim), exits. Pickup time: 8–15 s.
 - Cash popup: floating "+$". Sell SFX.
 - **Seller Rating** (1–5★, starts at 3.0):
-  - Honest listing (tested, condition as displayed): +0.05
+  - Honest listing (tested, condition as displayed): +0.10 (was +0.05: the garage's 3.5★ would have needed 10 sales, not 6)
   - Undisclosed fault sold (buyer returns it): −0.25
   - Scam accepted: −0.4
   - Fast delivery (< 1 min after accept): +0.02
@@ -158,14 +159,14 @@ A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds
 
 ### 5.9 Progression
 - **XP sources:** list a PC +5; a sale +round(sale/10); a build completed +15; POST success +10; first-time tutorial steps +10 each; neighbour side job +10.
-- **Level curve:** `xpForLevel(n) = round(40 × (n − 1)^1.6)` cumulative *(tune)*. Level 5 ≈ 370 XP, Level 9 ≈ 1,110 XP.
-- **Pacing check:** one bedroom PC cycle (buy → build → test → list → sell) earns about 40 XP and takes 3–4 min, plus about 70 XP from the tutorial. That gives Level 5 and 6–7 sales at about 25–30 min. With 2+ garage benches the XP rate roughly doubles, so Level 9 lands at about 60–80 min. M13 (balance simulation) verifies this.
+- **Level curve:** `xpForLevel(n) = round(35 × (n − 1)^1.6)` cumulative *(tune)*. Level 3 = 106 XP, Level 5 ≈ 320 XP, Level 6 ≈ 460 XP, Level 9 ≈ 975 XP.
+- **Pacing check:** one bedroom PC cycle (buy → build → test → list → sell) earns about 40 XP and takes 3–4 min, plus about 70 XP from the tutorial. That gives Level 5 and 6 sales at about 28 min (`Tests/EconomySim`: 28:22 and 27:31, see docs/PRICES.md; a cycle there takes about 5 min). With 2+ garage benches the XP rate roughly doubles, so Level 9 lands at about 60–80 min. M13 (balance simulation) verifies this.
 - **Unlocks by level:**
   - Levels gate **tiers, never categories**: a PC needs a part from nearly every category, so locking one softlocks new players.
   - L1: tier 1 parts in every category, and junk PCs
-  - L3: tier 2 parts (121 XP, about the first sale after the tutorial)
+  - L3: tier 2 parts (106 XP, about the first sale)
   - L5: Garage unlock prerequisite (also needs rating ≥ 3.5★ and 6 sales)
-  - L6: tier 3 parts (525 XP, soon after the garage); lots (Stage 2)
+  - L6: tier 3 parts (460 XP, soon after the garage); lots (Stage 2)
   - L9: tier 4 parts; supplier prerequisite
   - M13 checks these timings; change them in `Config.Catalog.UnlockLevelByTier`.
 - Seller Rating and XP are separate: XP is for unlocks; rating is for trust and offers.
@@ -237,8 +238,27 @@ export type PartDef = {
 
 Only valid properties per category are set; the rules engine (6.5) reads these fields and does not hard-code brands. Clients `require` PartCatalog directly (it's in ReplicatedStorage and holds no secrets), so there is no CatalogService.
 
-### 6.2 Brands (fictional parodies, approved 2026-12-20)
-Each brand jokes about a reputation; none is a real name, a one-letter change or a sound-alike, and none uses real logos, colours or model numbers.
+### 6.2 Brands (fictional parodies, approved 2026-12-20; naming rule updated 2026-12-20)
+Each brand jokes about a reputation. Names follow the rule in CLAUDE.md: real-world **patterns**, never real names, near-misspellings, sound-alikes, logos or real model numbers.
+
+**Proposed naming (one sample per category; waiting for the owner's OK, not in the game yet).** The approved brand names stay; models, colours and tags change.
+
+| Category | Brand | Colour hint | Pattern | Now | Proposed sample | Tag |
+|---|---|---|---|---|---|---|
+| CPU | Toastwell | cool blue | T3 / T5 / T7 + four digits, K = fast | Corestack C7 | **T7-3780** | high-end 2012 quad-core |
+| CPU | Threadbare | burnt orange | cores + series number | Octa O-800 | **Bulk 8-Core 8290** | many-core 2012 budget chip |
+| Motherboard | Rainbow Republic | navy, multicolour trim | chipset letter + number + size | Ridge Pro | **Z95 Pro ATX** | enthusiast 2014 board |
+| RAM | Pirate Memory | black and yellow | line + size + DDR speed | 4 GB DDR3 | **Cutlass 4GB DDR3-1600** | everyday 2012 gaming RAM |
+| GPU | Restock Never | leaf green | RN + series number + memory | Tempest 760 | **RN 965 4GB** | mid-range 2014 gaming card |
+| GPU | Driverfire | warm red | D5 / D7 / D9 + number + memory | Blaze 56 | **D9 385 8GB** | power-hungry 2015 gaming card |
+| Storage | Clickodeath | grey and green | line + size + type | Spinner 500 GB HDD | **Spinner 500GB 7200RPM** | basic 2010 hard drive |
+| PSU | Boomtronic | black and amber | wattage + rating | Prime 650 W | **BT-650 650W Bronze** | solid 2013 gaming supply |
+| Case | Glass Oven | white and purple | GO + number + feature | Midi Tower | **GO-410 Window** | plain 2012 mid tower |
+| Cooler | Hot Air Inc. | silver and purple | line + fan size | Tower 120 | **Huff 120 Tower** | popular 2011 budget cooler |
+
+"80+" is a certification trademark, so PSUs say only "Bronze" or "Gold". Ids stay the same.
+
+**Current brands**
 - CPUs: **Toastwell** (runs hot), **Threadbare** (endless cores, budget feel). Model names are invented.
 - Motherboards: **Rainbow Republic** (RGB on everything), **Dragonish** (gamer-dragon branding).
 - RAM: **Pirate Memory**, **DownloadMore** ("download more RAM").
@@ -252,31 +272,32 @@ Each brand jokes about a reputation; none is a real name, a one-letter change or
 Sockets: `SKT-AX1` (Toastwell / Rainbow Republic, DDR2 and DDR3), `SKT-BR2` (Threadbare / Dragonish, DDR3 and DDR4). `SKT-CR3` (tier 4, both brands, DDR4) arrives with Stage 3 suppliers.
 
 ### 6.3 Parts (full list: `src/shared/PartCatalog.luau`, 67 parts)
+Prices follow real used prices from December 2026; sources and estimates are in `docs/PRICES.md`.
 
 | Category | Count | Tier 1 → tier 4 range | Notes |
 |---|---|---|---|
-| CPU | 14 | Duet D2-210 $14 / perf 18 → Octa O-900X $230 / perf 94 | Tier 1–2 ship with a stock cooler. Built-in graphics: Duet D2-210, Bi B-120, Corestack C5 / C7 / C9 |
-| Motherboard | 11 | Harbor 2 (DDR2, 2 slots, mATX) $22 → Summit (CR3, DDR4) $130 | |
-| RAM | 9 | 1 GB DDR2 $5 → 16 GB DDR4 $80 | per stick |
-| GPU | 8 | Glow 12 $22 → Cyclone X $260 / 290 mm / 250 W | Zephra Breeze/Gale/Tempest/Cyclone, Brightline Glow/Flare/Blaze/Nova |
-| Storage | 7 | Spinner 80 GB HDD $6 → Swift 1 TB SSD $90 | |
-| PSU | 7 | Basic 300 W $12 → Apex 850 W $85 | |
-| Case | 6 | Beige Box (mATX, 200 mm GPU) $8 → Titan (ATX, 360 mm) $80 | |
-| Cooler | 5 | Stock Fan AX $4 → Glacier 240 $70 | |
+| CPU | 14 | Duet D2-210 $6 / perf 18 → Octa O-900X $62 / perf 94 | Tier 1–2 ship with a stock cooler. Built-in graphics: Duet D2-210, Bi B-120, Corestack C5 / C7 / C9 |
+| Motherboard | 11 | Harbor 2 (DDR2, 2 slots, mATX) $30 → Summit (CR3, DDR4) $110 | |
+| RAM | 9 | 1 GB DDR2 $3 → 16 GB DDR4 $90 | per stick |
+| GPU | 8 | Glow 12 $14 → Cyclone X $84 / 290 mm / 250 W | Zephra Breeze/Gale/Tempest/Cyclone, Brightline Glow/Flare/Blaze/Nova |
+| Storage | 7 | Spinner 80 GB HDD $5 → Swift 1 TB SSD $75 | |
+| PSU | 7 | Basic 300 W $10 → Apex 850 W $50 | |
+| Case | 6 | Beige Box (mATX, 200 mm GPU) $10 → Titan (ATX, 360 mm) $70 | |
+| Cooler | 5 | Stock Fan AX $4 → Glacier 240 $45 | |
 
 Examples:
 
 | id | category | name | tier | base | W | socket | RAM | perf | rarity |
 |---|---|---|---|---|---|---|---|---|---|
-| cpu_quorin_duet_d210 | CPU | Duet D2-210 | 1 | 14 | 65 | SKT-AX1 | – | 18 | Common |
-| cpu_quorin_quadline_q9 | CPU | Quadline Q9 | 2 | 48 | 95 | SKT-AX1 | – | 46 | Uncommon |
-| cpu_halvex_tri_t300 | CPU | Tri T-300 | 2 | 40 | 95 | SKT-BR2 | – | 42 | Uncommon |
-| mb_ostrava_harbor2 | Motherboard | Harbor 2 | 1 | 22 | 15 | SKT-AX1 | DDR2×2 | – | Common |
-| ram_dynamo_2g_ddr2 | RAM | 2 GB DDR2 | 1 | 9 | 4 | – | DDR2 | 10 | Common |
-| gpu_zephra_breeze220 | GPU | Breeze 220 | 1 | 26 | 49 | – | – | 22 | Common |
-| psu_voltic_350 | PSU | Basic 350 W | 1 | 15 | 0 | – | – | – | Common |
+| cpu_quorin_duet_d210 | CPU | Duet D2-210 | 1 | 6 | 65 | SKT-AX1 | – | 18 | Common |
+| cpu_quorin_quadline_q9 | CPU | Quadline Q9 | 2 | 15 | 95 | SKT-AX1 | – | 46 | Uncommon |
+| cpu_halvex_tri_t300 | CPU | Tri T-300 | 2 | 12 | 95 | SKT-BR2 | – | 42 | Uncommon |
+| mb_ostrava_harbor2 | Motherboard | Harbor 2 | 1 | 30 | 15 | SKT-AX1 | DDR2×2 | – | Common |
+| ram_dynamo_2g_ddr2 | RAM | 2 GB DDR2 | 1 | 6 | 4 | – | DDR2 | 10 | Common |
+| gpu_zephra_breeze220 | GPU | Breeze 220 | 1 | 18 | 49 | – | – | 22 | Common |
+| psu_voltic_350 | PSU | Basic 350 W | 1 | 12 | 0 | – | – | – | Common |
 
-The cheapest complete PC (Beige Box + Harbor 2 + Duet D2-210 + 2 GB DDR2 + 80 GB HDD + 300 W) is $71 of parts at Good condition (needs 110 W with headroom). Unlock levels: tier 1 at L1, tier 2 at L3, tier 3 at L6, tier 4 at L9, the same for every category.
+The cheapest complete PC (Beige Box + Harbor 2 + Duet D2-210 + 2 GB DDR2 + 80 GB HDD + 300 W) is $67 of parts at Good condition (needs 110 W with headroom). Unlock levels: tier 1 at L1, tier 2 at L3, tier 3 at L6, tier 4 at L9, the same for every category.
 
 ### 6.4 Junk PCs
 A junk PC is a **listing kind** whose content is a list of `PartInstance` (see 6.6). Each junk PC has at least one **deliberate gap** (missing RAM, or missing PSU). Parts inside are tier 2 at most and never above the player's level. Example: "Tower PC, DDR3 board + CPU + PSU, **no RAM**, Poor condition, $64, rated 3.5★". The tutorial's junk PC is a fixed listing whose RAM stick ships loose in the same box, so the player can finish the tutorial on the starting $150 with money left over.

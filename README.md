@@ -14,6 +14,7 @@ A Roblox tycoon about buying used PC parts, building PCs and flipping them (earl
 | `docs/KNOWN_ISSUES.md` | Known problems and workarounds |
 | `docs/GDD.md` | Game design |
 | `docs/ASSETS.md` | Art and audio still needed |
+| `docs/PRICES.md` | Where part prices come from, and the economy check |
 
 ## Progress
 
@@ -30,7 +31,7 @@ Last updated: 2026-12-20 by Legion (on the Mac "Legion-Mac")
 | M3 | In-game PC and KerbSide marketplace | ✅ Done | Bedroom, KerbOS desktop, marketplace, Bank |
 | M4 | Delivery and boxes | ✅ Done | Doorbell, carry, open at the bench, trash |
 | M5 | Building and compatibility | 🧪 | Catalog models, guided installs and removals, optional cable management. 77/77 tests passed. |
-| M6 | Testing / POST | 🧪 | Power On, test monitor, 4 symptoms, spinning fans, Diagnostics app. 93/93 tests passed. |
+| M6 | Testing / POST | 🧪 | Power On, test monitor, 4 symptoms, spinning fans, Diagnostics app. 98/98 tests passed. |
 | M7 | Listings, offers and negotiation | ⬜ | |
 | M8 | Progression and onboarding | ⬜ | |
 | M9 | Garage (Stage 2) | ⬜ | |
@@ -45,6 +46,8 @@ Status: ⬜ not started · 🟨 in progress · ✅ done (owner playtest passed) 
 
 Newest first. One line each; details are in `docs/CHANGELOG.md`. Keep about the last 10.
 
+- 2026-12-20 · Real used prices for all 67 parts, finished PCs worth 30 % more, economy simulation and target test (docs/PRICES.md)
+- 2026-12-20 · KerbSide always stocks a working tier 1 part in every category
 - 2026-12-20 · Fix: new-player softlock. All categories open at level 1, levels unlock tiers, some CPUs have built-in graphics, feeds always hold a buildable starter PC
 - 2026-12-20 · Fix: bench hotspots sat 58 px below their target (top bar height)
 - 2026-12-20 · M6 testing: Power On, BIOS and benchmark on a test monitor, fault symptoms, Diagnostics app

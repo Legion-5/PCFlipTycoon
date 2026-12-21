@@ -27,6 +27,9 @@ return table.freeze({
 	-- Chassis premium on a whole PC's value, by the case's tier (1..4).
 	CasePremiumByTier = table.freeze({ 0, 0.02, 0.05, 0.08 }),
 
+	-- Buyers pay more for a complete, tested PC than for its loose parts.
+	FinishedPremium = 0.3,
+
 	-- A PC sold with a hidden fault is worth this much less (the buyer finds it).
 	HiddenFaultPenalty = 0.30,
 

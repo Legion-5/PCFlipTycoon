@@ -10,6 +10,8 @@
 ## Game / Studio settings
 - **M5 template changes are in the place only:** the stool is now a Seat, `BuildAnchor` + Build prompt were added and `BuildCase` removed (bedroom template). Save the place (File → Save to Roblox).
 - **M5 owner checks.** Desktop bench checked with starter parts. Check higher tiers, small-board clearance, and label readability. Steps use animated targets and previews. Individual moving hardware awaits the Blender update. The preview currently generates geometry, so match it to any imported replacements.
+- **Prices are a December 2026 snapshot.** Many cheap parts, all cases and DDR2 are estimates (docs/PRICES.md). RAM is unusually expensive right now. Recheck before release.
+- **Economy timings are simulated.** Selling (M7) and XP (M8) aren't built, and Stage 2–3 targets aren't covered. Garage and refurb costs in the GDD haven't been retuned for the new prices.
 - **Built-in graphics rule and old saves:** a PC closed before 2026-12-20 with a CPU that now needs a card stays closed and still boots; the rule applies once it's opened.
 - **M6 checks left:** the test monitor is untested on phone and controller; beeps, fan loop and shutdown sound need a listen; fans on another player's PC need a second player.
 - **Strict type check not run on M5.4–M6 from the Mac:** `luau-lsp` isn't installed there.
