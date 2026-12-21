@@ -630,6 +630,7 @@ Key starting values (*tune*):
 - (M7) "Sell as faulty" lets players get rid of broken things honestly.
 - (M7) No scammers before the first sale, so nobody loses their very first PC.
 - (M7) Open chats end when the player leaves. New offers for the time away are rolled on rejoin (max 3 per listing, 8 in total, 2 hours).
+- (M12) Only a sudden shutdown sparks and smokes. A PC that won't start shows nothing extra, so effects never hint at the wrong part.
 - (M6) A PC with a `RandomShutdown` fault **always** fails its test. At a 35 % chance per boot, a faulty PC would usually pass, and the player would only learn about it from an angry buyer.
 - (M6) A test counts only if it runs to the end. Powering off, opening the panel or leaving the bench cancels it, and changing any part clears the last result.
 - (M6, changed 2026-12-21) The test names the faulty part. At first it only listed suspects, but in a playtest the removed faulty CPU went back in by mistake, because nothing told it apart from the new one.

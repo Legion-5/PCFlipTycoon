@@ -126,7 +126,7 @@ _M8.5 Phone, M9 Garage and M10 Suppliers moved to `docs/UPDATES.md` (U1–U3)._
 Added to CLAUDE.md on 2026-12-20. Work from `docs/ASSETS.md` only. Order of preference per asset: our ForgeGUI library → free Creator Store → ForgeGUI public library → new generation. Lock one style with a single test asset and get the owner's OK first. Before every paid call, tell the owner what, how many and the estimated credits, and wait. Batch generations (sprite sheets / icon sets). Upload under the group; record IDs in ASSETS.md and Config (SoundConfig, an IconConfig), never in scripts. No 3D models unless the owner approves a specific one.
 
 ## M12 · Polish pass — 🟨 in progress
-Phases, one owner playtest each: 1) minimal UI and phone layout (HUD, bench, desk PC and Settings approved 2026-12-21), 2) player animations (six actions integrated, 140/140 passed, owner playtest pending), 3) feel: tweens, sounds, particles, 4) stability and performance.
+Phases, one owner playtest each: 1) minimal UI and phone layout (HUD, bench, desk PC and Settings approved 2026-12-21), 2) player animations (approved 2026-12-21), 3) feel: tweens, sounds, particles (built, 143/143 passed, owner playtest pending), 4) stability and performance.
 
 Tween everything, hover and press states, particles, sounds for every action, mobile and controller pass (44 px targets, PreferredInput glyphs), performance pass (no per-frame loops where events work, Trove cleanup audit), zero errors or warnings in a full playthrough, edge cases (leave mid-action, shutdown, missing data).
 

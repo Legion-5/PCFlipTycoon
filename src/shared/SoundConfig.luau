@@ -12,6 +12,7 @@ export type SoundDef = {
 	volume: number,
 	playbackSpeed: number?,
 	looped: boolean?,
+	region: NumberRange?, -- plays only this part of the clip (seconds)
 	source: string,
 	description: string,
 }
@@ -54,6 +55,15 @@ local Delivery: { [string]: SoundDef } = {
 
 local Build: { [string]: SoundDef } = {
 	PartSnap = { id = rbx(9116158128), volume = 0.6, source = "ProSoundEffects", description = "Keyboard Typing 47 (single click): part seats in its slot" },
+	-- One per kind of assembly step (Config.Build.StepSounds). The regions cut one
+	-- clean sound out of a longer library clip.
+	Handle = { id = rbx(9113578540), volume = 0.35, playbackSpeed = 1.3, source = "ProSoundEffects", description = "Box Slide Cardboard Rub 10, faster: move a part by hand" },
+	Screw = { id = rbx(9126043734), volume = 0.9, playbackSpeed = 1.3, region = NumberRange.new(1.05, 1.75), source = "ProSoundEffects", description = "Synchronizer footage counter: two ratchet clicks, for screws" },
+	Lever = { id = rbx(9113807856), volume = 0.5, region = NumberRange.new(0.08, 0.5), source = "ProSoundEffects", description = "Circuit Breaker 6: CPU lever" },
+	Clip = { id = rbx(9119521780), volume = 0.7, region = NumberRange.new(0.15, 0.6), source = "ProSoundEffects", description = "Spray Can Cap 11: RAM clips and slot covers" },
+	Plug = { id = rbx(9125921376), volume = 0.6, region = NumberRange.new(0.65, 1.3), source = "ProSoundEffects", description = "Seat Belt Latch 9: cables and connectors" },
+	Paste = { id = rbx(9119054571), volume = 0.7, region = NumberRange.new(0, 0.62), source = "ProSoundEffects", description = "Shampoo Bottle 1: thermal paste" },
+	Panel = { id = rbx(9125690244), volume = 0.8, playbackSpeed = 1.3, region = NumberRange.new(0.5, 1.8), source = "ProSoundEffects", description = "Metal Slide, metal box out of a slot: side panel" },
 	PartRemove = { id = rbx(9116158128), volume = 0.5, playbackSpeed = 0.8, source = "ProSoundEffects", description = "Same click, lower: part pulled out" },
 }
 

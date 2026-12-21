@@ -2,6 +2,7 @@
 -- Ordered pairs keep removal in lockstep with installation.
 local Types = require(script.Parent.Types)
 local Compatibility = require(script.Parent.Compatibility)
+local Build = require(script.Parent.Config.Build)
 
 type Pair = { string }
 local recipes: { [string]: { Pair } } = {
@@ -69,6 +70,17 @@ function Assembly.steps(key: string, reverse: boolean, view: Compatibility.Build
 		labels[i] = if reverse then pairs[#pairs + 1 - i][2] else pairs[i][1]
 	end
 	return labels
+end
+
+-- The SoundConfig.Build key for a finished step.
+function Assembly.sound(label: string): string
+	local lower = string.lower(label)
+	for _, row in Build.StepSounds do
+		if string.find(lower, row.Match, 1, true) then
+			return row.Sound
+		end
+	end
+	return Build.DefaultStepSound
 end
 
 return Assembly

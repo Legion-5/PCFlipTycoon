@@ -89,7 +89,7 @@ local def: AppTypes.AppDef = {
 					ctx.playSound("UI", if action == "accept" then "Success" else "Close")
 					ctx.toast(result.message, if action == "accept" then "Success" else "Info")
 				else
-					ctx.playSound("UI", "Toast")
+					ctx.playSound("PC", "Typing")
 				end
 				renderAll()
 			end)

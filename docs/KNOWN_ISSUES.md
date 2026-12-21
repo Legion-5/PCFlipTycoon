@@ -9,6 +9,8 @@
 - **Studio MCP test tools:** simulated gamepad buttons (e.g. L3) don't register as gamepad input, so gamepad paths need a real controller. In the Device Simulator, simulated clicks land offset from the target; calibrate before clicking.
 
 ## Game / Studio settings
+- **M12 phase 3 checks left:** nobody has listened to the seven new bench sounds yet. The pressed state for A on a controller is untested on a real one.
+- **`Workspace.Rig` ships with the place.** The animation dummy stands about 120 studs from the plots. Move it out of Workspace before release; ask the partner first, the Graph Editor uses it.
 - **Desktop clarity.** Full-screen CanvasGroup removed. Studio text looked sharp, but check the first seconds of opening on the affected device.
 - **M8 device checks.** Skip worked on simulated Galaxy A16 in landscape. Test the full tutorial on touch and a physical controller. Studio classified simulated Button A as keyboard input.
 - **Studio-only template changes** (saved to Roblox 2026-12-21). the stool is now a Seat, `BuildAnchor` + Build prompt were added and `BuildCase` removed (bedroom template). Git does not store this template.

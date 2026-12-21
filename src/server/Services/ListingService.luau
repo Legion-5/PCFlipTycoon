@@ -308,7 +308,9 @@ function ListingService.refreshTags(player: Player)
 	end
 	for _, listing in data.playerListings do
 		local model = mine[listing.uid]
-		local label = model and model:FindFirstChild("Text", true)
+		-- Look inside the tag: a loose part's box has a label of its own.
+		local tag = model and model:FindFirstChild("PriceTag")
+		local label = tag and tag:FindFirstChild("Text", true)
 		if label and label:IsA("TextLabel") then
 			label.Text = if listing.state == "Sold" then "SOLD" elseif listing.state == "Stored" then "Stored" else Format.money(listing.askPrice)
 		end

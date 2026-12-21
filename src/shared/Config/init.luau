@@ -24,6 +24,7 @@ local Config = {
 	Buyers = require(script.Buyers),
 	Tutorial = require(script.Tutorial),
 	Jobs = require(script.Jobs),
+	Effects = require(script.Effects),
 }
 
 return Config

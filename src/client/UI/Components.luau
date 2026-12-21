@@ -136,6 +136,13 @@ local STYLES: { [ButtonStyle]: StyleColors } = {
 	Danger = { idle = Colors.Danger, hover = Colors.Danger:Lerp(Color3.new(1, 1, 1), 0.15), pressed = Colors.Danger:Lerp(Color3.new(0, 0, 0), 0.2), text = Colors.Text, transparency = 0 },
 }
 
+-- Mouse, touch, or A on a controller: the inputs that press a button.
+function Components.isPress(input: InputObject): boolean
+	return input.UserInputType == Enum.UserInputType.MouseButton1
+		or input.UserInputType == Enum.UserInputType.Touch
+		or input.KeyCode == Enum.KeyCode.ButtonA
+end
+
 -- A button with hover, press and gamepad selection feedback. Its height should
 -- be at least Theme.TouchTarget so it stays tappable on phones.
 function Components.button(options: ButtonOptions): TextButton
@@ -180,13 +187,13 @@ function Components.button(options: ButtonOptions): TextButton
 	button.SelectionGained:Connect(enter)
 	button.SelectionLost:Connect(leave)
 	button.InputBegan:Connect(function(input: InputObject)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		if Components.isPress(input) then
 			setColor(style.pressed)
 			TweenUtil.play(scale, Theme.Motion.Fast, { Scale = 0.94 })
 		end
 	end)
 	button.InputEnded:Connect(function(input: InputObject)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		if Components.isPress(input) then
 			setColor(if hovered then style.hover else style.idle)
 			TweenUtil.play(scale, Theme.Motion.Pop, { Scale = 1 })
 		end

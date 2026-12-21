@@ -7,6 +7,7 @@
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
@@ -25,6 +26,7 @@ local UIController = require(script.Parent.UIController)
 local InputController = require(script.Parent.InputController)
 local AnimationController = require(script.Parent.AnimationController)
 local SoundController = require(script.Parent.SoundController)
+local EffectsController = require(script.Parent.EffectsController)
 
 local TestController = {}
 
@@ -57,6 +59,10 @@ local catalogParts: { Types.PartDef } = {}
 local onClosed: () -> () = function() end
 local popBack: (() -> ())? = nil
 local barTween: Tween? = nil
+local caseAt: Vector3? = nil -- the PC in the world, for effects
+
+local REST = UDim2.new(1, -16, 0.5, 0) -- where the monitor sits
+local HIDDEN = UDim2.new(1, MONITOR.X + 40, 0.5, 0)
 
 -- Display ------------------------------------------------------------------------
 
@@ -205,6 +211,32 @@ local function stopSequence()
 	end
 end
 
+local function effect(name: string)
+	local camera = Workspace.CurrentCamera
+	if caseAt and camera then
+		-- In front of the glass, on the side the player looks from.
+		local toCamera = (camera.CFrame.Position - caseAt).Unit
+		EffectsController.burst(name, caseAt + toCamera * Config.Effects.CaseFront)
+	end
+end
+
+local function popScore()
+	local scale = scoreText:FindFirstChildOfClass("UIScale") or make("UIScale", { Parent = scoreText })
+	scale.Scale = Config.Effects.ScorePopScale
+	TweenUtil.play(scale, Theme.Motion.Pop, { Scale = 1 })
+end
+
+local function shake()
+	local E = Config.Effects
+	local info = TweenInfo.new(E.ShakeSeconds, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, E.ShakeSwings - 1, true)
+	local tween = TweenUtil.play(monitor, info, { Position = REST - UDim2.fromOffset(E.ShakePixels, 0) })
+	tween.Completed:Once(function(state: Enum.PlaybackState)
+		if state == Enum.PlaybackState.Completed and open then
+			monitor.Position = REST
+		end
+	end)
+end
+
 local function onFinished(outcome: unknown, score: unknown, fault: unknown)
 	if not open or type(outcome) ~= "string" or type(score) ~= "number" then
 		return
@@ -225,6 +257,8 @@ local function onFinished(outcome: unknown, score: unknown, fault: unknown)
 	if outcome == "Pass" then
 		SoundController.playUi("Success")
 		setStatus(`Test passed! Score {score}. This PC works.`, Colors.Success)
+		popScore()
+		effect("Pass")
 		return
 	end
 	if keepGlitches then
@@ -237,6 +271,11 @@ local function onFinished(outcome: unknown, score: unknown, fault: unknown)
 		end))
 	end
 	SoundController.playUi("Error")
+	shake()
+	if outcome == "Shutdown" then
+		effect("Short")
+		effect("Smoke")
+	end
 	local symptom = PostTest.symptom(outcome :: Types.TestOutcome)
 	if symptom then
 		local blamed = if type(fault) == "table" then fault :: any else nil
@@ -302,7 +341,12 @@ function TestController.stop()
 	if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(screen) then
 		GuiService.SelectedObject = nil
 	end
-	screen.Enabled = false
+	TweenUtil.play(monitor, Theme.Motion.Normal, { Position = HIDDEN })
+	task.delay(Theme.Motion.Normal.Time, function()
+		if not open then
+			screen.Enabled = false
+		end
+	end)
 end
 
 -- Switches the PC off and goes back to the bench.
@@ -317,13 +361,14 @@ local function leave()
 end
 
 -- Powers the PC on and shows the monitor. `closed` runs when the player
--- switches it off.
-function TestController.start(parts: { Types.PartView }, closed: () -> ())
+-- switches it off. `at` is where the PC stands, for sparks and confetti.
+function TestController.start(parts: { Types.PartView }, closed: () -> (), at: Vector3?)
 	if open then
 		return
 	end
 	open = true
 	onClosed = closed
+	caseAt = at
 	catalogParts = {}
 	for _, view in parts do
 		local def = PartCatalog.get(view.partId)
@@ -333,8 +378,8 @@ function TestController.start(parts: { Types.PartView }, closed: () -> ())
 	end
 	popBack = InputController.pushMenu(leave)
 	screen.Enabled = true
-	monitor.Position = UDim2.new(1, 40, 0.5, 0)
-	TweenUtil.play(monitor, Theme.Motion.Slow, { Position = UDim2.new(1, -16, 0.5, 0) })
+	monitor.Position = HIDDEN
+	TweenUtil.play(monitor, Theme.Motion.Slow, { Position = REST })
 	powerOn()
 end
 

@@ -17,6 +17,7 @@ local Format = require(Shared.Util.Format)
 local Trove = require(Shared.Util.Trove)
 local TweenUtil = require(Shared.Util.TweenUtil)
 
+local EffectsController = require(script.Parent.EffectsController)
 local SoundController = require(script.Parent.SoundController)
 
 local BuyerVisitController = {}
@@ -178,17 +179,8 @@ local function cashPop(plotIndex: number, spot: number, amount: number)
 	label.Text = Format.signedMoney(amount)
 	label.Parent = gui
 	gui.Parent = anchor
-	local sparks = Instance.new("ParticleEmitter")
-	sparks.Color = ColorSequence.new(Theme.Colors.Accent)
-	sparks.LightEmission = 1
-	sparks.Size = NumberSequence.new(0.25, 0)
-	sparks.Speed = NumberRange.new(5, 9)
-	sparks.SpreadAngle = Vector2.new(180, 180)
-	sparks.Lifetime = NumberRange.new(0.4, 0.8)
-	sparks.Rate = 0
-	sparks.Parent = anchor
 	anchor.Parent = Workspace
-	sparks:Emit(24)
+	EffectsController.burst("Coins", anchor.Position)
 	local info = TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 	TweenUtil.play(anchor, info, { CFrame = anchor.CFrame + Vector3.new(0, 2.5, 0) })
 	local out = TweenUtil.play(label, info, { TextTransparency = 1, TextStrokeTransparency = 1 })

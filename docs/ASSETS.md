@@ -103,7 +103,8 @@ Every sound is currently a free Creator Store sound. **Owner listen-check 2026-1
 | UI.Cash | final (ProSoundEffects) | |
 | PC.* | chosen | M3 uses PowerButton (open/close PC), HardDrive and Startup (first boot); M6 adds PostBeep, PostBeepLong (same sound, slowed), Fan and ShortCircuit; ErrorBeeps is unused. Fan, HardDrive and ShortCircuit are community uploads, approved 2026-12-21 |
 | Delivery.* | in use (M4) | Doorbell (3D at the door bell), BoxPickUp, BoxDrop, TapeRip (community, approved 2026-12-21), Trash |
-| Build.* | chosen | used from M5 |
+| Build.PartSnap / PartRemove | chosen | used from M5 |
+| Build.Handle / Screw / Lever / Clip / Plug / Paste / Panel | in use (M12 phase 3) | Pro Sound Effects clips, cut with `region` in SoundConfig. **Owner listen-check pending** |
 | Phone.Vibrate | chosen (community, approved 2026-12-21) | used from U1 (phone) |
 | Music.Bedroom / Garage | final (APM) | Garage used from M9 |
 

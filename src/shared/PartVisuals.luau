@@ -12,6 +12,7 @@ local PartVisuals = {}
 
 -- The spinning part of every fan: a Model whose pivot turns around its X axis.
 PartVisuals.RotorName = "FanRotor"
+PartVisuals.GlassTransparency = 0.45 -- the closed side panel
 
 local METAL = Color3.fromHex("B8BEC6")
 local DARK = Color3.fromHex("23262C")
@@ -283,7 +284,7 @@ end
 function PartVisuals.setPanelClosed(caseModel: Model, closed: boolean)
 	local panel = caseModel:FindFirstChild("SidePanel")
 	if panel and panel:IsA("BasePart") then
-		panel.Transparency = if closed then 0.45 else 1
+		panel.Transparency = if closed then PartVisuals.GlassTransparency else 1
 	end
 end
 

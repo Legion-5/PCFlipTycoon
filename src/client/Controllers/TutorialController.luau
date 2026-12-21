@@ -532,12 +532,26 @@ local function run()
 	end))
 end
 
+-- The view from behind the player, towards their house (they spawn facing it).
+local function behindPlayer(): CFrame?
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root or not root:IsA("BasePart") then
+		return nil
+	end
+	return CFrame.lookAt(root.Position - root.CFrame.LookVector * 11 + Vector3.new(0, 5.5, 0), root.Position + Vector3.new(0, 1.5, 0))
+end
+
 -- Before the loading screen fades on a very first join: look at the house from
 -- outside. Returns a function that flies in to the player.
 function TutorialController.intro(): () -> ()
 	local camera = Workspace.CurrentCamera
 	local bedroom = room()
 	if step() ~= 1 or not camera or not bedroom or not bedroom:IsA("Model") then
+		local view = behindPlayer()
+		if camera and view then
+			camera.CFrame = view -- the camera script keeps this direction
+		end
 		return function() end
 	end
 	local pivot = bedroom:GetPivot()
@@ -545,11 +559,7 @@ function TutorialController.intro(): () -> ()
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.CFrame = CFrame.lookAt((pivot * CFrame.new(T.IntroOffset)).Position, (pivot * CFrame.new(T.IntroLookOffset)).Position)
 	return function()
-		local character = player.Character
-		local root = character and character:FindFirstChild("HumanoidRootPart")
-		local target = if root and root:IsA("BasePart")
-			then CFrame.lookAt(root.Position - root.CFrame.LookVector * 11 + Vector3.new(0, 5.5, 0), root.Position + Vector3.new(0, 1.5, 0))
-			else camera.CFrame
+		local target = behindPlayer() or camera.CFrame
 		local tween = TweenUtil.play(camera, TweenInfo.new(T.IntroSeconds, Enum.EasingStyle.Quint, Enum.EasingDirection.InOut), { CFrame = target })
 		tween.Completed:Wait()
 		camera.CameraType = Enum.CameraType.Custom

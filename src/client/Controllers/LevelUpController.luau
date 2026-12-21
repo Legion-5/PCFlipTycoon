@@ -2,6 +2,7 @@
 -- The level-up moment: a banner with the new level and what it unlocked. It
 -- never blocks input.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -15,6 +16,7 @@ local TweenUtil = require(Shared.Util.TweenUtil)
 local Components = require(script.Parent.Parent.UI.Components)
 local UIController = require(script.Parent.UIController)
 local SoundController = require(script.Parent.SoundController)
+local EffectsController = require(script.Parent.EffectsController)
 
 local LevelUpController = {}
 
@@ -76,6 +78,11 @@ local function show(level: number, tier: number?)
 	text.Parent = card
 
 	SoundController.playUi("LevelUp")
+	local character = Players.LocalPlayer.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		EffectsController.burst("LevelUp", root.Position)
+	end
 	local full = UIController.getScale()
 	scale.Scale = full * 0.7
 	TweenUtil.play(card, Theme.Motion.Normal, { GroupTransparency = 0 })

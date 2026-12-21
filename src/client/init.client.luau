@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Types = require(Shared.Types)
+local IconConfig = require(Shared.IconConfig)
 
 local Controllers = script:WaitForChild("Controllers")
 local LoadingController = require(Controllers.LoadingController)
@@ -73,6 +74,17 @@ TutorialController.init()
 ObjectiveController.init()
 LevelUpController.init()
 AnimationController.init()
+
+-- Icons load now, so none pops in the first time a list shows it.
+task.spawn(function()
+	local icons: { any } = {}
+	for _, set in { IconConfig.Parts, IconConfig.Hud } do
+		for _, id in set do
+			table.insert(icons, id)
+		end
+	end
+	game:GetService("ContentProvider"):PreloadAsync(icons)
+end)
 HudController.setSettingsHandler(SettingsController.toggle)
 MovementController.start()
 

@@ -37,6 +37,8 @@ local xpText: TextLabel
 local ratingLabel: TextLabel
 local displayedCash = 0
 local displayedXp: number? = nil
+local displayedRating: number? = nil
+local ratingGroup: Frame
 local xpPill: Frame -- the level group inside the stats pill
 local belowStats: Frame
 local stopCashTween: (() -> ())? = nil
@@ -113,37 +115,64 @@ local function iconOnButton(button: TextButton, key: string)
 	})
 end
 
--- The floating "+$2" lives in its own layer over the top-left group, outside
--- the pills' list layout, so it never stretches the cash pill. Its width
--- follows its text.
-local FLOAT_X = 36 -- design units from the left of the stats pill
-local FLOAT_RISE = 30
+-- Floating "+$2" and "+15 XP" texts appear right of the stats pill, side by side
+-- when several change at once (a sale), and drift up as they fade. They have
+-- their own layer, so they never stretch the pill or hide behind the
+-- objective card below it.
+local FLOAT_START = 30 -- design units right of the pill, which swells a little as it bumps
+local FLOAT_GAP = 12
+local FLOAT_RISE = 14
+local statsPill: Frame
+local liveFloats: { TextLabel } = {}
 
-local function float(name: string, message: string, color: Color3, x: number)
+local function float(name: string, message: string, color: Color3)
 	local text = Components.label({
 		name = name,
 		text = message,
-		size = UDim2.fromOffset(0, 30),
-		position = UDim2.fromOffset(x, STATS_HEIGHT + 4),
+		size = UDim2.fromOffset(0, STATS_HEIGHT),
 		font = Theme.Fonts.Heavy,
 		textSize = Theme.TextSize.Label,
 		color = color,
 		autoX = true,
 	})
 	text.TextTruncate = Enum.TextTruncate.None
-	text.TextTransparency = 0
+	Components.make("UIStroke", { Color = Colors.Ink, Thickness = 1.5, Transparency = 0.3, Parent = text })
+	local scale = UIController.getScale()
+	local x = statsPill.AbsoluteSize.X / scale + FLOAT_START
+	for _, other in liveFloats do
+		x = math.max(x, other.Position.X.Offset + other.AbsoluteSize.X / scale + FLOAT_GAP)
+	end
+	text.Position = UDim2.fromOffset(x, 0)
 	text.Parent = floatLayer
-	local tween = TweenUtil.play(text, TweenInfo.new(1.1, Enum.EasingStyle.Quint), {
-		Position = UDim2.fromOffset(x, STATS_HEIGHT + 4 + FLOAT_RISE),
-		TextTransparency = 1,
-	})
+	table.insert(liveFloats, text)
+	local info = TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	TweenUtil.play(text:FindFirstChildOfClass("UIStroke") :: UIStroke, info, { Transparency = 1 })
+	local tween = TweenUtil.play(text, info, { Position = UDim2.fromOffset(x, -FLOAT_RISE), TextTransparency = 1 })
 	tween.Completed:Once(function()
+		local index = table.find(liveFloats, text)
+		if index then
+			table.remove(liveFloats, index)
+		end
 		text:Destroy()
 	end)
 end
 
 local function floatDelta(delta: number)
-	float("CashFloat", Format.signedMoney(delta), if delta >= 0 then Colors.Success else Colors.Danger, FLOAT_X)
+	float("CashFloat", Format.signedMoney(delta), if delta >= 0 then Colors.Success else Colors.Danger)
+end
+
+-- A quick pop. Each group has its own UIScale inside the scaled pill, so 1 is
+-- "normal".
+local function bump(group: Frame)
+	local scale = group:FindFirstChildOfClass("UIScale")
+	if scale then
+		local up = TweenUtil.play(scale, Theme.Motion.Fast, { Scale = Config.Effects.BumpScale })
+		up.Completed:Once(function(state: Enum.PlaybackState)
+			if state == Enum.PlaybackState.Completed then
+				TweenUtil.play(scale, Theme.Motion.Pop, { Scale = 1 })
+			end
+		end)
+	end
 end
 
 local function setCash(cash: number, animate: boolean)
@@ -166,14 +195,7 @@ local function setCash(cash: number, animate: boolean)
 	if delta > 0 then
 		SoundController.play("UI", "Cash")
 	end
-	-- Bump. This UIScale sits inside the already-scaled group, so 1 is "normal".
-	local scale = cashPill:FindFirstChildOfClass("UIScale")
-	if scale then
-		local up = TweenUtil.play(scale, Theme.Motion.Fast, { Scale = 1.08 })
-		up.Completed:Once(function()
-			TweenUtil.play(scale, Theme.Motion.Pop, { Scale = 1 })
-		end)
-	end
+	bump(cashPill)
 end
 
 local function refreshLevel()
@@ -182,13 +204,24 @@ local function refreshLevel()
 	local before = displayedXp
 	displayedXp = xpNumber
 	if before and xpNumber > before then
-		local x = (xpPill.AbsolutePosition.X - floatLayer.AbsolutePosition.X) / UIController.getScale()
-		float("XpFloat", `+{xpNumber - before} XP`, Colors.Xp, x)
+		float("XpFloat", `+{xpNumber - before} XP`, Colors.Xp)
+		bump(xpPill)
 	end
 	local level = Progression.levelForXp(xpNumber)
 	levelLabel.Text = `Lv {level}`
 	local progress = Progression.levelProgress(xpNumber)
-	TweenUtil.play(xpFill, Theme.Motion.Normal, { Size = UDim2.fromScale(progress, 1) })
+	if before and level > Progression.levelForXp(before) then
+		-- Fill up first, then start the new level from empty.
+		local full = TweenUtil.play(xpFill, Theme.Motion.Normal, { Size = UDim2.fromScale(1, 1) })
+		full.Completed:Once(function(state: Enum.PlaybackState)
+			if state == Enum.PlaybackState.Completed then
+				xpFill.Size = UDim2.fromScale(0, 1)
+				TweenUtil.play(xpFill, Theme.Motion.Slow, { Size = UDim2.fromScale(progress, 1) })
+			end
+		end)
+	else
+		TweenUtil.play(xpFill, Theme.Motion.Normal, { Size = UDim2.fromScale(progress, 1) })
+	end
 	if level >= Config.Progression.MaxLevel then
 		xpText.Text = "MAX"
 	else
@@ -200,6 +233,14 @@ local function refreshRating()
 	local rating = player:GetAttribute("Rating")
 	local value = if type(rating) == "number" then rating else Config.Economy.StartRating
 	ratingLabel.Text = string.format("%.1f", value)
+	-- Only changes the player can see in the rounded number.
+	local shown = math.floor(value * 10 + 0.5) / 10
+	local before = displayedRating
+	displayedRating = shown
+	if before and math.abs(shown - before) > 0.01 then
+		float("RatingFloat", string.format("%+.1f rating", shown - before), if shown > before then Colors.Star else Colors.Danger)
+		bump(ratingGroup)
+	end
 end
 
 function HudController.init()
@@ -220,6 +261,7 @@ function HudController.init()
 		Components.list(Enum.FillDirection.Horizontal, Theme.Spacing.S, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center),
 	})
 	UIController.scaled(left)
+	statsPill = left
 	table.insert(worldGroups, left)
 
 	-- Same position and scale as the stats pill, but no layout.
@@ -279,15 +321,17 @@ function HudController.init()
 	Components.make("UIScale", { Scale = 1, Parent = cashPill })
 
 	divider(2)
-	local ratingGroup = group("Rating", 3)
+	ratingGroup = group("Rating", 3)
 	local star = iconBadge("Star", "★", Colors.Star, Colors.AccentText)
 	star.Size = UDim2.fromOffset(ICON - 2, ICON - 2)
 	star.Parent = ratingGroup
 	ratingLabel = value("Value", "3.0", Theme.TextSize.Body)
 	ratingLabel.Parent = ratingGroup
+	Components.make("UIScale", { Scale = 1, Parent = ratingGroup })
 
 	divider(4)
 	xpPill = group("Level", 5)
+	Components.make("UIScale", { Scale = 1, Parent = xpPill })
 	local levelColumn: Frame = Components.make("Frame", {
 		Name = "Xp",
 		BackgroundTransparency = 1,

@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-21 · M12 phase 3: tweens, sounds and particles (Legion, on the Mac)
+Phase 2 (player animations) was approved after a check of all six actions, large and medium boxes and a reset while carrying.
+- **Bench sounds:** every assembly step has its own sound (screw, lever, clip, plug, paste, side panel, handling) and a small spark. The step names map to sounds in `Config.Build.StepSounds`.
+- **Bench motion:** the panels slide in and out, a finished step flashes green in the list, and the glass side panel slides on and off.
+- **Boxes:** dust when a box lands, is picked up or put down, scraps when it's opened, and the doorbell lights up. The real part models rise out of the box instead of coloured blocks.
+- **Tests:** a pass throws sparkles and pops the score. A failure shakes the monitor; a sudden shutdown also sparks and smokes.
+- **HUD:** cash, rating and level bump when they change, with "+$20", "+0.1 rating" and "+2 XP" side by side next to the stats pill. The XP bar fills up before a new level starts. A level-up also bursts around the player.
+- **Controller:** buttons show the pressed state for A. **Icons** load at the start.
+- **Spawn:** the camera starts behind the player, looking at their house.
+- All effects are data in `Config/Effects.luau`, played by `EffectsController`. New sounds are free Pro Sound Effects clips; `region` in SoundConfig cuts out the useful part.
+- **Fixed:** the price tag of a loose part for sale said "Label" (since M7; the price was written on the box's own label). The floating HUD texts were hidden behind the objective card (since M12 phase 1).
+- **Tested:** 143/143 in fresh Play, no errors or warnings in the final run. In the game: unboxing, opening and closing the panel, a full CPU install, a passed and a failed test, a level-up, a sale, and the bench on a simulated Galaxy A16. The sounds were checked to play, but nobody has listened to them yet.
+- **Owner playtest**
+  1. **Listen** at the bench: install a CPU (lever, paste, screws, fan plug), some RAM (clips) and close the side panel. Is any sound wrong or too loud?
+  2. Buy a part, then pick up, put down and open the box. Watch the dust and the part rising out.
+  3. Power on a working PC, then a faulty one if you have it.
+  4. Sell something while you stand in the room. Look at the numbers next to your cash.
+  5. Does anything feel slow or too busy?
+
 ## 2026-12-21 · M12 phase 2 player animations (Partner, macOS)
 
 The group owns PCFlipActions (74279579930891). It plays two loops and four one-shot actions on the upper body. Each client fits hands to the sides of carried boxes. The default walk and bench sit continue underneath.

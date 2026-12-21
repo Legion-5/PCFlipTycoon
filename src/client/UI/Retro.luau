@@ -182,13 +182,13 @@ function Retro.button(options: ButtonOptions): TextButton
 		render()
 	end)
 	button.InputBegan:Connect(function(input: InputObject)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		if Components.isPress(input) then
 			pressed = true
 			render()
 		end
 	end)
 	button.InputEnded:Connect(function(input: InputObject)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		if Components.isPress(input) then
 			pressed = false
 			render()
 		end

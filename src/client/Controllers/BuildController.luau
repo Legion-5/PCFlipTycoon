@@ -27,6 +27,7 @@ local PartCatalog = require(Shared.PartCatalog)
 local IconConfig = require(Shared.IconConfig)
 local Compatibility = require(Shared.Compatibility)
 local BuildSteps = require(Shared.BuildSteps)
+local Assembly = require(Shared.Assembly)
 local PartVisuals = require(Shared.PartVisuals)
 local BuildLayout = require(Shared.BuildLayout)
 local Format = require(Shared.Util.Format)
@@ -38,6 +39,7 @@ local UIController = require(script.Parent.UIController)
 local InputController = require(script.Parent.InputController)
 local AnimationController = require(script.Parent.AnimationController)
 local SoundController = require(script.Parent.SoundController)
+local EffectsController = require(script.Parent.EffectsController)
 local MovementController = require(script.Parent.MovementController)
 local HudController = require(script.Parent.HudController)
 local InventoryController = require(script.Parent.InventoryController)
@@ -68,6 +70,7 @@ local COLUMNS_BELOW_HEIGHT = 600
 local active = false
 local parts: { PartView } = {}
 local panelClosed = false
+local shownPanelClosed = false -- what the 3D panel last showed
 local cableManaged = false
 local lastOutcome: string? = nil -- last Power On test of this exact PC
 local lastScore = 0
@@ -90,6 +93,7 @@ local savedCamera: CFrame? = nil
 local savedFov = 70
 local unfreeze: (() -> ())? = nil
 local popBack: (() -> ())? = nil
+local doneAt: { [string]: number } = {} -- when a checklist step was finished (0 = before)
 
 -- UI
 local screen: ScreenGui
@@ -155,6 +159,12 @@ local function cleanSnapshot(raw: any): ({ PartView }, boolean)
 	return out, type(raw) == "table" and raw.panelClosed == true
 end
 
+-- The middle of the case in the world, for effects.
+local function caseCentre(): Vector3?
+	local mount = mountCFrame()
+	return if mount then BuildLayout.caseFrame(mount).Position else nil
+end
+
 -- Message strip ----------------------------------------------------------------
 
 type Tone = "Info" | "Good" | "Bad"
@@ -189,6 +199,66 @@ local function idleStrip()
 		local def = if faultPartId then PartCatalog.get(faultPartId) else nil
 		setStrip(if def then `The {def.name} is faulty. Open the panel and swap it.` else "Something is faulty. Test again to find the part.", "Bad", "Test again", startTest)
 	end
+end
+
+-- Panel motion -----------------------------------------------------------------------
+
+local layout: () -> ()
+local justOpened = false -- the first render: nothing was "just finished"
+
+type Slide = { gui: GuiObject, x: number, y: number } -- the side it comes from, -1 to 1
+
+local function offsetOf(slide: Slide): UDim2
+	local pixels = Config.Effects.PanelSlide * UIController.getScale()
+	return UDim2.fromOffset(slide.x * pixels, slide.y * pixels)
+end
+
+-- Panels glide in from just off their place. layout() always knows that place;
+-- it also resets the others, so slide everything in one call.
+local function slideIn(slides: { Slide })
+	layout()
+	for _, slide in slides do
+		local rest = slide.gui.Position
+		slide.gui.Position = rest + offsetOf(slide)
+		TweenUtil.play(slide.gui, Theme.Motion.Normal, { Position = rest })
+	end
+end
+
+local function setPanelsVisible(visible: boolean, withHeader: boolean?)
+	local appearing = visible and not stepsPanel.Visible
+	stepsPanel.Visible = visible
+	trayPanel.Visible = visible
+	strip.Visible = visible
+	if appearing then
+		local slides: { Slide } = {
+			{ gui = stepsPanel, x = -1, y = 0 },
+			{ gui = trayPanel, x = 0, y = 1 },
+			{ gui = strip, x = 0, y = 1 },
+		}
+		if withHeader then
+			table.insert(slides, { gui = header, x = 0, y = -1 })
+		end
+		slideIn(slides)
+	end
+end
+
+-- Everything leaves the screen, then it's switched off.
+local function slideOut()
+	layout()
+	for _, slide in {
+		{ gui = header, x = 0, y = -1.5 },
+		{ gui = stepsPanel, x = -4, y = 0 },
+		{ gui = trayPanel, x = 0, y = 3 },
+		{ gui = strip, x = 0, y = 3 },
+		{ gui = assemblyPanel, x = 0, y = 2 },
+	} :: { Slide } do
+		TweenUtil.play(slide.gui, Theme.Motion.Normal, { Position = slide.gui.Position + offsetOf(slide) })
+	end
+	task.delay(Theme.Motion.Normal.Time, function()
+		if not active then
+			screen.Enabled = false
+		end
+	end)
 end
 
 -- 3D slot highlight ----------------------------------------------------------------
@@ -328,10 +398,14 @@ local render: () -> ()
 
 local function showStep(step: Types.AssemblyPrompt)
 	clearGhost()
+	local opening = not assemblyPanel.Visible
 	assemblyPanel.Visible = true
 	stepsPanel.Visible = false
 	trayPanel.Visible = false
 	strip.Visible = false
+	if opening then
+		slideIn({ { gui = assemblyPanel, x = 0, y = 1 } })
+	end
 	instruction.Text = `{step.key}   ·   {step.index} / {step.total}`
 	advance.Text = step.label
 	progress.Size = UDim2.fromScale((step.index - 1) / step.total, 1)
@@ -452,6 +526,8 @@ local function call(action: string, uid: string?)
 	end
 	busy = true
 	local requestEpoch = epoch
+	local finishing = if action == "step" and current then current.label else nil
+	local finishingAt = if finishing and ghost and ghost:IsA("BasePart") then ghost.Position else nil
 	if action ~= "step" and action ~= "cancel" then
 		targetUid = uid
 	end
@@ -465,6 +541,12 @@ local function call(action: string, uid: string?)
 	if not active then
 		return
 	end
+	if finishing and ok and type(res) == "table" and res.ok then
+		SoundController.play("Build", Assembly.sound(finishing))
+		if finishingAt then
+			EffectsController.burst("Tick", finishingAt)
+		end
+	end
 	if ok and type(res) == "table" and res.prompt then
 		local step: Types.AssemblyPrompt = res.prompt
 		current = step
@@ -477,9 +559,7 @@ local function call(action: string, uid: string?)
 	current = nil
 	selectedUid = nil
 	assemblyPanel.Visible = false
-	stepsPanel.Visible = true
-	trayPanel.Visible = true
-	strip.Visible = true
+	setPanelsVisible(true)
 	if not ok or type(res) ~= "table" then
 		render()
 		setStrip("Couldn't reach the server. Try again.", "Bad")
@@ -538,6 +618,20 @@ local function stepRow(step: BuildSteps.Step, order: number): Frame
 		layoutOrder = 0,
 	})
 	title.Parent = row
+	-- Flash green when the step has just been finished. Rows are rebuilt often,
+	-- so pick the flash up where it was.
+	if step.state == "done" then
+		local since = os.clock() - (doneAt[step.key] or 0)
+		local left = 1 - since / Config.Effects.StepFlashSeconds
+		if left > 0 then
+			local rest = row.BackgroundColor3
+			row.BackgroundColor3 = rest:Lerp(Colors.Success, left)
+			title.TextColor3 = Colors.Success:Lerp(Colors.Text, left)
+			local info = TweenInfo.new(left * Config.Effects.StepFlashSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+			TweenUtil.play(row, info, { BackgroundColor3 = rest })
+			TweenUtil.play(title, info, { TextColor3 = Colors.Success })
+		end
+	end
 	if step.hint then
 		Components.label({ text = step.hint, size = UDim2.new(1, 0, 0, 20), textSize = Theme.TextSize.Small, color = Colors.TextDim, layoutOrder = 1 }).Parent = row
 	end
@@ -594,6 +688,13 @@ local function renderSteps()
 		end
 	end
 	local steps = BuildSteps.steps(installed(), panelClosed)
+	for _, step in steps do
+		if step.state ~= "done" then
+			doneAt[step.key] = nil
+		elseif not doneAt[step.key] then
+			doneAt[step.key] = if justOpened then 0 else os.clock()
+		end
+	end
 	for i, step in steps do
 		if step.key ~= "Panel" then
 			stepRow(step, i).Parent = stepsList
@@ -785,73 +886,95 @@ render = function()
 	end
 end
 
+-- Shows a copy of `source` gliding in from `from` (world offset) while the real
+-- one stays hidden. The replicated part itself never moves, so an interrupted
+-- animation leaves the bench exactly as the server built it.
+local function glideIn(source: PVInstance, from: Vector3, seconds: number)
+	local target = source:GetPivot()
+	local copy = source:Clone()
+	local hidden: { BasePart } = {}
+	local function hide(item: Instance)
+		if item:IsA("BasePart") then
+			item.LocalTransparencyModifier = 1
+			table.insert(hidden, item)
+		end
+	end
+	hide(source)
+	for _, item in source:GetDescendants() do
+		hide(item)
+	end
+	copy:PivotTo(target + from)
+	copy.Parent = source.Parent
+	TweenUtil.number(0, 1, TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In), function(alpha: number)
+		if copy.Parent then
+			copy:PivotTo(target + from * (1 - alpha))
+		end
+	end)
+	task.delay(seconds, function()
+		copy:Destroy()
+		for _, part in hidden do
+			part.LocalTransparencyModifier = 0
+		end
+	end)
+end
+
+-- The PC on the bench and one of its parts, once they have replicated.
+local function installedModel(uid: string): Model?
+	local b = bench()
+	local holder = b and b:WaitForChild("BuildModel", 2)
+	local model = holder and holder:WaitForChild(uid, 2)
+	return if model and model:IsA("Model") then model else nil
+end
+
 -- Snap animation for a part the server just placed.
 local function animateInstalled(uid: string)
 	task.spawn(function()
-		local b = bench()
-		local holder = b and b:WaitForChild("BuildModel", 2)
-		local model = holder and holder:WaitForChild(uid, 2)
-		if not model or not model:IsA("Model") then
+		local model = installedModel(uid)
+		if not model then
 			return
 		end
-		local target = model:GetPivot()
-		local lift = (mountCFrame() or target).UpVector * B.SnapLift
-		-- Never offset the replicated part. Even an interrupted tween must
-		-- leave the bench exactly where the server assembled it.
-		local ghost = model:Clone()
-		local hidden: { [BasePart]: number } = {}
-		for _, item in model:GetDescendants() do
-			if item:IsA("BasePart") then
-				hidden[item] = item.LocalTransparencyModifier
-				item.LocalTransparencyModifier = 1
-			end
-		end
-		ghost:PivotTo(target + lift)
-		ghost.Parent = model
-		task.delay(B.SnapSeconds, function()
-			ghost:Destroy()
-			for part, previous in hidden do
-				if part.Parent then
-					part.LocalTransparencyModifier = previous
-				end
-			end
-		end)
-		TweenUtil.number(0, 1, TweenInfo.new(B.SnapSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In), function(alpha: number)
-			if ghost.Parent then
-				ghost:PivotTo(target + lift * (1 - alpha))
-			end
-		end)
+		glideIn(model, (mountCFrame() or model:GetPivot()).UpVector * B.SnapLift, B.SnapSeconds)
 		task.delay(B.SnapSeconds, function()
 			local body = model.PrimaryPart
 			if body then
 				SoundController.playAt("Build", "PartSnap", body)
-				local attachment = Instance.new("Attachment")
-				attachment.Parent = body
-				local sparks = Instance.new("ParticleEmitter")
-				sparks.Color = ColorSequence.new(Colors.Accent)
-				sparks.LightEmission = 1
-				sparks.Size = NumberSequence.new(0.08, 0)
-				sparks.Speed = NumberRange.new(3, 6)
-				sparks.SpreadAngle = Vector2.new(180, 180)
-				sparks.Lifetime = NumberRange.new(0.2, 0.4)
-				sparks.Rate = 0
-				sparks.Parent = attachment
-				sparks:Emit(14)
-				task.delay(1, function()
-					attachment:Destroy()
-				end)
+				EffectsController.burst("Snap", body.Position)
 			end
 		end)
 	end)
 end
 
--- Testing -------------------------------------------------------------------------
-
-local function setPanelsVisible(visible: boolean)
-	stepsPanel.Visible = visible
-	trayPanel.Visible = visible
-	strip.Visible = visible
+-- The glass side panel slides on, or off and away.
+local function animatePanel(closed: boolean)
+	task.spawn(function()
+		local caseUid: string? = nil
+		for _, view in parts do
+			local def = PartCatalog.get(view.partId)
+			if def and def.category == "Case" then
+				caseUid = view.uid
+			end
+		end
+		local model = caseUid and installedModel(caseUid)
+		local panel = model and model:FindFirstChild("SidePanel")
+		if not model or not panel or not panel:IsA("BasePart") then
+			return
+		end
+		local away = panel.CFrame.LookVector * -B.PanelSlide
+		if closed then
+			glideIn(panel, away, B.PanelSlideSeconds)
+			return
+		end
+		local copy = panel:Clone()
+		copy.Transparency = PartVisuals.GlassTransparency
+		copy.Parent = model
+		local tween = TweenUtil.play(copy, TweenInfo.new(B.PanelSlideSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = panel.CFrame + away, Transparency = 1 })
+		tween.Completed:Once(function()
+			copy:Destroy()
+		end)
+	end)
 end
+
+-- Testing -------------------------------------------------------------------------
 
 startTest = function()
 	if not active or busy or current or testing or not panelClosed then
@@ -866,7 +989,7 @@ startTest = function()
 		setPanelsVisible(true)
 		render()
 		idleStrip()
-	end)
+	end, caseCentre())
 end
 
 -- Enter / exit --------------------------------------------------------------------
@@ -881,10 +1004,6 @@ local function close()
 	busy = false
 	testing = false
 	TestController.stop()
-	assemblyPanel.Visible = false
-	stepsPanel.Visible = true
-	trayPanel.Visible = true
-	strip.Visible = true
 	sessionTrove:Clean()
 	clearGhost()
 	if popBack then
@@ -894,7 +1013,8 @@ local function close()
 	if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(screen) then
 		GuiService.SelectedObject = nil
 	end
-	screen.Enabled = false
+	slideOut()
+	SoundController.playUi("Close")
 	ProximityPromptService.Enabled = true
 	HudController.setWorldHudVisible(true)
 	local camera = Workspace.CurrentCamera
@@ -928,6 +1048,7 @@ local function open(snapshot: any)
 	end
 	active = true
 	parts, panelClosed = cleanSnapshot(snapshot)
+	shownPanelClosed = panelClosed
 	selectedUid = nil
 
 	unfreeze = MovementController.freeze("Build")
@@ -962,8 +1083,14 @@ local function open(snapshot: any)
 	end))
 
 	screen.Enabled = true
+	assemblyPanel.Visible = false
+	table.clear(doneAt)
+	justOpened = true
 	render()
+	justOpened = false
 	idleStrip()
+	stepsPanel.Visible = false -- so that they slide in
+	setPanelsVisible(true, true)
 	SoundController.playUi("Open")
 end
 
@@ -976,6 +1103,10 @@ local function onState(kind: unknown, snapshot: unknown, info: unknown)
 		if active then
 			parts, panelClosed = cleanSnapshot(snapshot)
 			render()
+			if panelClosed ~= shownPanelClosed then
+				shownPanelClosed = panelClosed
+				animatePanel(panelClosed)
+			end
 		end
 		local details: { [string]: any } = if type(info) == "table" then info :: any else {}
 		if type(details.installed) == "string" then
@@ -1005,7 +1136,7 @@ end
 
 -- Fits the bench screen to the viewport. Sizes are design units (each panel
 -- has its own UIScale); positions are pixels.
-local function layout()
+layout = function()
 	if not screen then
 		return
 	end

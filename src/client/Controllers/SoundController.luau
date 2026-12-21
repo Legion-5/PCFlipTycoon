@@ -35,6 +35,10 @@ local function createSound(category: string, name: string, def: SoundConfig.Soun
 	sound.PlaybackSpeed = def.playbackSpeed or 1
 	sound.Looped = def.looped == true
 	sound.SoundGroup = group
+	if def.region then
+		sound.PlaybackRegionsEnabled = true
+		sound.PlaybackRegion = def.region
+	end
 	sound.Parent = container
 	return sound
 end
@@ -74,7 +78,7 @@ end
 function SoundController.play(category: string, name: string)
 	local sound = sounds[key(category, name)]
 	if sound then
-		sound.TimePosition = 0
+		sound.TimePosition = if sound.PlaybackRegionsEnabled then sound.PlaybackRegion.Min else 0
 		sound:Play()
 	end
 end

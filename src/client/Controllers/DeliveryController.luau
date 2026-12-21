@@ -16,10 +16,12 @@ local Config = require(Shared.Config)
 local Theme = require(Shared.Theme)
 local Net = require(Shared.Net)
 local PartCatalog = require(Shared.PartCatalog)
+local PartVisuals = require(Shared.PartVisuals)
 local TweenUtil = require(Shared.Util.TweenUtil)
 local Trove = require(Shared.Util.Trove)
 
 local AnimationController = require(script.Parent.AnimationController)
+local EffectsController = require(script.Parent.EffectsController)
 local SoundController = require(script.Parent.SoundController)
 local ToastController = require(script.Parent.ToastController)
 
@@ -142,31 +144,55 @@ local function watchBox(box: Model)
 	check()
 end
 
--- Placeholder "part pops out" effect: a coloured block with its name.
-local function popPart(box: Model, partId: string, condition: string, index: number)
+-- Where a box touches the ground, for dust.
+local function under(body: BasePart): Vector3
+	return body.Position - Vector3.new(0, body.Size.Y / 2, 0)
+end
+
+-- The unboxed part floats up out of the box with its name, spins and fades.
+local function popPart(box: Model, partId: string, condition: string, index: number, count: number)
 	local def = PartCatalog.get(partId)
 	local body = box.PrimaryPart
 	if not def or not body then
 		return
 	end
 	local startCFrame = body.CFrame * CFrame.new(0, body.Size.Y / 2 + 0.4, 0)
-	local block = Instance.new("Part")
-	block.Name = "UnboxPop"
-	block.Anchored = true
-	block.CanCollide = false
-	block.CanQuery = false
-	block.CanTouch = false
-	block.CastShadow = false
-	block.Size = Vector3.new(0.9, 0.5, 0.9)
-	block.Material = Enum.Material.SmoothPlastic
-	block.Color = Theme.Retro.Category[def.category] or Theme.Colors.Accent
-	block.CFrame = startCFrame
+	local item = PartVisuals.preview(def)
+	item.Name = "UnboxPop"
+	local pieces: { BasePart } = {}
+	for _, piece in item:GetDescendants() do
+		if piece:IsA("BasePart") then
+			piece.Anchored = true
+			piece.CanCollide = false
+			piece.CanQuery = false
+			piece.CanTouch = false
+			piece.CastShadow = false
+			table.insert(pieces, piece)
+		elseif piece:IsA("SurfaceGui") then
+			piece.Enabled = false -- the name is on the label; these can't fade
+		end
+	end
+	local extents = item:GetExtentsSize()
+	local fit = math.min(1, D.PopMaxSize / math.max(extents.X, extents.Y, extents.Z))
+	item:ScaleTo(fit)
+	item:PivotTo(startCFrame)
+
+	local anchor = Instance.new("Part")
+	anchor.Name = "Label"
+	anchor.Anchored = true
+	anchor.CanCollide = false
+	anchor.CanQuery = false
+	anchor.CanTouch = false
+	anchor.Transparency = 1
+	anchor.Size = Vector3.one * 0.1
+	anchor.CFrame = startCFrame
+	anchor.Parent = item
 	local billboard = Instance.new("BillboardGui")
 	billboard.Size = UDim2.fromOffset(220, 46)
-	billboard.StudsOffset = Vector3.new(0, 1, 0)
+	billboard.StudsOffset = Vector3.new(0, 1.4, 0)
 	billboard.AlwaysOnTop = true
 	billboard.LightInfluence = 0
-	billboard.Parent = block
+	billboard.Parent = anchor
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
@@ -176,17 +202,22 @@ local function popPart(box: Model, partId: string, condition: string, index: num
 	label.FontFace = Theme.Fonts.Bold
 	label.TextScaled = true
 	label.Parent = billboard
-	block.Parent = Workspace
+	item.Parent = Workspace
 
-	local spread = (index - 1) * 0.8 - 1.2
-	local up = TweenUtil.play(block, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-		CFrame = startCFrame * CFrame.new(spread, D.PopHeight, 0) * CFrame.Angles(0, math.rad(180), 0),
-	})
-	up.Completed:Once(function()
-		TweenUtil.play(block, TweenInfo.new(D.PopSeconds, Enum.EasingStyle.Sine), { Transparency = 1 })
-		local fade = TweenUtil.play(label, TweenInfo.new(D.PopSeconds, Enum.EasingStyle.Sine), { TextTransparency = 1, TextStrokeTransparency = 1 })
+	local spread = (index - 1) * D.PopSpread - (math.min(count, MAX_POPS) - 1) * D.PopSpread / 2
+	TweenUtil.number(0, 1, TweenInfo.new(D.PopRiseSeconds, Enum.EasingStyle.Back, Enum.EasingDirection.Out), function(alpha: number)
+		if item.Parent then
+			item:PivotTo(startCFrame * CFrame.new(spread * alpha, D.PopHeight * alpha, 0) * CFrame.Angles(0, math.pi * alpha, 0))
+		end
+	end)
+	task.delay(D.PopRiseSeconds, function()
+		local info = TweenInfo.new(D.PopSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		for _, piece in pieces do
+			TweenUtil.play(piece, info, { Transparency = 1 })
+		end
+		local fade = TweenUtil.play(label, info, { TextTransparency = 1, TextStrokeTransparency = 1 })
 		fade.Completed:Once(function()
-			block:Destroy()
+			item:Destroy()
 		end)
 	end)
 end
@@ -219,18 +250,29 @@ local function onEvent(kind: unknown, box: unknown, info: unknown)
 		else
 			SoundController.play("Delivery", "Doorbell")
 		end
+		if bell then
+			EffectsController.flash(bell, Theme.Colors.Accent, Config.Effects.BellFlashes, Config.Effects.BellFlashSeconds)
+		end
+		if body then
+			EffectsController.burst("Dust", under(body))
+		end
 		local title = if type(details.title) == "string" then details.title else "your order"
 		ToastController.show(`Ding-dong! Parcel at the door: {title}`, "Info")
 	elseif kind == "PickedUp" then
 		SoundController.play("Delivery", "BoxPickUp")
+		if body then
+			EffectsController.burst("Dust", under(body))
+		end
 	elseif kind == "PutDown" then
 		if body then
 			SoundController.playAt("Delivery", "BoxDrop", body)
+			EffectsController.burst("Dust", under(body))
 		end
 	elseif kind == "Opened" then
 		AnimationController.shot("OpenBox")
 		if body then
 			SoundController.playAt("Delivery", "TapeRip", body)
+			EffectsController.burst("Paper", body.Position + Vector3.new(0, body.Size.Y / 2, 0))
 		end
 		local model = if typeof(box) == "Instance" and (box :: Instance):IsA("Model") then box :: Model else nil
 		if model then
@@ -243,7 +285,7 @@ local function onEvent(kind: unknown, box: unknown, info: unknown)
 			end
 			local def = PartCatalog.get(entry.partId)
 			if model and i <= MAX_POPS then
-				task.delay((i - 1) * POP_STAGGER, popPart, model, entry.partId, entry.condition, i)
+				task.delay((i - 1) * POP_STAGGER, popPart, model, entry.partId, entry.condition, i, #parts)
 			end
 			if def and type(entry.listed) == "string" and entry.listed ~= entry.condition then
 				local listedRank = table.find(CONDITION_ORDER, entry.listed) or 0

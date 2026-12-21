@@ -30,7 +30,10 @@ return table.freeze({
 	FlapOpenDegrees = 115,
 	FlapSeconds = 0.5,
 	PopHeight = 2.4, -- studs the unboxed part floats up
-	PopSeconds = 1.6,
+	PopRiseSeconds = 0.5,
+	PopSeconds = 1.6, -- then it fades
+	PopSpread = 1.5, -- studs between parts popping out of one box
+	PopMaxSize = 1.8, -- studs; bigger parts are shown smaller
 
 	-- Attributes on box models (read by the client)
 	BoxFolderName = "Boxes", -- a folder inside each plot
