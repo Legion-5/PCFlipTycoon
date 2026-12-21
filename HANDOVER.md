@@ -14,6 +14,18 @@ The game itself lives in a Roblox group's Team Create place. The code lives in t
 | Field | Value |
 |---|---|
 | Last updated | 2026-12-20 |
+| Handed over by | Partner (macOS) |
+| Handed to | Legion (Windows) |
+| Currently working | Nobody. Claim this before starting (see section 5). |
+| Rojo connected by | Nobody |
+| Done and tested | M1, sprint, M2, **M3** (bedroom, Use PC, KerbOS desktop, KerbSide marketplace, Bank) and **M4** (parcels: doorbell, carry, put down at the bench, open, trash), plus custom prompt cards and a cash-float fix. Owner playtests passed. Unit tests: 65/65. |
+| In progress | Nothing |
+| Next step | **Start M5**: building and compatibility (build mode at the bench). Use effort **high**. See `docs/PLAN.md` "Handoff". |
+| Open items | **Studio place must be saved** (File → Save to Roblox) so the new `Assets.Templates.Bedroom` and `Assets.Boxes` exist for you. Phone layout and controller not yet tested for the PC and prompts. No carry animation yet. Junk PC unboxing (loose parts vs. on the bench) to decide in M5. Sound choices still unreviewed. See `docs/KNOWN_ISSUES.md`. |
+| Notes for the next person | New debug commands (Server command bar during Play): `giveBoxes(userId, count, partId?)`, `arriveAll`, `setXp`, `market`, `orders`. Run them as `game.ServerScriptService.Server.DebugHook:Invoke("giveBoxes", game.Players:GetPlayers()[1].UserId, 3)`. The Server command bar doesn't respond while another collaborator is in the live session. Mac launchers `start-rojo.command` and `start-claude.command` are in the repo. |
+
+---|---|
+| Last updated | 2026-12-20 |
 | Handed over by | Legion (Windows) |
 | Handed to | Partner (macOS) |
 | Currently working | Partner (macOS), since 2026-12-20 |
@@ -141,3 +153,4 @@ Do this when the human says they're stopping, or as soon as their usage is runni
 ## 8. Handover log
 
 - 2026-12-20: Legion → Partner. M1, sprint and M2 done and tested. Next: M3 (effort medium).
+- 2026-12-20: Partner → Legion. Mac setup done; M3 and M4 done and tested, plus custom prompt cards. Next: M5 (effort high).

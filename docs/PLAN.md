@@ -6,12 +6,12 @@ The design is in `docs/GDD.md`. Milestones follow the order in CLAUDE.md. After 
 
 ---
 
-## Handoff (2026-12-20)
-The owner is handing the next milestone to the collaborator, working from his own computer.
-
-- **Done and tested:** M1 (skeleton and saving), M1.5 (sprint) and M2 (part catalog and inventory). Owner playtests passed; details and test steps are in `docs/CHANGELOG.md`.
-- **Next: M3, the in-game PC and KerbSide marketplace. Not started.** See the M3 section below and GDD §5.1 and §8.
-- **Before starting:** pull the latest from GitHub; read `CLAUDE.md`, the GDD and `docs/KNOWN_ISSUES.md`. Run the unit tests during Play (`require(game.ServerScriptService.Server.Tests.RunUnitTest)()`) and make sure Rojo has synced before pressing Play. Building blocks ready for M3: `PartCatalog`, `Valuation`, `Compatibility`, `InventoryService`, `WalletService`, `InventoryController`, and `MovementController.blockSprint("PC")` for while the PC is open.
+## Handoff (2026-12-20, Partner → Legion)
+- **Done and tested:** M1, M1.5 (sprint), M2, M3 (in-game PC, KerbSide, Bank) and M4 (parcels and boxes), plus custom prompt cards. Owner playtests passed; details and test steps are in `docs/CHANGELOG.md`.
+- **Next: M5, building and compatibility. Not started.** See the M5 section below and GDD §5.4, §6.5, §6.7. Use effort **high** (it defines rules).
+- **Building blocks ready for M5:** `Compatibility` (all install/remove rules with reasons), `InventoryService` (parts are revealed when unboxed), `Bedroom.Bench.BuildCase` placeholder with the `Bench.Top.CaseMount` attachment, `MovementController.freeze(reason)` for build mode, `PromptController` cards for any new prompts, `UI/Retro` and `UI/Components` for UI.
+- **Decide in M5:** whether opening a junk-PC box should put the machine straight onto the bench as a build (the tutorial in GDD 5.10 assumes it) instead of loose parts.
+- **Before starting:** pull, read `CLAUDE.md`, the GDD and `docs/KNOWN_ISSUES.md`. Make sure the Studio place has `Assets.Templates.Bedroom` and `Assets.Boxes` (the Mac session built them in Studio and saved the place).
 
 ## M0 · Project setup and design docs — ✅
 - ✅ CLAUDE.md committed (`e8c97d2`), launcher .bat files committed (`41b56b6`)
@@ -59,7 +59,7 @@ The owner is handing the next milestone to the collaborator, working from his ow
 **Done when:** a player can open the PC, browse, filter, sort and buy; cash drops server-side; another client cannot buy from someone else's PC.
 **Result:** all five steps built. Each player has their own feed, and buying requires standing at your own desk, so nobody can buy through another plot's PC. Purchases are saved as `Order`s; M4 turns them into boxes. Details and test steps in CHANGELOG.
 
-## M4 · Delivery and boxes — ✅ built and self-tested 2026-12-20 (waiting for the owner's playtest)
+## M4 · Delivery and boxes — ✅ (owner playtest passed 2026-12-20, after two fixes: bench prompt conflict, cash float width)
 Orders and timers, doorbell, box spawn at the door (3 sizes), pick-up with carry pose, open at the bench (tape rip, flaps, pop), trash for $2. Pending orders survive rejoin (box spawns on return).
 **Result:** all built (see CHANGELOG). Not yet: a real carry animation (arms stay at the sides; needs an uploaded animation, listed in ASSETS.md) and an inventory screen (M5's part tray shows unboxed parts).
 
