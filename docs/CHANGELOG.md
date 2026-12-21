@@ -39,6 +39,8 @@
 - Stopped and replayed: the 4 remaining boxes came back at the door, cash $17, 5 parts in the inventory.
 - Unit tests 65/65. Output: no errors or warnings from our scripts.
 
+**Fix after the owner's first M4 playtest:** an empty box on the bench sometimes couldn't be trashed, and no new box could be put down. Cause: while carrying a box next to a full bench, "Trash" (E) and "Put box down" (E) both showed, and Roblox gave the key press to "Put box down", which the server refused because the bench was busy. Now the bench's drop anchor gets a `Busy` attribute and clients hide "Put box down" until the bench is free. Re-tested with that exact sequence: E trashed the box (+$2), then E put the carried box down.
+
 **How to playtest M4**
 1. Rojo connected, Play. You start with 4 boxes inside your door (from your earlier test buys).
 2. Walk to a box and press **E** (gamepad X) to pick it up. You walk slower and can't sprint.

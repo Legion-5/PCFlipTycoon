@@ -561,7 +561,7 @@ Key starting values (*tune*):
 
 ## 14. Non-goals (early game)
 
-- No monetisation (no game passes, dev products or premium features) in Stages 1–3. The design stays open for a few game passes later (e.g. 2x cash, faster delivery): cash income goes through `WalletService` and delivery times through `Config`, so a multiplier can be added in one place. Not built.
+- ~~No monetisation in Stages 1–3.~~ Changed 2026-12-20: monetisation is planned as PLAN M14, after the core game: game passes 2x Cash (149 R$), Express Delivery (49 R$), VIP Seller (199 R$), and a repeatable Extra Listing Slot developer product (15 R$ each, capped). Cash income goes through `WalletService` and delivery times through `Config`, so each multiplier is added in one place. No pay-to-skip and no random paid items.
 - No trading between players and no player-to-player sales.
 - No storefront mechanics (teaser only).
 - Visiting: other players can walk into a plot and look, but cannot touch items (server rejects non-owners).

@@ -53,7 +53,11 @@ local function refreshPrompt(prompt: ProximityPrompt)
 	end
 	local show = isMine(prompt)
 	if prompt.Name == PLACE_PROMPT then
-		show = show and player:GetAttribute("Carrying") == true
+		-- Only while carrying, and only when the bench is free (the server marks
+		-- the anchor Busy); otherwise it would steal E from the box's own prompt.
+		local anchor = prompt.Parent
+		local busy = anchor ~= nil and anchor:GetAttribute("Busy") == true
+		show = show and player:GetAttribute("Carrying") == true and not busy
 	end
 	prompt.Enabled = show
 end
@@ -262,6 +266,11 @@ function DeliveryController.init()
 		plots.DescendantAdded:Connect(function(descendant: Instance)
 			if descendant:IsA("ProximityPrompt") then
 				refreshPrompt(descendant)
+				if descendant.Name == PLACE_PROMPT and descendant.Parent then
+					descendant.Parent:GetAttributeChangedSignal("Busy"):Connect(function()
+						refreshPrompt(descendant)
+					end)
+				end
 			elseif descendant:IsA("Model") and descendant:GetAttribute("OrderId") ~= nil then
 				watchBox(descendant)
 			end
@@ -272,6 +281,10 @@ function DeliveryController.init()
 		for _, descendant in plots:GetDescendants() do
 			if descendant:IsA("Model") and descendant:GetAttribute("OrderId") ~= nil then
 				watchBox(descendant)
+			elseif descendant:IsA("ProximityPrompt") and descendant.Name == PLACE_PROMPT and descendant.Parent then
+				descendant.Parent:GetAttributeChangedSignal("Busy"):Connect(function()
+					refreshPrompt(descendant)
+				end)
 			end
 		end
 		refreshAll()

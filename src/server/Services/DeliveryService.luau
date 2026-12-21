@@ -95,6 +95,24 @@ local function roomRotation(player: Player): CFrame
 	return if bedroom then bedroom:GetPivot().Rotation else CFrame.identity
 end
 
+-- The bench's "Put box down" anchor. Its "Busy" attribute tells clients to
+-- hide that prompt while a box sits at the bench, so E reaches the box's own
+-- Open / Trash prompt instead of a put-down that would be refused.
+local function dropAnchor(player: Player): BasePart?
+	local bedroom = PlotService.getBedroom(player)
+	local bench = bedroom and bedroom:FindFirstChild("Bench")
+	local anchor = bench and bench:FindFirstChild("BoxDropAnchor")
+	return if anchor and anchor:IsA("BasePart") then anchor else nil
+end
+
+local function setBenchBox(player: Player, box: Model?)
+	stateOf(player).benchBox = box
+	local anchor = dropAnchor(player)
+	if anchor then
+		anchor:SetAttribute("Busy", box ~= nil)
+	end
+end
+
 local function setState(box: Model, state: BoxState)
 	box:SetAttribute("State", state)
 end
@@ -269,7 +287,7 @@ onPickUp = function(player: Player, box: Model)
 		return
 	end
 	if s.benchBox == box then
-		s.benchBox = nil
+		setBenchBox(player, nil)
 	end
 	setState(box, "Carried")
 	refreshPrompts(box)
@@ -325,7 +343,7 @@ local function onPlaceAtBench(player: Player, prompt: ProximityPrompt)
 	box:PivotTo(CFrame.new(spot.WorldPosition) * roomRotation(player))
 	setState(box, "Bench")
 	refreshPrompts(box)
-	s.benchBox = box
+	setBenchBox(player, box)
 	setCarrying(player, nil)
 	event(player, "PutDown", box)
 end
@@ -395,7 +413,7 @@ onTrash = function(player: Player, box: Model)
 	end
 	s.boxes[orderId] = nil
 	if s.benchBox == box then
-		s.benchBox = nil
+		setBenchBox(player, nil)
 	end
 	box:Destroy()
 	WalletService.add(player, D.TrashRefund, "Recycle", "Recycled a box")
@@ -510,6 +528,7 @@ function DeliveryService.init()
 		end)
 	end)
 	Players.PlayerRemoving:Connect(function(player: Player)
+		setBenchBox(player, nil) -- the plot goes to the next player with a free bench
 		local s = states[player]
 		states[player] = nil
 		if s then
