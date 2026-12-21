@@ -16,8 +16,8 @@ The game itself lives in a Roblox group's Team Create place. The code lives in t
 | Last updated | 2026-12-20 |
 | Handed over by | Partner (macOS) |
 | Handed to | Legion (Windows) |
-| Currently working | Nobody. Claim this before starting (see section 5). |
-| Rojo connected by | Nobody |
+| Currently working | Partner (macOS), since 2026-12-20 (took M5 back; Legion confirmed not working) |
+| Rojo connected by | Partner (macOS), since 2026-12-20 |
 | Done and tested | M1, sprint, M2, **M3** (bedroom, Use PC, KerbOS desktop, KerbSide marketplace, Bank) and **M4** (parcels: doorbell, carry, put down at the bench, open, trash), plus custom prompt cards and a cash-float fix. Owner playtests passed. Unit tests: 65/65. |
 | In progress | Nothing |
 | Next step | **Start M5**: building and compatibility (build mode at the bench). Use effort **high**. See `docs/PLAN.md` "Handoff". |
