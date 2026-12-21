@@ -14,10 +14,14 @@ The game itself lives in a Roblox group's Team Create place. The code lives in t
 | Field | Value |
 |---|---|
 | Last updated | 2026-12-20 |
-| Handed over by | Partner resumed their own session |
-| Currently working | Partner (macOS) finishing M5.3 and M5.4 |
-| Rojo connected by | Partner (macOS) |
-| Next step | Wait for the handover to Legion for M6. |
+| Handed over by | Partner (macOS) |
+| Handed to | Legion (Windows) |
+| Currently working | Nobody |
+| Rojo connected by | Nobody |
+| Done and tested | M1–M4 and M5.1–5.2 owner tested. M5.3–5.4 built, Studio 77/77 tests and desktop bench checks passed. |
+| In progress | No code in progress. M5 owner playtest pending, see docs/CHANGELOG.md. |
+| Next step | Legion pulls main and checks M5, then starts M6 Testing / POST (high effort). Use a complete closed PC for the power-on, BIOS and benchmark flow. M6 is untouched. |
+| Open items | Verify Studio template save, phone, controller and higher-tier fit. Third contributor can take the Blender update in docs/PLAN.md when available. |
 
 ---
 
@@ -138,3 +142,4 @@ Do this when the human says they're stopping, or as soon as their usage is runni
 
 - 2026-12-20: Legion → Partner. M1, sprint and M2 done and tested. Next: M3 (effort medium).
 - 2026-12-20: Partner → Legion. Mac setup done; M3 and M4 done and tested, plus custom prompt cards. Next: M5 (effort high).
+- 2026-12-20: Partner → Legion. M5.3–5.4 built and Studio tested. Next is M6 (high effort).
