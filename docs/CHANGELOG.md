@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-21 · M8 Progression and onboarding, IN PROGRESS (Legion, on the Mac)
+Not ready for an owner playtest. What's left is in docs/PLAN.md, M8.
+- **Written:** XP and levels with tier unlocks, level-up banner, 7-step skippable tutorial (beam, arrow, outline, pulsing frame), objective tracker, "While you were away" window, Jobs app for broke players.
+- **Bench:** a finished build offers "Close panel" on the message strip; the button at the end of the parts list was easy to miss.
+- Players spawn facing their house.
+- **Economy simulation** uses the real tutorial, XP and job numbers: first purchase 0:31, first sale 1:57, level 5 at 27:51.
+- **Tested:** 132/132 unit tests, no errors or warnings. Tutorial played up to installing the RAM.
+
 ## 2026-12-21 · Fix: "replaced the part, same fault" (Legion, on the Mac)
 Owner playtest: a PC kept failing after the CPU and PSU were replaced.
 - **Cause:** the original faulty CPU was still installed. The test listed two suspects without saying which, and a removed faulty part went back to the tray looking like any other, so it was easy to put it back in and sell the good one. The hints, the swap code and the replacements were fine.

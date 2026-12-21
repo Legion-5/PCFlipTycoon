@@ -113,41 +113,19 @@ My Listings with the asking-price slider and market tick, listing slots and expi
 
 _M7.5 Phone: postponed by the owner on 2026-12-21. The plan is in `docs/UPDATES.md` (U1). Until then the Build prompt stays on B, and selling stays at the desk PC._
 
-## M7.6 · Repair — 📋 PROPOSED, waiting for the owner's OK
-Owner request 2026-12-21: gives a reason to buy Poor and Broken parts.
+_M7.6 Repair (part tester and soldering): postponed by the owner on 2026-12-21. The plan is in `docs/UPDATES.md` (U6)._
 
-**Tools**, bought once in a new Tools tab on KerbSide:
-- **Part tester, $15.** Hold a loose part to it for 3 s: shows its fault and what's wrong. Works before you build with it.
-- **Soldering station, $35.** Sits on the desk. Needs the tester's result (or a failed Power On) first, so you know what to fix.
+## M8 · Progression and onboarding — 🟨 in progress (code written, playtest half done)
+**Checked in Studio:** 132/132 tests; tutorial steps 1–4 as a new player on desktop, up to installing the RAM.
+**Left to do:**
+1. Fix the RAM stick that stays about 0.9 studs above its slot after installing (only seen on the client; `animateInstalled` in BuildController; the server's position is right; cause not found yet).
+2. Check the last two fixes in the game: the "Close panel" button on the bench strip, and the tutorial card over the title bar on the desk PC.
+3. Play tutorial steps 4–7 (close, test, list, sell), Skip, and rejoining halfway.
+4. Never opened yet: Jobs app, level-up banner, "While you were away" window, first-join camera flight. The objective tracker was seen once.
+5. Phone sizes and controller.
+6. GDD 5.9–5.12, 8 and 15, ASSETS, README and the owner playtest steps.
+**Testing as a new player:** `DebugHook:Invoke("newPlayer", userId)`, stop and start Play. `"oldPlayer"` brings the real save back; always run it at the end.
 
-After both, $100 of the starting $150 is left, and the dearest guaranteed starter PC costs $98. So they can't softlock anyone.
-
-**Repairs**, one minigame per kind of damage, 15–20 s each:
-
-| Repair | Parts | Minigame | Supplies |
-|---|---|---|---|
-| Replace capacitors | PSU, motherboard | Pull the bulging ones, put new ones in the right way round | Capacitors, $2 |
-| Reflow joints | RAM, graphics card, CPU | Hold the iron on each joint and let go in the green zone | Solder, $1 |
-| Swap a fan | Cooler, CPU with a stock cooler, graphics card | Undo the screws, drop in the new fan, plug it in | Fan, $3 |
-
-- **Result:** a good job removes the fault and raises condition one step, a perfect one two steps. The most a Stage 1 repair reaches is **Good**.
-- **Failing** costs the supplies, never the part.
-- A repaired part shows "Repaired" and counts as tested, so it sells without a rating risk.
-- Cases and drives can't be repaired in Stage 1.
-- **Scrap** any part for about 10 % of its value; Broken ones also give one spare supply.
-- The station shows the part's value now and after the repair, so players see what's worth fixing. Boards, graphics cards and coolers are; a $3 RAM stick isn't.
-
-**Economy.** Measured today at level 1: a feed has 0.5 Broken and 2.5 Poor repairable parts, worth +$9.50 and +$4 when brought to Fair. That's too few to live on. So:
-- Broken goes from 5 % to about 15 % of single parts (about 2 per feed), Poor from 16 % to about 20 %.
-- Target: repairing pays about as well per minute as building ($29 per PC in about 5 min), and best when the repaired part goes into a PC you sell.
-- `EconomySim` gets a repairer who buys Poor and Broken parts. `Economy_Test` checks that this earns between 80 % and 130 % of the builder's profit, and that the first sale and garage targets still hold.
-- `StarterPc_Test` must still pass, plus a new case: after buying both tools, a starter PC is still affordable.
-
-**Stage 2 refurb station** stays the upgrade: reaches Mint, cleans cases and drives, thermal paste, and repairs in half the time. The GDD's $200 part-tester bench becomes a "test a whole shelf at once" machine, because the hand tester now does single parts.
-
-**Build order:** 1) rules, tools, supplies and tests; 2) tester; 3) station and the three minigames (mouse, touch, controller); 4) scrap, economy tuning, playtest.
-
-## M8 · Progression and onboarding — ⬜
 XP, levels, tier unlocks, rating stars, the 7-step skippable tutorial with beams and highlights, objective tracker, "While you were away" window, neighbour side job (softlock guard).
 At launch, levels unlock part tiers only (every category is open from level 1; tell the player at L3, L6 and L9 what's new). Story unlocks (garage, supplier) come with their updates; the objective tracker's last goal can tease "More coming soon".
 

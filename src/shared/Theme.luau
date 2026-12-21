@@ -135,6 +135,7 @@ local Retro = table.freeze({
 		Messages = hex("2E8B57"),
 		Bank = hex("7A4FB5"),
 		Diagnostics = hex("2A9BB5"),
+		Jobs = hex("C76A1E"),
 	} :: { [string]: Color3 }),
 })
 

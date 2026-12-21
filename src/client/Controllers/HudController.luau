@@ -31,6 +31,9 @@ local xpFill: Frame
 local xpText: TextLabel
 local ratingLabel: TextLabel
 local displayedCash = 0
+local displayedXp: number? = nil
+local xpPill: Frame
+local belowStats: Frame
 local stopCashTween: (() -> ())? = nil
 local onSettingsPressed: () -> () = function() end
 local worldGroups: { GuiObject } = {} -- hidden while the in-game PC is open
@@ -76,27 +79,31 @@ end
 local FLOAT_X = 60 -- design units from the left of the cash pill
 local FLOAT_RISE = 30
 
-local function floatDelta(delta: number)
+local function float(name: string, message: string, color: Color3, x: number)
 	local text = Components.label({
-		name = "CashFloat",
-		text = Format.signedMoney(delta),
+		name = name,
+		text = message,
 		size = UDim2.fromOffset(0, 30),
-		position = UDim2.fromOffset(FLOAT_X, PILL_HEIGHT + 4),
+		position = UDim2.fromOffset(x, PILL_HEIGHT + 4),
 		font = Theme.Fonts.Heavy,
 		textSize = Theme.TextSize.Label,
-		color = if delta >= 0 then Colors.Success else Colors.Danger,
+		color = color,
 		autoX = true,
 	})
 	text.TextTruncate = Enum.TextTruncate.None
 	text.TextTransparency = 0
 	text.Parent = floatLayer
 	local tween = TweenUtil.play(text, TweenInfo.new(1.1, Enum.EasingStyle.Quint), {
-		Position = UDim2.fromOffset(FLOAT_X, PILL_HEIGHT + 4 + FLOAT_RISE),
+		Position = UDim2.fromOffset(x, PILL_HEIGHT + 4 + FLOAT_RISE),
 		TextTransparency = 1,
 	})
 	tween.Completed:Once(function()
 		text:Destroy()
 	end)
+end
+
+local function floatDelta(delta: number)
+	float("CashFloat", Format.signedMoney(delta), if delta >= 0 then Colors.Success else Colors.Danger, FLOAT_X)
 end
 
 local function setCash(cash: number, animate: boolean)
@@ -132,6 +139,12 @@ end
 local function refreshLevel()
 	local xp = player:GetAttribute("XP")
 	local xpNumber = if type(xp) == "number" then xp else 0
+	local before = displayedXp
+	displayedXp = xpNumber
+	if before and xpNumber > before then
+		local x = (xpPill.AbsolutePosition.X - floatLayer.AbsolutePosition.X) / UIController.getScale() + FLOAT_X
+		float("XpFloat", `+{xpNumber - before} XP`, Colors.Xp, x)
+	end
 	local level = Progression.levelForXp(xpNumber)
 	levelLabel.Text = tostring(level)
 	local progress = Progression.levelProgress(xpNumber)
@@ -195,6 +208,7 @@ function HudController.init()
 
 	local levelPill = pill("Level", 2)
 	levelPill.Parent = left
+	xpPill = levelPill
 	local levelBadge = badge("1", Colors.Xp, Colors.Text)
 	levelBadge.Parent = levelPill
 	levelLabel = levelBadge:FindFirstChild("Label") :: TextLabel
@@ -242,6 +256,17 @@ function HudController.init()
 	})
 	ratingLabel.TextTruncate = Enum.TextTruncate.None
 	ratingLabel.Parent = ratingPill
+
+	-- Space under the stats for the objective tracker.
+	belowStats = Components.make("Frame", {
+		Name = "BelowStats",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromOffset(10, 10),
+		Position = UDim2.fromOffset(16, 12 + PILL_HEIGHT + 12),
+		Parent = hud,
+	})
+	UIController.scaled(belowStats)
+	table.insert(worldGroups, belowStats)
 
 	-- Left menu rail (vertically centred). The top-right corner is avoided on
 	-- purpose: Roblox's player list sits there and swallows clicks.
@@ -292,6 +317,10 @@ function HudController.setWorldHudVisible(visible: boolean)
 	for _, group in worldGroups do
 		group.Visible = visible
 	end
+end
+
+function HudController.addBelowStats(gui: GuiObject)
+	gui.Parent = belowStats
 end
 
 function HudController.setSettingsHandler(handler: () -> ())

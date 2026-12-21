@@ -20,6 +20,7 @@ local Config = require(Shared.Config)
 local Theme = require(Shared.Theme)
 local Types = require(Shared.Types)
 local Format = require(Shared.Util.Format)
+local Signal = require(Shared.Util.Signal)
 local Trove = require(Shared.Util.Trove)
 local TweenUtil = require(Shared.Util.TweenUtil)
 
@@ -38,6 +39,7 @@ local APPS: { AppTypes.AppDef } = {
 	require(UI.Apps.Messages),
 	require(UI.Apps.Bank),
 	require(UI.Apps.Diagnostics),
+	require(UI.Apps.Jobs), -- hidden until a neighbour needs help (setAppVisible)
 }
 
 local R = Theme.Retro
@@ -45,6 +47,8 @@ local make = Components.make
 local player = Players.LocalPlayer
 
 local DesktopController = {}
+
+DesktopController.Opened = Signal.new() :: Signal.Signal<>
 
 local TASKBAR_H = 56
 local ICON_TILE = 72
@@ -71,6 +75,7 @@ local boot: Frame
 local bootText: TextLabel
 local firstIcon: GuiObject? = nil
 local iconsFrame: Frame
+local exitButtonRef: TextButton? = nil
 local badges: { [string]: TextLabel } = {}
 
 local isOpen = false
@@ -677,6 +682,7 @@ function DesktopController.init()
 		end,
 	})
 	exitButton.Parent = taskbar
+	exitButtonRef = exitButton
 	taskButtons = make("Frame", {
 		Name = "Tasks",
 		BackgroundTransparency = 1,
@@ -774,6 +780,7 @@ function DesktopController.open(onExit: () -> ())
 	local token = openToken
 	exitHandler = onExit
 	screen.Enabled = true
+	DesktopController.Opened:Fire()
 	fitCanvas()
 	refreshClock()
 	refreshCash()
@@ -850,6 +857,41 @@ function DesktopController.close(done: (() -> ())?)
 			done()
 		end
 	end)
+end
+
+-- For the tutorial: an app's icon, its open window, the Shut down button and
+-- the listing picked in KerbSide.
+function DesktopController.icon(id: string): GuiObject?
+	local icon = iconsFrame:FindFirstChild(id)
+	return if icon and icon:IsA("GuiObject") then icon else nil
+end
+
+function DesktopController.window(id: string): GuiObject?
+	for _, w in windows do
+		if w.def.id == id then
+			return w.frame
+		end
+	end
+	return nil
+end
+
+function DesktopController.exitButton(): GuiObject?
+	return exitButtonRef
+end
+
+function DesktopController.selectedListing(): string?
+	local window = DesktopController.window("Marketplace")
+	local app = window and window:FindFirstChild("Marketplace", true)
+	local id = app and app:GetAttribute("Selected")
+	return if type(id) == "string" then id else nil
+end
+
+-- Shows or hides an app's icon. An open window stays open.
+function DesktopController.setAppVisible(id: string, visible: boolean)
+	local icon = DesktopController.icon(id)
+	if icon then
+		icon.Visible = visible
+	end
 end
 
 -- Shows a number on an app's icon; 0 hides it.

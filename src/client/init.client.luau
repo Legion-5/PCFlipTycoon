@@ -37,6 +37,11 @@ local PoweredPcController = require(Controllers.PoweredPcController)
 local TestController = require(Controllers.TestController)
 local BuildController = require(Controllers.BuildController)
 
+local TutorialController = require(Controllers.TutorialController)
+local ObjectiveController = require(Controllers.ObjectiveController)
+local LevelUpController = require(Controllers.LevelUpController)
+local AwayController = require(Controllers.AwayController)
+
 UIController.init()
 SoundController.init()
 Components.setSoundHooks(function()
@@ -63,6 +68,9 @@ PromptController.init()
 PoweredPcController.init()
 TestController.init()
 BuildController.init()
+TutorialController.init()
+ObjectiveController.init()
+LevelUpController.init()
 HudController.setSettingsHandler(SettingsController.toggle)
 MovementController.start()
 
@@ -77,14 +85,30 @@ applySettings(ClientState.settings)
 if loaded then
 	InventoryController.load()
 	SellingController.load()
+	ObjectiveController.fetchBench()
 end
 
 HudController.start()
 SoundController.playMusic(Config.Audio.MusicKey)
+local flyIn = TutorialController.intro()
 LoadingController.finish()
+flyIn()
+TutorialController.start()
+
+-- The neighbour's job only shows while the player needs it.
+local localPlayer = game:GetService("Players").LocalPlayer
+local function refreshJobs()
+	DesktopController.setAppVisible("Jobs", localPlayer:GetAttribute("JobAvailable") == true)
+end
+localPlayer:GetAttributeChangedSignal("JobAvailable"):Connect(refreshJobs)
+refreshJobs()
 
 if not loaded then
 	ToastController.show("Couldn't reach the server. Some things may not work. Try rejoining.", "Error")
 elseif ClientState.temporary then
 	ToastController.show("Your save couldn't load. Progress this session won't be saved.", "Warning")
+end
+
+if loaded then
+	AwayController.start()
 end

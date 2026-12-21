@@ -33,7 +33,7 @@ Last updated: 2026-12-21 by Legion (on the Mac "Legion-Mac")
 | M5 | Building and compatibility | 🧪 | Catalog models, guided installs and removals, optional cable management. 77/77 tests passed. |
 | M6 | Testing / POST | 🧪 | Power On, test monitor, 4 symptoms, spinning fans, Diagnostics app. 100/100 tests passed. |
 | M7 | Listings, offers and negotiation | 🧪 | Sale corner, price slider, 5 buyer types, haggling, scams, pickup walk, offline offers. 121/121 tests passed. |
-| M8 | Progression and onboarding | ⬜ | |
+| M8 | Progression and onboarding | 🟨 | |
 | M9 | Garage (Stage 2) | ⬜ | |
 | M10 | Suppliers (Stage 3) | ⬜ | |
 | M11 | Art and audio pass (ForgeGUI) | ⬜ | |

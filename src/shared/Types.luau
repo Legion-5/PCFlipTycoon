@@ -71,6 +71,7 @@ export type PartInstance = {
 	acquiredAt: number, -- os.time()
 	testedOk: boolean?, -- was in a PC that passed Power On
 	knownFaulty: boolean?, -- Power On named it as the faulty part
+	earned: { [string]: boolean }?, -- motherboards: XP already paid for this PC
 }
 
 -- What the client may see of a PartInstance. Never includes hidden faults or
@@ -162,6 +163,7 @@ export type ListedPart = {
 	condition: Condition, -- what the listing says
 	trueCondition: Condition,
 	faults: { Fault },
+	loose: boolean?, -- lies in the box instead of in the machine
 }
 
 export type ListingKind = "Part" | "JunkPC"
@@ -184,6 +186,7 @@ export type MarketListing = {
 	blurb: string,
 	postedAt: number, -- os.time()
 	takeAt: number?, -- good deals: when "another buyer" takes it
+	pinned: boolean?, -- the tutorial's junk PC: stays until it's bought
 }
 
 -- What the client may see of a listing (no true condition, no faults, no takeAt).
@@ -201,6 +204,7 @@ export type ListingView = {
 	sellerRating: number,
 	blurb: string,
 	postedAt: number,
+	pinned: boolean?,
 }
 
 export type RemovedReason = "Taken" | "Expired" | "Bought"
@@ -236,6 +240,7 @@ export type Order = {
 	arriveAt: number,
 	status: string, -- "Pending" | "Delivered" (box exists) | "Opened" (empty box, parts in inventory)
 	boxType: string, -- "Small" | "Medium" | "Large"
+	tutorial: boolean?, -- the tutorial's junk PC
 }
 
 -- Where a box is (attribute "State" on the box model).
@@ -263,6 +268,7 @@ export type PlayerListing = {
 	secondsLeft: number, -- play time before it's stored
 	spot: number, -- place in the sale corner
 	nextOfferIn: number, -- seconds
+	onlyBuyer: string?, -- during the tutorial only this type writes
 	sale: { price: number, scam: boolean, buyerType: string, buyerName: string }?,
 }
 
@@ -361,6 +367,28 @@ export type InitialData = {
 	settings: Settings,
 	temporary: boolean, -- true when the save couldn't load and this session won't be saved
 	plotIndex: number?,
+}
+
+-- What happened while the player was away (GetAway).
+export type AwaySummary = {
+	seconds: number,
+	parcels: number,
+	offers: { { title: string, count: number, best: number } },
+}
+
+-- The neighbour's side job, as the Jobs app shows it.
+export type JobView = {
+	active: boolean,
+	available: boolean,
+	neighbour: string?,
+	symptom: string?,
+	choices: { string }, -- part categories
+	solved: number,
+	total: number,
+	pay: number,
+	waitSeconds: number, -- until the next job
+	message: string?,
+	right: boolean?,
 }
 
 export type ToastKind = "Info" | "Success" | "Warning" | "Error" | "Money"

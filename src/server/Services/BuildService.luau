@@ -40,6 +40,8 @@ local B = Config.Build
 local BuildService = {}
 
 BuildService.Changed = Signal.new() :: Signal.Signal<Player> -- parts, cables or panel changed
+-- (player, build) when the side panel of a finished PC is closed
+BuildService.PanelClosed = Signal.new() :: Signal.Signal<Player, Types.Build>
 BuildService.Exited = Signal.new() :: Signal.Signal<Player> -- left build mode
 
 type Job = {
@@ -352,6 +354,7 @@ local function commit(player: Player, build: Build, action: string, uid: string?
 		end
 		build.panelClosed = true
 		changed(player, build, { panel = true })
+		BuildService.PanelClosed:Fire(player, build)
 		return result(true, "Side panel closed. The PC is built!", build)
 	elseif action == "openPanel" then
 		if not build.panelClosed then

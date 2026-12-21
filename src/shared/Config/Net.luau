@@ -14,6 +14,9 @@ local RateLimits: { [string]: Limit } = {
 	GetLedger = { Capacity = 6, RefillPerSecond = 0.5 }, -- Bank app open / refresh
 	BuildAction = { Capacity = 6, RefillPerSecond = 3 }, -- install / remove clicks
 	PowerAction = { Capacity = 4, RefillPerSecond = 1 },
+	TutorialAction = { Capacity = 3, RefillPerSecond = 1 },
+	GetAway = { Capacity = 2, RefillPerSecond = 0.2 },
+	JobAction = { Capacity = 5, RefillPerSecond = 2 },
 	GetSelling = { Capacity = 6, RefillPerSecond = 1 },
 	GetSellables = { Capacity = 6, RefillPerSecond = 1 },
 	CreateListing = { Capacity = 4, RefillPerSecond = 1 },

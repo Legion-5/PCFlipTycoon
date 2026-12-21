@@ -21,6 +21,9 @@ local BuildService = require(script.Parent.BuildService)
 local TestService = require(script.Parent.TestService)
 local ListingService = require(script.Parent.ListingService)
 local BuyerService = require(script.Parent.BuyerService)
+local TutorialService = require(script.Parent.TutorialService)
+local JobService = require(script.Parent.JobService)
+local ProgressionService = require(script.Parent.ProgressionService)
 local PlayerStateService = require(script.Parent.PlayerStateService)
 local NetServer = require(script.Parent.Parent.Util.NetServer)
 
@@ -279,6 +282,47 @@ local commands: { [string]: Command } = {
 	-- Presses the power button without sitting; returns the plan.
 	powerOn = function(player: Player): any
 		return TestService.debugPowerOn(player)
+	end,
+	-- Progression and onboarding (M8) ------------------------------------------------
+	addXp = function(player: Player, amount: number): boolean
+		ProgressionService.addXp(player, amount)
+		return true
+	end,
+	tutorial = function(player: Player, step: number): boolean
+		return TutorialService.debugSet(player, step)
+	end,
+	-- What the player could turn into cash; below Config.Jobs.StuckBelow the
+	-- neighbour's job opens.
+	means = function(player: Player): number
+		local data = DataService.getData(player)
+		return if data then JobService.means(data) else 0
+	end,
+	-- newPlayer(): start over as a brand-new player after the next Play. The old
+	-- save is kept inside the new one; oldPlayer() brings it back the same way.
+	newPlayer = function(player: Player): boolean
+		local data: any = DataService.getData(player)
+		if not data or data.debugOld then
+			return false
+		end
+		local old = game:GetService("HttpService"):JSONEncode(data)
+		table.clear(data)
+		for key, value in deepCopy(require(script.Parent.Parent.Data.ProfileTemplate)) do
+			data[key] = value
+		end
+		data.debugOld = old
+		return DataService.debugSaveNow(player)
+	end,
+	oldPlayer = function(player: Player): boolean
+		local data: any = DataService.getData(player)
+		if not data or not data.debugOld then
+			return false
+		end
+		local old = game:GetService("HttpService"):JSONDecode(data.debugOld)
+		table.clear(data)
+		for key, value in old do
+			data[key] = value
+		end
+		return DataService.debugSaveNow(player)
 	end,
 	-- Selling (M7) ------------------------------------------------------------------
 	-- list("bench" | partUid, ask?, declaredFaulty?) while at the PC; the price

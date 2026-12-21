@@ -165,10 +165,14 @@ local function setStrip(text: string, tone: Tone, buttonText: string?, action: (
 end
 
 local startTest: () -> ()
+local closePanel: () -> ()
 
 -- What the strip says when nothing is selected.
 local function idleStrip()
-	if not panelClosed then
+	if not panelClosed and Compatibility.canClosePanel(buildView()) then
+		-- Also at the end of the parts list, but that can be scrolled out of view.
+		setStrip("Everything fits. Close the side panel.", "Good", "Close panel", closePanel)
+	elseif not panelClosed then
 		setStrip("Pick a part from the tray. Green slots fit.", "Info")
 	elseif lastOutcome == nil then
 		setStrip("The PC is built. Power it on to test it.", "Good", "Power on", startTest)
@@ -481,7 +485,7 @@ local function call(action: string, uid: string?)
 	local message = if type(res.message) == "string" then res.message else ""
 	if res.ok then
 		render()
-		if panelClosed then
+		if panelClosed or Compatibility.canClosePanel(buildView()) then
 			idleStrip()
 		else
 			setStrip(message, "Good")
@@ -494,6 +498,10 @@ local function call(action: string, uid: string?)
 		render()
 		setStrip(message, "Bad")
 	end
+end
+
+closePanel = function()
+	call("closePanel")
 end
 
 -- Steps panel -------------------------------------------------------------------
@@ -1116,6 +1124,15 @@ function BuildController.init()
 	advance.NextSelectionLeft = cancel
 	cancel.NextSelectionRight = advance
 	Net.event("BuildState").OnClientEvent:Connect(onState)
+end
+
+-- What's on the bench and picked right now (the tutorial points at it).
+function BuildController.getState(): { partIds: { string }, panelClosed: boolean, selectedUid: string? }
+	local partIds = {}
+	for _, view in parts do
+		table.insert(partIds, view.partId)
+	end
+	return { partIds = partIds, panelClosed = panelClosed, selectedUid = selectedUid }
 end
 
 -- True while build mode is open (other controllers can check this).

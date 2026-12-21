@@ -1,7 +1,6 @@
 --!strict
 -- Plays the bedroom economy as a typical new player and records the timeline.
--- It uses the real feed, catalog, building, Power On and selling rules. XP and
--- the tutorial (M8) aren't built yet, so those follow the GDD (5.9, 5.10). PLAYER holds the assumptions about how fast a
+-- It uses the real feed, catalog, building, Power On, selling and XP rules. PLAYER holds the assumptions about how fast a
 -- person plays; everything else comes from Config.
 --
 -- One seed is one player. Print a summary (during Play, Server command bar):
@@ -20,7 +19,6 @@ local Selling = require(Shared.Selling)
 local Valuation = require(Shared.Valuation)
 
 local Market = script.Parent.Parent.Market
-local ListingGenerator = require(Market.ListingGenerator)
 local FeedFiller = require(Market.FeedFiller)
 
 type MarketListing = Types.MarketListing
@@ -46,15 +44,10 @@ local PLAYER = {
 	RepairWaits = 8, -- looks this many times for a spare that fits, then gives up
 	RepairWaitSeconds = 30,
 	ScrapShare = 0.5, -- of the parts' value, when giving up on a PC
-	NeighbourPay = 55, -- side job when stuck (GDD 5.12)
-	NeighbourSeconds = 120,
-	-- XP (GDD 5.9)
-	XpTutorial = 70,
-	XpBuild = 15,
-	XpPass = 10,
-	XpList = 5,
-	XpPerSaleDollar = 0.1,
+	NeighbourSeconds = 60, -- side job when stuck
 }
+
+local Rewards = Config.Progression.Rewards
 
 export type Sale = { t: number, price: number, cost: number }
 
@@ -260,7 +253,7 @@ function EconomySim.run(seed: number, seconds: number, startCash: number?): Resu
 				if result.firstSale == 0 then
 					result.firstSale = sale.t
 				end
-				gainXp(math.floor(sale.price * PLAYER.XpPerSaleDollar + 0.5))
+				gainXp(math.floor(sale.price * Rewards.SalePerDollar + 0.5))
 			end
 		end
 	end
@@ -289,7 +282,7 @@ function EconomySim.run(seed: number, seconds: number, startCash: number?): Resu
 			pass(math.max(1, at - t))
 		else
 			result.jobs += 1
-			cash += PLAYER.NeighbourPay
+			cash += Config.Jobs.Pay
 			pass(PLAYER.NeighbourSeconds)
 		end
 	end
@@ -297,7 +290,7 @@ function EconomySim.run(seed: number, seconds: number, startCash: number?): Resu
 	-- Powers on, swaps faulty parts until it passes, then lists the PC.
 	local function finishPc(parts: { Owned }, spent: number)
 		pass(PLAYER.ClosePanel)
-		gainXp(PLAYER.XpBuild)
+		gainXp(Rewards.Build)
 		local waits = 0
 		while true do
 			local tested: { PostTest.TestedPart } = {}
@@ -354,13 +347,13 @@ function EconomySim.run(seed: number, seconds: number, startCash: number?): Resu
 				end
 			end
 		end
-		gainXp(PLAYER.XpPass)
+		gainXp(Rewards.TestPass)
 
 		while #pending >= Config.Offers.ListingSlots do
 			pass(math.max(1, nextSaleAt() - t))
 		end
 		pass(PLAYER.ListPc)
-		gainXp(PLAYER.XpList)
+		gainXp(Rewards.ListPc)
 		local priced: { Valuation.PricedPart } = {}
 		local cpu: PartDef?, gpu: PartDef? = nil, nil
 		local ram: { PartDef } = {}
@@ -388,8 +381,10 @@ function EconomySim.run(seed: number, seconds: number, startCash: number?): Resu
 		local estimate = Selling.estimate(goods)
 		local at = t
 		while true do
-			at += Selling.offerInterval(rng, estimate, estimate, Config.Economy.StartRating)
-			local buyerType = Selling.rollBuyer(rng, goods.score, #result.sales >= Config.Offers.ScamMinSales)
+			-- The first sale is the tutorial's: one quick, fair buyer.
+			local tutorial = #result.sales == 0 and #pending == 0
+			at += if tutorial and at == t then Config.Tutorial.FirstOfferSeconds else Selling.offerInterval(rng, estimate, estimate, Config.Economy.StartRating)
+			local buyerType = if tutorial then Config.Tutorial.Buyer else Selling.rollBuyer(rng, goods.score, #result.sales >= Config.Offers.ScamMinSales)
 			local deal = Selling.open(rng, buyerType, Selling.value(goods), estimate, estimate)
 			if not deal.scam and deal.price >= estimate * PLAYER.MinOffer then
 				at += PLAYER.AnswerOffer + Selling.pickupSeconds(1)
@@ -402,32 +397,21 @@ function EconomySim.run(seed: number, seconds: number, startCash: number?): Resu
 	fill(true)
 	pass(PLAYER.WalkToPc)
 
-	-- Tutorial (GDD 5.10, 6.4): a working junk PC whose RAM is loose in the box.
+	-- The tutorial (Config.Tutorial): a working junk PC with its RAM in the box.
 	do
-		local junk: MarketListing
-		repeat
-			junk = ListingGenerator.generate(rng, { now = 0, level = 1, newId = newId, forceKind = "JunkPC" }) :: MarketListing
-		until junk.kind == "JunkPC" and junk.missing == "RAM" and junk.price <= cash
+		local T = Config.Tutorial
 		pass(PLAYER.PickListing)
-		buy(junk)
+		cash -= T.Price
+		result.firstPurchase = t
 		local parts: { Owned } = {}
-		local board: PartDef? = nil
-		for _, item in junk.items do
-			local def = PartCatalog.get(item.partId) :: PartDef
-			table.insert(parts, { def = def, condition = item.trueCondition, faults = {} })
-			if def.category == "Motherboard" then
-				board = def
-			end
+		local ids = table.clone(T.Parts) :: { string }
+		table.insert(ids, T.LoosePart)
+		for _, id in ids do
+			table.insert(parts, { def = PartCatalog.get(id) :: PartDef, condition = T.Condition :: Types.Condition, faults = {} })
 		end
-		for _, def in PartCatalog.byCategory("RAM") do
-			if def.tier == 1 and def.ramType == (board :: PartDef).ramType then
-				table.insert(parts, { def = def, condition = "Fair", faults = {} })
-				break
-			end
-		end
-		pass(delivery() + PLAYER.HandleBox + PLAYER.InstallPart)
-		gainXp(PLAYER.XpTutorial)
-		finishPc(parts, junk.price)
+		pass(T.DeliverySeconds + PLAYER.HandleBox + PLAYER.InstallPart)
+		gainXp(#T.Steps * Rewards.TutorialStep)
+		finishPc(parts, T.Price)
 	end
 
 	while t < seconds do

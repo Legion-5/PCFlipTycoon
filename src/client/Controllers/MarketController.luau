@@ -65,6 +65,7 @@ local function clean(raw: any): ListingView?
 		sellerRating = raw.sellerRating,
 		blurb = if type(raw.blurb) == "string" then raw.blurb else "",
 		postedAt = raw.postedAt,
+		pinned = raw.pinned == true,
 	}
 end
 

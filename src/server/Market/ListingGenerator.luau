@@ -381,10 +381,13 @@ end
 function ListingGenerator.toView(listing: MarketListing): Types.ListingView
 	local partIds = {}
 	for _, item in listing.items do
-		table.insert(partIds, item.partId)
+		if not item.loose then
+			table.insert(partIds, item.partId)
+		end
 	end
 	return {
 		id = listing.id,
+		pinned = listing.pinned,
 		kind = listing.kind,
 		category = listing.category,
 		title = listing.title,

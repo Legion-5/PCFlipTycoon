@@ -67,5 +67,41 @@ Detailed assembly and cable management moved into M5.4. Consider an optional qui
 Launch M12 animates the core actions (PC, carry, open, install, power). This update adds personality: a celebration on a good benchmark, a head-scratch on a fault, a screwdriver motion when closing the panel, and short one-shot reactions for trash, cash received and level up. IDs in `AnimationConfig` and `docs/ASSETS.md`, as in M12.
 Effort: Opus **medium**.
 
+## U6 · Repair: part tester and soldering station — ⬜ (was M7.6)
+**Postponed by the owner on 2026-12-21.** Needs the owner's OK before building. It answers "why buy poor parts?", so it would be a Stage 1 feature. Building it changes the economy: rerun `Economy_Test` and `StarterPc_Test`.
+
+Owner request 2026-12-21: gives a reason to buy Poor and Broken parts.
+
+**Tools**, bought once in a new Tools tab on KerbSide:
+- **Part tester, $15.** Hold a loose part to it for 3 s: shows its fault and what's wrong. Works before you build with it.
+- **Soldering station, $35.** Sits on the desk. Needs the tester's result (or a failed Power On) first, so you know what to fix.
+
+After both, $100 of the starting $150 is left, and the dearest guaranteed starter PC costs $98. So they can't softlock anyone.
+
+**Repairs**, one minigame per kind of damage, 15–20 s each:
+
+| Repair | Parts | Minigame | Supplies |
+|---|---|---|---|
+| Replace capacitors | PSU, motherboard | Pull the bulging ones, put new ones in the right way round | Capacitors, $2 |
+| Reflow joints | RAM, graphics card, CPU | Hold the iron on each joint and let go in the green zone | Solder, $1 |
+| Swap a fan | Cooler, CPU with a stock cooler, graphics card | Undo the screws, drop in the new fan, plug it in | Fan, $3 |
+
+- **Result:** a good job removes the fault and raises condition one step, a perfect one two steps. The most a Stage 1 repair reaches is **Good**.
+- **Failing** costs the supplies, never the part.
+- A repaired part shows "Repaired" and counts as tested, so it sells without a rating risk.
+- Cases and drives can't be repaired in Stage 1.
+- **Scrap** any part for about 10 % of its value; Broken ones also give one spare supply.
+- The station shows the part's value now and after the repair, so players see what's worth fixing. Boards, graphics cards and coolers are; a $3 RAM stick isn't.
+
+**Economy.** Measured today at level 1: a feed has 0.5 Broken and 2.5 Poor repairable parts, worth +$9.50 and +$4 when brought to Fair. That's too few to live on. So:
+- Broken goes from 5 % to about 15 % of single parts (about 2 per feed), Poor from 16 % to about 20 %.
+- Target: repairing pays about as well per minute as building ($29 per PC in about 5 min), and best when the repaired part goes into a PC you sell.
+- `EconomySim` gets a repairer who buys Poor and Broken parts. `Economy_Test` checks that this earns between 80 % and 130 % of the builder's profit, and that the first sale and garage targets still hold.
+- `StarterPc_Test` must still pass, plus a new case: after buying both tools, a starter PC is still affordable.
+
+**Stage 2 refurb station** stays the upgrade: reaches Mint, cleans cases and drives, thermal paste, and repairs in half the time. The GDD's $200 part-tester bench becomes a "test a whole shelf at once" machine, because the hand tester now does single parts.
+
+**Build order:** 1) rules, tools, supplies and tests; 2) tester; 3) station and the three minigames (mouse, touch, controller); 4) scrap, economy tuning, playtest.
+
 ## Blender model update · independent artist schedule
 The third contributor can work when available, including before launch. See the [brief in PLAN.md](PLAN.md#blender-model-update) and track deliveries in ASSETS.md. Existing generated models remain available while replacements are reviewed.

@@ -80,7 +80,9 @@ end
 local function oldestFirst(feed: Feed): { MarketListing }
 	local list = {}
 	for _, listing in feed.listings do
-		table.insert(list, listing)
+		if not listing.pinned then
+			table.insert(list, listing)
+		end
 	end
 	table.sort(list, function(a: MarketListing, b: MarketListing): boolean
 		if a.postedAt ~= b.postedAt then
@@ -201,10 +203,10 @@ local function buy(player: Player, listingId: string): Types.BuyResult
 
 	feed.listings[listingId] = nil
 	local now = os.time()
-	local delay = feed.rng:NextInteger(Market.DeliveryMinSeconds, Market.DeliveryMaxSeconds)
+	local delay = if listing.pinned then Config.Tutorial.DeliverySeconds else feed.rng:NextInteger(Market.DeliveryMinSeconds, Market.DeliveryMaxSeconds)
 	local items = {}
 	for _, item in listing.items do
-		table.insert(items, { partId = item.partId, condition = item.condition, trueCondition = item.trueCondition, faults = table.clone(item.faults) })
+		table.insert(items, { partId = item.partId, condition = item.condition, trueCondition = item.trueCondition, faults = table.clone(item.faults), loose = item.loose })
 	end
 	local order: Types.Order = {
 		id = newId(),
@@ -216,6 +218,7 @@ local function buy(player: Player, listingId: string): Types.BuyResult
 		arriveAt = now + delay,
 		status = "Pending",
 		boxType = boxTypeFor(listing),
+		tutorial = listing.pinned,
 	}
 	table.insert(data.orders, order)
 	DataService.requestSave(player)
@@ -224,6 +227,48 @@ local function buy(player: Player, listingId: string): Types.BuyResult
 	sendDelta(player, feed, added, { { id = listingId, reason = "Bought" } })
 	MarketService.OrderPlaced:Fire(player, order)
 	return { ok = true, message = `Bought {listing.title}. It arrives in about {delay} s.`, arriveIn = delay }
+end
+
+-- For other services ---------------------------------------------------------------
+
+-- Puts the tutorial's junk PC at the top of the feed, replacing an earlier one.
+function MarketService.pin(player: Player, listing: MarketListing)
+	local feed = feeds[player]
+	if not feed then
+		return
+	end
+	local removed: { RemovedListing } = {}
+	for id, other in feed.listings do
+		if other.pinned then
+			feed.listings[id] = nil
+			table.insert(removed, { id = id, reason = "Expired" })
+		end
+	end
+	feed.listings[listing.id] = listing
+	player:SetAttribute("TutorialListing", listing.id)
+	sendDelta(player, feed, { listing }, removed)
+end
+
+function MarketService.unpin(player: Player)
+	local feed = feeds[player]
+	player:SetAttribute("TutorialListing", nil)
+	if not feed then
+		return
+	end
+	for id, listing in feed.listings do
+		if listing.pinned then
+			feed.listings[id] = nil
+			sendDelta(player, feed, {}, { { id = id, reason = "Expired" } })
+		end
+	end
+end
+
+-- A fresh batch right now (new parts were unlocked).
+function MarketService.restock(player: Player)
+	local feed = feeds[player]
+	if feed then
+		refresh(player, feed, os.time())
+	end
 end
 
 -- Lifecycle ---------------------------------------------------------------------

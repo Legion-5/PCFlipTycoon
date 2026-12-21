@@ -19,6 +19,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
 local Types = require(Shared.Types)
+local Signal = require(Shared.Util.Signal)
 local PartCatalog = require(Shared.PartCatalog)
 
 local ServerRoot = script.Parent.Parent
@@ -28,6 +29,8 @@ local PlotService = require(script.Parent.PlotService)
 local InventoryService = require(script.Parent.InventoryService)
 local WalletService = require(script.Parent.WalletService)
 local BuildService = require(script.Parent.BuildService)
+local MarketService = require(script.Parent.MarketService)
+local AwayService = require(script.Parent.AwayService)
 
 type Order = Types.Order
 type BoxState = Types.BoxState
@@ -35,6 +38,9 @@ type BoxState = Types.BoxState
 local D = Config.Delivery
 
 local DeliveryService = {}
+
+-- (player, order) when a parcel is opened
+DeliveryService.Opened = Signal.new() :: Signal.Signal<Player, Types.Order>
 
 type PlayerState = {
 	boxes: { [string]: Model }, -- orderId -> box
@@ -60,6 +66,20 @@ end
 
 local function event(player: Player, kind: Types.DeliveryEventKind, box: Model?, info: { [string]: any }?)
 	NetServer.fire("Delivery", player, kind, box, info)
+end
+
+-- Part ids still in transit or in unopened boxes, for the objective tracker.
+local function publishOrders(player: Player)
+	local data = DataService.getData(player)
+	local ids = {}
+	for _, order in if data then data.orders else {} do
+		if order.status ~= "Opened" then
+			for _, item in order.items do
+				table.insert(ids, item.partId)
+			end
+		end
+	end
+	player:SetAttribute("OnTheWay", table.concat(ids, ","))
 end
 
 local function findOrder(data: Types.ProfileData, orderId: string): (Order?, number?)
@@ -378,7 +398,9 @@ onOpen = function(player: Player, box: Model)
 		})
 		if part then
 			table.insert(opened, { partId = item.partId, listed = item.condition, condition = item.trueCondition })
-			table.insert(uids, part.uid)
+			if not item.loose then
+				table.insert(uids, part.uid)
+			end
 		end
 	end
 	order.status = "Opened"
@@ -405,6 +427,8 @@ onOpen = function(player: Player, box: Model)
 	setState(box, "Empty")
 	refreshPrompts(box)
 	event(player, "Opened", box, { title = order.title, parts = opened, onBench = onBench })
+	publishOrders(player)
+	DeliveryService.Opened:Fire(player, order)
 end
 
 onTrash = function(player: Player, box: Model)
@@ -475,8 +499,9 @@ local function restore(player: Player)
 		end
 	end
 	if awayArrivals > 0 then
-		NetServer.toast(player, `{awayArrivals} parcel{if awayArrivals == 1 then "" else "s"} arrived while you were away.`, "Info")
+		AwayService.addParcels(player, awayArrivals)
 	end
+	publishOrders(player)
 end
 
 local function tick()
@@ -519,6 +544,7 @@ end
 -- Lifecycle -----------------------------------------------------------------------
 
 function DeliveryService.init()
+	MarketService.OrderPlaced:Connect(publishOrders)
 	DataService.ProfileLoaded:Connect(function(player: Player)
 		restore(player)
 	end)

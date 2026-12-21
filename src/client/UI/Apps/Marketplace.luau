@@ -527,6 +527,9 @@ local def: AppTypes.AppDef = {
 				end
 			end
 			table.sort(out, function(a: ListingView, b: ListingView): boolean
+				if a.pinned ~= b.pinned then
+					return a.pinned == true -- the tutorial's PC is always on top
+				end
 				if sortMode == "PriceLow" and a.price ~= b.price then
 					return a.price < b.price
 				elseif sortMode == "PriceHigh" and a.price ~= b.price then
@@ -717,6 +720,7 @@ local def: AppTypes.AppDef = {
 			layout()
 			renderList()
 			renderDetail()
+			root:SetAttribute("Selected", selectedId) -- the tutorial looks at this
 		end
 
 		local function tick()

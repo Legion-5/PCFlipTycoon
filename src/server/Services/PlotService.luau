@@ -37,7 +37,10 @@ end
 local function spawnCFrame(plot: Model): CFrame?
 	local point = plot:FindFirstChild("SpawnPoint")
 	if point and point:IsA("BasePart") then
-		return point.CFrame + Vector3.new(0, Config.Plots.SpawnHeightOffset, 0)
+		-- Facing the house, not the street.
+		local position = point.Position + Vector3.new(0, Config.Plots.SpawnHeightOffset, 0)
+		local home = plot:GetPivot().Position
+		return CFrame.lookAt(position, Vector3.new(home.X, position.Y, home.Z))
 	end
 	return nil
 end

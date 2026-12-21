@@ -25,6 +25,7 @@ local PlotService = require(script.Parent.PlotService)
 local WalletService = require(script.Parent.WalletService)
 local PlayerStateService = require(script.Parent.PlayerStateService)
 local ListingService = require(script.Parent.ListingService)
+local AwayService = require(script.Parent.AwayService)
 
 type Offer = Types.Offer
 type PlayerListing = Types.PlayerListing
@@ -279,7 +280,7 @@ local function tickPlayer(player: Player, data: Types.ProfileData)
 		if listing.nextOfferIn <= 0 then
 			ListingService.scheduleOffer(player, listing)
 			if openCount(data, listing.uid) < O.MaxOpenOffers then
-				writeOffer(player, data, listing)
+				writeOffer(player, data, listing, listing.onlyBuyer)
 				changed = true
 			end
 		end
@@ -304,18 +305,21 @@ local function catchUp(player: Player)
 	for _, listing in data.playerListings do
 		if listing.state == "Listed" then
 			local left = away
+			local count, best = 0, 0
 			for _ = 1, O.OfflineMaxPerListing do
 				left -= Selling.offerInterval(rng, listing.askPrice, listing.estimate, data.rating)
 				if left < 0 or total >= O.OfflineMaxTotal then
 					break
 				end
-				writeOffer(player, data, listing, nil, O.OfflineOfferSeconds)
+				local offer = writeOffer(player, data, listing, listing.onlyBuyer, O.OfflineOfferSeconds)
 				total += 1
+				count += 1
+				best = math.max(best, offer.price)
+			end
+			if count > 0 then
+				AwayService.addOffers(player, listing.title, count, best)
 			end
 		end
-	end
-	if total > 0 then
-		NetServer.toast(player, `{total} offer{if total == 1 then "" else "s"} came in while you were away.`, "Money")
 	end
 end
 

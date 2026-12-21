@@ -21,6 +21,10 @@ local TestService = require(Services.TestService)
 local ListingService = require(Services.ListingService)
 local BuyerService = require(Services.BuyerService)
 local DeliveryService = require(Services.DeliveryService)
+local AwayService = require(Services.AwayService)
+local ProgressionService = require(Services.ProgressionService)
+local TutorialService = require(Services.TutorialService)
+local JobService = require(Services.JobService)
 local DebugService = require(Services.DebugService)
 
 type Service = { init: (() -> ())?, start: (() -> ())? }
@@ -39,6 +43,10 @@ local ORDER: { Service } = {
 	ListingService :: any,
 	BuyerService :: any,
 	DeliveryService :: any,
+	AwayService :: any,
+	ProgressionService :: any,
+	TutorialService :: any,
+	JobService :: any,
 	DebugService :: any,
 }
 

@@ -8,6 +8,7 @@
 - **Studio MCP test tools:** simulated gamepad buttons (e.g. L3) don't register as gamepad input, so gamepad paths need a real controller. In the Device Simulator, simulated clicks land offset from the target; calibrate before clicking.
 
 ## Game / Studio settings
+- **RAM hovers after installing (M8 playtest):** the stick stays about 0.9 studs above its slot on the client; the server's position is right. Cause not found yet.
 - **M5 template changes are in the place only:** the stool is now a Seat, `BuildAnchor` + Build prompt were added and `BuildCase` removed (bedroom template). Save the place (File → Save to Roblox).
 - **M5 owner checks.** Desktop bench checked with starter parts. Check higher tiers, small-board clearance, and label readability. Steps use animated targets and previews. Individual moving hardware awaits the Blender update. The preview currently generates geometry, so match it to any imported replacements.
 - **Prices are a December 2026 snapshot.** Many cheap parts, all cases and DDR2 are estimates (docs/PRICES.md). RAM is unusually expensive right now. Recheck before release.
