@@ -1,12 +1,12 @@
-# Build A PC Empire · Codex → Claude Code
+# Build A PC Empire · Partner → Legion
 
-**21 December 2026 · M12 phase 2 is built and awaiting the owner's playtest.** The game changes are in `61b9615` on `main`. The previous session closed in `4c6fe8a`. The older `CODEX_HANDOFF.md` is archived.
+**21 December 2026 · M12 phase 2 is built and awaiting the owner's playtest.** The game changes are in `61b9615` on `main`. Partner stopped Rojo on the Mac, verified Studio had no unsaved changes and closed the Team Create place. Legion can take over. The older `CODEX_HANDOFF.md` is archived.
 
 ## Resume here
 
-1. Read `CLAUDE.md` and `HANDOVER.md` sections 1, 2, 5 and 6. Use section 5 for the session checks. The repo on Partner's Mac is `/Users/kish/Desktop/RobloxGames/build_pc_empire/PCFlipTycoon`.
-2. At the handoff check, Studio was in Edit on group place `138489670581383`. Rojo was still connected on Partner's Mac at port 34872. Check the current status before starting another connection. The owner still needs to confirm stopping Rojo and using **File → Save to Roblox**. The graph asset was published separately. The editable graph, rig and generated clip sources live in the place.
-3. Ask for the owner's results from the [M12 phase 2 checklist](docs/CHANGELOG.md#2026-12-21--m12-phase-2-player-animations-partner-macos). If they have feedback, reproduce it in fresh Play and address it first. Wait for approval before starting M12 phase 3 (Opus, medium effort) on tweens, sounds and particles.
+1. Read the project brief for your assistant (`AGENTS.md` for Codex or `CLAUDE.md` for Claude Code) and follow [HANDOVER.md](HANDOVER.md) section 5. Pull `main` with `git pull --ff-only` before starting Rojo, then claim the session as Legion.
+2. Open group place `138489670581383` in Studio and connect one Rojo session. The editable graph, rig and generated clip sources live in the place. Verify `ReplicatedStorage.Shared.AnimationConfig` contains graph ID `74279579930891` before pressing Play.
+3. Start with the [M12 phase 2 owner checklist](docs/CHANGELOG.md#2026-12-21--m12-phase-2-player-animations-partner-macos). Review any owner feedback and reproduce issues in fresh Play. Wait for owner approval before starting M12 phase 3 (medium effort) on tweens, sounds and particles.
 
 **The owner's real $169 save was restored.** Codex verified the balance and cleared backup flag, then stopped Play. Do not repeat `oldPlayer`. Studio uses real saves. Back up before any new test that changes player data and restore afterward.
 
