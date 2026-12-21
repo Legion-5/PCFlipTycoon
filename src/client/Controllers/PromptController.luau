@@ -56,7 +56,6 @@ type Stack = {
 local stacks: { [Instance]: Stack } = {}
 local cards: { [ProximityPrompt]: Card } = {}
 local orderCounter = 0
-local screenFolder: Folder
 
 local function adorneeOf(prompt: ProximityPrompt): Instance?
 	local parent = prompt.Parent
@@ -87,7 +86,9 @@ local function getStack(adornee: Instance): Stack
 		ResetOnSpawn = false,
 		ClipsDescendants = false,
 		Active = true,
-		Parent = screenFolder,
+		-- Straight into PlayerGui, where it draws for this player only and
+		-- ResetOnSpawn keeps it. A folder there is cleared on respawn.
+		Parent = player:WaitForChild("PlayerGui"),
 	})
 	local list: Frame = make("Frame", {
 		Name = "List",
@@ -317,10 +318,6 @@ local function makeCustom(instance: Instance)
 end
 
 function PromptController.init()
-	screenFolder = make("Folder", { Name = "PCFlipPrompts" })
-	-- BillboardGuis in PlayerGui draw for this player only and survive respawns.
-	screenFolder.Parent = player:WaitForChild("PlayerGui")
-
 	ProximityPromptService.PromptShown:Connect(function(prompt: ProximityPrompt, inputType: Enum.ProximityPromptInputType)
 		if prompt.Style == Enum.ProximityPromptStyle.Custom then
 			addCard(prompt, inputType)

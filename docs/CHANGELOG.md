@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-21 · M12 phase 4: stability and performance (Legion, on the Mac)
+- **Fixed: no sound after dying (since M1).** The sounds and music lived in a folder in PlayerGui, which Roblox clears on respawn. They're in SoundService now.
+- **Fixed: invisible prompt cards after dying (since M4).** Same cause; the keys still worked, but "E · Use PC" wasn't drawn.
+- **Fixed:** a small leak of finished level-up and away cards in the UI scaling list.
+- **Junk requests:** 812 wrong calls over every remote (wrong types, NaN, huge text, fake ids). No errors, no money changed.
+- **Leaks:** opening and closing all KerbOS apps returns to exactly the same instance count. Five bench visits and three respawns leave nothing of ours behind.
+- **Dying** with the desk PC open, during a test and halfway through a panel step: camera, movement, HUD and prompts all come back, the bench keeps its parts.
+- **Leaving** with a box in hand and a buyer on the way: the plot is empty for the next player. After rejoining the sale was paid and both boxes were at the door.
+- **Speed:** about 49 fps in Studio on this Mac, with the server at 0.2 ms per step. Not measured on a phone.
+- **Tested:** 143/143 in fresh Play, no errors or warnings.
+
+**Owner playtest for all of M12**
+1. Reset your character (Esc → Reset). Music still plays, and the "E · Use PC" card shows at the desk.
+2. Install a CPU and RAM at the bench and close the panel. Listen: is any sound wrong or too loud?
+3. Buy a part, carry it to the bench and open it. Hands hold the box, dust, the part rises out.
+4. Press Power On, on a working PC and on a faulty one if you have it.
+5. Sell something while you stand in the room.
+6. On a phone: do the bench, the desk PC and one sale.
+7. With a second player: do they see you carry, type and build?
+
 ## 2026-12-21 · M12 phase 3: tweens, sounds and particles (Legion, on the Mac)
 Phase 2 (player animations) was approved after a check of all six actions, large and medium boxes and a reset while carrying.
 - **Bench sounds:** every assembly step has its own sound (screw, lever, clip, plug, paste, side panel, handling) and a small spark. The step names map to sounds in `Config.Build.StepSounds`.

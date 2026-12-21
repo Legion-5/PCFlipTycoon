@@ -102,6 +102,13 @@ function UIController.scaled(gui: GuiObject): UIScale
 	uiScale.Scale = currentScale
 	uiScale.Parent = gui
 	table.insert(scales, uiScale)
+	-- Forget it with its panel, so short-lived cards don't pile up here.
+	uiScale.Destroying:Once(function()
+		local index = table.find(scales, uiScale)
+		if index then
+			table.remove(scales, index)
+		end
+	end)
 	return uiScale
 end
 

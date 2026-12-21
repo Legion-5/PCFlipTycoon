@@ -18,9 +18,9 @@ The game itself lives in a Roblox group's Team Create place. The code lives in t
 | Handed to | Legion · [Resume here](LEGION_HANDOFF.md) |
 | Currently working | Legion (Legion-Mac), since 2026-12-21 |
 | Rojo connected by | Legion (Legion-Mac), since 2026-12-21 |
-| Done and tested | M1–M4 and M5.1–5.2 owner tested. M5.3–M8 built. M11 assets ready. M12 phases 1 and 2 approved. Phase 3 built, 143/143 passed in fresh Play. |
-| In progress | M12 phase 3 (sounds, motion, particles) awaits owner playtesting. Legion's session is still open. |
-| Next step | Owner playtest of phase 3 (docs/CHANGELOG.md), then address feedback. After approval: phase 4, stability and performance (medium effort). |
+| Done and tested | M1–M4 and M5.1–5.2 owner tested. M5.3–M8 built. M11 assets ready. M12 phases 1 and 2 approved, phases 3 and 4 built. 143/143 passed in fresh Play. |
+| In progress | M12 awaits the owner playtest. Legion's session is still open. |
+| Next step | Owner playtest of M12 (docs/CHANGELOG.md), then address feedback. After approval the launch order continues with M14, then M13 (docs/PLAN.md). |
 | Open items | Move Workspace.Rig before release. Check the desk chair, second-client animation playback, larger boxes and avatar fit. M8 walkthrough steps 5–7, KerbSide junk PC stock decision, dashboard uploads and rename, higher tiers, controller checks and the independent Blender update remain open. |
 
 ---

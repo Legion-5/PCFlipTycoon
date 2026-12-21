@@ -5,8 +5,8 @@
 -- and use the same SFX group.)
 
 local ContentProvider = game:GetService("ContentProvider")
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
@@ -54,7 +54,9 @@ function SoundController.init()
 	sfxGroup.Name = "SFX"
 	sfxGroup.Volume = Config.UI.DefaultSfxVolume
 	sfxGroup.Parent = container
-	container.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	-- Not in PlayerGui: a respawn clears everything there but ScreenGuis, and
+	-- with it every sound and the music.
+	container.Parent = SoundService
 
 	local toPreload: { Instance } = {}
 	for category, defs in SoundConfig :: { [string]: { [string]: SoundConfig.SoundDef } } do
