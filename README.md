@@ -10,7 +10,7 @@ A Roblox tycoon about buying used PC parts, building PCs and flipping them (earl
 |---|---|
 | `README.md` (this file) | Where the project stands, at a glance |
 | `HANDOVER.md` | Who's working, setup on Windows/macOS, start and end of session steps |
-| [LEGION_HANDOFF.md](LEGION_HANDOFF.md) | Legion's starting point for the M12 phase 2 owner playtest |
+| `LEGION_HANDOFF.md` | Archived: the M12 phase 2 handoff to Legion |
 | `CODEX_HANDOFF.md` | M12 phase 2 implementation history and Studio notes |
 | `AGENTS.md` and `CLAUDE.md` | Project briefs for Codex and Claude |
 | `docs/PLAN.md` | Milestones and the details of each |

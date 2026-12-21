@@ -14,12 +14,12 @@ The game itself lives in a Roblox group's Team Create place. The code lives in t
 | Field | Value |
 |---|---|
 | Last updated | 2026-12-21 |
-| Handed over by | Partner (macOS, Codex) |
-| Handed to | Legion · [Resume here](LEGION_HANDOFF.md) |
-| Currently working | Legion (Legion-Mac), since 2026-12-21 |
-| Rojo connected by | Legion (Legion-Mac), since 2026-12-21 |
+| Handed over by | Legion (Legion-Mac, Claude Code) |
+| Handed to | Partner, or Legion next time |
+| Currently working | Nobody |
+| Rojo connected by | Nobody |
 | Done and tested | M1–M4 and M5.1–5.2 owner tested. M5.3–M8 built. M11 assets ready. M12 approved. M13 balance and M14 Store built, 151/151 passed in fresh Play. |
-| In progress | M14 waits for the three pass IDs. M13 awaits the owner playtest. Legion's session is still open. |
+| In progress | No code in progress. M14 waits for the three pass IDs; M13 awaits the owner playtest. Rojo stopped and Play stopped. Legion saves the place in Studio. |
 | Next step | A human creates the three passes (docs/CHANGELOG.md, M14) and gives Claude the IDs for Config/Monetisation.luau. Then a free test purchase in Studio. Extra Listing Slot waits for the garage (U2). |
 | Open items | Move Workspace.Rig before release. Check the desk chair, second-client animation playback, larger boxes and avatar fit. M8 walkthrough steps 5–7, dashboard uploads and rename, controller checks and the independent Blender update remain open. |
 
@@ -148,6 +148,7 @@ Do this when the human says they're stopping, or as soon as their usage is runni
 - 2026-12-21: Partner → Legion. M12 phase 2 published and wired, 140/140 passed, $169 restored. Await owner playtest before phase 3 (medium effort).
 - 2026-12-21: Codex prepared a Claude Code handoff. The owner subsequently chose Legion.
 - 2026-12-21: Partner → Legion. Partner's Mac session ended. Rojo stopped, Studio confirmed no unsaved changes and the Team Create place closed. See [Legion's handover](LEGION_HANDOFF.md).
+- 2026-12-21: Legion (Legion-Mac) → Partner. M12 approved; M12 phases 3–4, M13 balance and M14 Store built, 151/151 tests passed. Next: create the three game passes and send the IDs, then the M13 playtest.
 
 ---
 

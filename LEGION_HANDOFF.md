@@ -1,5 +1,7 @@
 # Build A PC Empire · Partner → Legion
 
+> **Archived 2026-12-21.** Legion finished this handoff: M12 was approved, and M13 and M14 followed. HANDOVER.md section 1 has the current state.
+
 **21 December 2026 · M12 phase 2 is built and awaiting the owner's playtest.** The game changes are in `61b9615` on `main`. Partner stopped Rojo on the Mac, verified Studio had no unsaved changes and closed the Team Create place. Legion can take over. The older `CODEX_HANDOFF.md` is archived.
 
 ## Resume here
