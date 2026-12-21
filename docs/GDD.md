@@ -8,6 +8,8 @@ Working title: PCFlipTycoon. All brands, sites and suppliers are fictional.
 
 ## 1. Pitch
 
+**Name (owner decision 2026-12-21): Build A PC Empire.** The repo and script names keep the working title PCFlipTycoon.
+
 You are a broke teenager with $150, an old desktop and a bedroom. You shop a second-hand marketplace on your in-game PC, wait for parcels, build working computers by hand, haggle with buyers and reinvest. Stages 1–3 cover the bedroom, the garage, and your first supplier contract. A storefront teaser closes the early game.
 
 Target feel: calm, readable tycoon rhythm with a satisfying hands-on loop (buy → unbox → build → test → sell). Quality bar: front-page tycoons such as "Build an AI".

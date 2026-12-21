@@ -47,7 +47,7 @@ function LoadingController.show()
 	}, { Components.make("UIAspectRatioConstraint", { AspectRatio = 2 }) })
 
 	Components.label({
-		text = "PC FLIP",
+		text = "BUILD A PC",
 		size = UDim2.new(1, 0, 0, 72),
 		font = Theme.Fonts.Heavy,
 		textSize = 64,
@@ -55,7 +55,7 @@ function LoadingController.show()
 		color = Theme.Colors.Accent,
 	}).Parent = center
 	Components.label({
-		text = "TYCOON",
+		text = "EMPIRE",
 		size = UDim2.new(1, 0, 0, 30),
 		position = UDim2.fromOffset(0, 70),
 		font = Theme.Fonts.Bold,

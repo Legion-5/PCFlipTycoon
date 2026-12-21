@@ -33,9 +33,9 @@ HUD sheet (2026-12-21): one ForgeGUI 3×3 sheet in style v2 (brief only, no refe
 ## Images: branding
 | Asset | Used for | Size | Placeholder now | Source plan | Status | Final ID |
 |---|---|---|---|---|---|---|
-| Game logo | Loading screen title | 1024×512 | "PC FLIP / TYCOON" text | generate (after style lock) | placeholder | |
-| Game icon | Experience icon | 512×512 | none | generate | not started | |
-| Thumbnails | Experience page | 1920×1080 ×3 | none | in-game screenshots + generated overlay | not started | |
+| Game logo | Loading screen title | 1024×512 | "BUILD A PC / EMPIRE" text | kept as styled text (minimal style, no credits) | final (text) | |
+| Game icon | Experience icon | 512×512 | none | ForgeGUI style v2, job `206b9111-d8d2-4963-abed-ba23e7585d11`, then a free local colour boost: `concepts/forgegui/game_icon_hero_pc_punchier.png` | chosen, owner uploads on the Creator Dashboard | |
+| Thumbnails | Experience page | 1920×1080 ×3 | none | 2 made with gflow (Nano Banana 2.1, 1376×768, ForgeGUI art as references, title "BUILD A PC EMPIRE"): `concepts/gflow/thumbnail_a.jpg`, `thumbnail_b.jpg`; the owner's plots render can be a third | chosen, owner uploads on the Creator Dashboard | |
 
 ## Images: part icons (M2 data, shown from M3)
 Each catalog part has `iconKey = "Part_<Category>"` (`src/shared/PartCatalog.luau`), so one icon per category covers all 67 parts. The future IconConfig maps these keys to asset IDs.

@@ -1,4 +1,6 @@
-# PCFlipTycoon
+# PCFlipTycoon: Build A PC Empire
+
+The game is called **Build A PC Empire** (decided 2026-12-21); PCFlipTycoon stays as the repo and code name.
 
 A Roblox tycoon about buying used PC parts, building PCs and flipping them (early game: bedroom → garage → first supplier). Two people work on it with Codex or Claude Code; the code reaches Studio through Rojo.
 
@@ -36,7 +38,7 @@ Last updated: 2026-12-21 by Partner (macOS)
 | M8 | Progression and onboarding | 🧪 | 139/139 tests passed after review fixes |
 | M9 | Garage (Stage 2) | ⬜ | |
 | M10 | Suppliers (Stage 3) | ⬜ | |
-| M11 | Art and audio pass (ForgeGUI) | 🟨 | Minimal style locked; part and HUD icons in game; sounds approved. Branding next |
+| M11 | Art and audio pass (ForgeGUI) | 🟨 | Minimal style, part and HUD icons, sounds and branding done. Icon and thumbnails to upload on the Creator Dashboard |
 | M12 | Polish pass | ⬜ | |
 | M13 | Balance simulation | ⬜ | |
 
@@ -46,6 +48,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done (owner playtest passed) 
 
 Newest first. One line each; details are in `docs/CHANGELOG.md`. Keep about the last 10.
 
+- 2026-12-21 · M11: named Build A PC Empire; game icon and 2 thumbnails ready
 - 2026-12-21 · M11: owner approved all community sounds
 - 2026-12-21 · M11: HUD icons (cash, rating, settings, sprint, close, tap, tutorial arrow, level-up)
 - 2026-12-21 · M11: minimal art style, and ForgeGUI part icons for all 9 categories in KerbOS and on the bench

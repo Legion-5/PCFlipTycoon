@@ -11,6 +11,7 @@
 - **Playtest:** open KerbSide and check each category's icon in the feed, the details panel and My Listings, then sit at the bench and check the tray.
 - **HUD icons:** a second ForgeGUI sheet (coin, star, level badge, gear, sprint shoe, close, tap hand, pointer arrow, shopping bag), cut out to transparent and uploaded under the group. The cash and rating pills, settings button, settings close, phone sprint button, touch prompts (hand instead of TAP), the tutorial arrow and the level-up banner use them. The level pill keeps its number. About 4,000 credits left.
 - **Sound check:** the owner listened to all 8 community-uploaded sounds (hover, success, level-up, fan, hard drive, short circuit, tape rip, phone vibrate) and kept them all.
+- **Branding:** the game is named **Build A PC Empire** (loading screen updated). Game icon: one ForgeGUI image (hero beige PC with coins) plus a free colour boost. Thumbnails: 2 made with gflow in the same style, with the title. Both still need uploading on the Creator Dashboard. ForgeGUI credits left: about 2,000.
 - **Playtest the HUD:** check the coin, star and gear in the room, the arrow on the tutorial, the hand on prompts in the phone simulator, the sprint button on a phone and the close button in Settings.
 
 ## 2026-12-21 · Two fixes after reviewing M8 (Legion, on the Mac)
