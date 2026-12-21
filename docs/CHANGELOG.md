@@ -40,6 +40,8 @@
 - Output: no errors or warnings from our scripts.
 - Afterwards my test save was put back: XP 0, no orders, $150 (a Debug ledger entry covers the refund).
 
+**Owner playtest (2026-12-20):** passed. PC, KerbSide, buying and Bank work; junk PCs checked at level 4 via `setXp` (the Server command bar didn't respond while collaborators were in the live session, see KNOWN_ISSUES).
+
 **How to playtest M3**
 1. Rojo connected (`start-rojo.command` / `start-rojo.bat`), then Play.
 2. Walk into the bedroom (the door faces the street) to the desk on the back wall and press **E** ("Use PC"). Gamepad: X. Mobile: tap the prompt.

@@ -49,7 +49,7 @@ The owner is handing the next milestone to the collaborator, working from his ow
 
 **Done when:** tests pass; inventory survives rejoin; a debug command grants parts. **All three verified** (see CHANGELOG).
 
-## M3 · In-game PC and marketplace — ✅ built and self-tested 2026-12-20 (waiting for the owner's playtest)
+## M3 · In-game PC and marketplace — ✅ (owner playtest passed 2026-12-20)
 1. Studio: bedroom template (walls, door, bed, desk, old desktop, monitor, bench with open case, trash can) per the GDD palette, under `Assets.Templates.Bedroom`.
 2. `PCController`: "Use PC" prompt, camera tween to monitor, exit with back/B/escape. Calls `MovementController.blockSprint("PC")` while open (also M4 carrying, M5 build mode).
 3. Retro desktop: boot screen and sound, taskbar, clock, draggable windows (mouse, touch, gamepad focus).
