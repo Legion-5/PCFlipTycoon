@@ -26,7 +26,7 @@ The design is in `docs/GDD.md`. Milestones follow the order in CLAUDE.md. After 
 2. ✅ Util: `Trove`, `Signal`, `Guard` (argument checks), `Format`, `TweenUtil`; server `RateLimiter` (token bucket).
 3. ✅ `Net` + server `NetServer`: remotes created at runtime under `ReplicatedStorage.Remotes`; every handler goes rate limit → validator → handler, and rejections are counted.
 4. ✅ `Config` (Economy, Save, Plots, Net, UI, Input, Progression, Audio), `Theme`, `SoundConfig` (Creator Store IDs with descriptions), `Types`, `Progression`.
-5. ✅ `DataService` on vendored ProfileStore (Apache-2.0): session lock, schema v1, `Migrations` (run on a copy, never saves half-migrated data), autosave 30 s, save on leave, BindToClose (handled by ProfileStore), key `User_<UserId>`, temporary profile with a warning toast when loading fails.
+5. ✅ `DataService` on vendored ProfileStore (Apache-2.0): session lock, schema v2 with Mint cleanup, `Migrations` (run on a copy, never saves half-migrated data), autosave 30 s, save on leave, BindToClose (handled by ProfileStore), key `User_<UserId>`, temporary profile with a warning toast when loading fails.
 6. ✅ `WalletService`: the only code that changes cash; ledger entries, lifetime earnings, `CashChanged` signal. (M2's `InventoryService` handles parts only.)
 7. ✅ `PlotService`: 6 plots, claim on join, release on leave, `OwnerUserId` attribute, sign shows the owner, spawn on own plot, `isOwner` helper.
 8. ✅ Client: loading screen (fades out once data is loaded and the character is on the plot), HUD (cash with count-up and floating +$/−$, level and XP bar, rating), left menu rail with settings, toast queue (3 visible), settings panel (music / SFX / UI scale, saved to the profile), Input Action System contexts (`Menu.Back` = Backspace / gamepad B), music and UI sounds.
@@ -54,7 +54,7 @@ The design is in `docs/GDD.md`. Milestones follow the order in CLAUDE.md. After 
 1. Studio: bedroom template (walls, door, bed, desk, old desktop, monitor, bench with open case, trash can) per the GDD palette, under `Assets.Templates.Bedroom`.
 2. `PCController`: "Use PC" prompt, camera tween to monitor, exit with back/B/escape. Calls `MovementController.blockSprint("PC")` while open (also M4 carrying, M5 build mode).
 3. Retro desktop: boot screen and sound, taskbar, clock, draggable windows (mouse, touch, gamepad focus).
-4. `MarketService` + Marketplace app: feed of 24, category filter, sort, listing detail, buy confirm, refresh timer, good-deal takeover, misleading conditions, fault rolls.
+4. `MarketService` + Marketplace app: 48 offers, 30-second refresh, socket and RAM checks, two-packs, category filter, sort, listing detail, buy confirm, good-deal takeover, misleading conditions, fault rolls.
 5. Bank app (balance, ledger, sparkline). Shells for My Listings and Messages.
 
 **Done when:** a player can open the PC, browse, filter, sort and buy; cash drops server-side; another client cannot buy from someone else's PC.
@@ -103,11 +103,11 @@ Build mode camera, part tray, slot highlights, install with snap tween and sound
 ## M6 · Testing / POST — 🧪 built, owner playtest pending
 Power On sequence (beep, fans, BIOS screen, benchmark counter), fault symptoms (NoBoot, Artifacting, RandomShutdown), Diagnostics app hints, part-swap diagnosis.
 - `PostTest` (pure rules: hidden faults → symptom), `TestService` (server decides the result and when it ends), `TestController` (test monitor), `PoweredPcController` (fans, glow and sound for everyone nearby), `UI/Apps/Diagnostics`, numbers in `Config.Testing`.
-- For M7: `build.lastTestOutcome` / `lastTestScore` are saved on the build and cleared when a part changes. nil means untested. For M8: grant XP from `TestService.Finished` (guard against repeat tests of the same PC).
+- For M7: `build.lastTestOutcome` / `lastTestScore` are saved on the build and cleared when a part changes. nil means untested. M8 awards POST XP once per motherboard.
 
 ## M7 · Listings, offers and negotiation — 🧪 built, owner playtest pending
 - `Selling` (pure rules), `ListingService`, `BuyerService`, `SellingController`, `BuyerVisitController`, apps My Listings and Messages, numbers in `Config.Offers`, texts in `Config.Buyers`.
-- For M8: grant XP from `ListingService.Listed` and `BuyerService.Sold`; a "While you were away" window can replace the toast in `BuyerService.catchUp`.
+- M8 awards listing and sale XP. The away window summarizes offers and deliveries.
 
 My Listings with the asking-price slider and market tick, listing slots and expiry, offer timers by price ratio, five buyer types with hidden patience, Accept / Counter / Decline, scammer lesson, NPC pickup walk, cash popup, rating update, offline offers with caps.
 

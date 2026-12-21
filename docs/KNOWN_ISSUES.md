@@ -10,7 +10,7 @@
 ## Game / Studio settings
 - **Desktop clarity.** Full-screen CanvasGroup removed. Studio text looked sharp, but check the first seconds of opening on the affected device.
 - **M8 device checks.** Skip worked on simulated Galaxy A16 in landscape. Test the full tutorial on touch and a physical controller. Studio classified simulated Button A as keyboard input.
-- **M5 template changes are in the place only:** the stool is now a Seat, `BuildAnchor` + Build prompt were added and `BuildCase` removed (bedroom template). Save the place (File → Save to Roblox).
+- **Studio-only template changes** (saved to Roblox 2026-12-21). the stool is now a Seat, `BuildAnchor` + Build prompt were added and `BuildCase` removed (bedroom template). Git does not store this template.
 - **M5 owner checks.** Desktop bench checked with starter parts. Check higher tiers, small-board clearance, and label readability. Steps use animated targets and previews. Individual moving hardware awaits the Blender update. The preview currently generates geometry, so match it to any imported replacements.
 - **Prices are a December 2026 snapshot.** Many cheap parts, all cases and DDR2 are estimates (docs/PRICES.md). RAM is unusually expensive right now. Recheck before release.
 - **M7 checks left:** haggling with a controller, a second player watching a pickup, and the buyer walking through boxes at the door (they pass through on purpose). KerbOS on phones was checked in the device simulator (735×413 and 780×360) for My Listings and Messages only.

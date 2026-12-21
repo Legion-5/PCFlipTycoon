@@ -337,7 +337,7 @@ export type PartInstance = {
     acquiredAt: number,    -- os.time()
 }
 ```
-The client only ever receives a **PartView** `{ uid, partId, condition, revealed }`, where `condition` is the true condition once revealed and the listed one before. Faults and an unrevealed true condition never leave the server. (`revealed` and `acquiredAt` were added in M2 while every saved inventory was still empty, so schema v1 is unchanged; the load step defaults `revealed` to false.)
+The client only ever receives a **PartView** `{ uid, partId, condition, revealed }`, where `condition` is the true condition once revealed and the listed one before. Faults and an unrevealed true condition never leave the server. (`revealed` and `acquiredAt` were added in M2 while every saved inventory was still empty, so that update kept the original schema; the load step defaults `revealed` to false.)
 
 ### 6.7 Build
 ```lua

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-21 · Legion-Mac handover
+
+Saved the Team Create place to Roblox after verifying the normal save settings. Play and Rojo are stopped. The owner walkthrough below remains open. No live release was published.
+
 ## 2026-12-21 · KerbSide playtest fixes
 
 - Mint purchases always work. Schema 2 repairs existing Mint parts on load. Good rolls 1–2% per eligible component. One seeded sample of 10,000 random single-part offers produced 0 faults among 1,356 Mint parts and 40 among 3,650 advertised Good parts.

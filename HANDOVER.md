@@ -1,11 +1,11 @@
 # HANDOVER.md: PCFlipTycoon
 
-This file is how the two of us pass the project back and forth. It's written for **Claude Code** to follow, on either person's computer.
+This file is how the two of us pass the project back and forth. It's written for **Codex and Claude Code** to follow, on either person's computer.
 
-- **Legion**: Windows, owns the GitHub repo (Legion-5/PCFlipTycoon).
+- **Legion**: Windows and Legion-Mac, owns the GitHub repo (Legion-5/PCFlipTycoon).
 - **Partner**: macOS.
 
-The game itself lives in a Roblox group's Team Create place. The code lives in this repo and reaches Studio through Rojo. The project brief and rules are in `CLAUDE.md`; this file covers **setup and handover**.
+The game itself lives in a Roblox group's Team Create place. The code lives in this repo and reaches Studio through Rojo. The project brief and rules are in `AGENTS.md` and `CLAUDE.md`; this file covers **setup and handover**.
 
 ---
 
@@ -14,14 +14,14 @@ The game itself lives in a Roblox group's Team Create place. The code lives in t
 | Field | Value |
 |---|---|
 | Last updated | 2026-12-21 |
-| Handed over by | Partner (macOS) |
-| Handed to | Legion (Windows) |
-| Currently working | Legion (on the Mac "Legion-Mac"), since 2026-12-20 |
-| Rojo connected by | Legion (on the Mac "Legion-Mac"), since 2026-12-20 |
+| Handed over by | Legion (Legion-Mac) |
+| Handed to | Partner (macOS) |
+| Currently working | Nobody |
+| Rojo connected by | Nobody |
 | Done and tested | M1–M4 and M5.1–5.2 owner tested. M5.3–M8 built. M8 and KerbSide updates passed 138/138 in fresh Play. Schema 2 repairs old Mint purchases. Desktop tutorial through pickup, rejoin, Jobs and mobile Skip checked. |
-| In progress | Waiting for owner playtesting. Play stopped and temporary test storage removed. |
-| Next step | Check desktop clarity and the KerbSide walkthrough, then follow docs/CHANGELOG.md for M8, including a real controller. M11 art and audio waits for approval. Phone U1 and repair U6 stay postponed. |
-| Open items | Verify Studio template save, phone, controller and higher-tier fit. Third contributor can take the Blender update in docs/PLAN.md when available. |
+| In progress | No work in progress. Play and Rojo stopped. Studio saved to Roblox with normal storage settings. Owner playtest pending. |
+| Next step | Medium effort. Check desktop clarity and the KerbSide walkthrough, then follow docs/CHANGELOG.md for M8, including a real controller. M11 art and audio waits for approval. Phone U1 and repair U6 stay postponed. |
+| Open items | Verify full touch and controller playthroughs and higher-tier fit. Third contributor can take the Blender update in docs/PLAN.md when available. |
 
 ---
 
@@ -143,3 +143,4 @@ Do this when the human says they're stopping, or as soon as their usage is runni
 - 2026-12-20: Legion → Partner. M1, sprint and M2 done and tested. Next: M3 (effort medium).
 - 2026-12-20: Partner → Legion. Mac setup done; M3 and M4 done and tested, plus custom prompt cards. Next: M5 (effort high).
 - 2026-12-20: Partner → Legion. M5.3–5.4 built and Studio tested. Next is M6 (high effort).
+- 2026-12-21: Legion (Legion-Mac) → Partner. M6–M8 and KerbSide fixes pushed, 138/138 tests passed. Studio saved. Next owner playtest, then M11 with approval (medium effort).

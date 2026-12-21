@@ -91,16 +91,17 @@
 - Asking prices: [500 GB drives](https://www.ebay.com/b/500GB-2-5-Inch-SATA-Computer-Internal-Hard-Disk-Drives/56083/bn_71156543), [600 W PSUs](https://www.ebay.com/shop/evga-600?_nkw=evga+600), [750 W PSUs](https://www.ebay.com/shop/evga-750w-power-supply?_nkw=evga+750w+power+supply), [Hyper 212 EVO](https://www.ebay.com/shop/hyper-212-evo?_nkw=hyper+212+evo), [H100i](https://www.ebay.com/b/Corsair-H100i/131503/bn_7023362919), [1 TB drives and SSDs](https://electronics.alibaba.com/buyingguides/1tb-second-hand-hdd-vs-ssd-what%E2%80%99s-worth-buying-in-2026)
 
 ## Economy check
-`Tests/EconomySim` plays 100 typical new players for an hour. XP follows the GDD, because M8 isn't built yet. Selling used the GDD's numbers at the time; with the real M7 rules (2026-12-21) the first sale is at 3:06, level 5 at 29:11 and the sixth sale at 27:57.
 
-| | Before | Now | Target |
+The 2026-12-21 Studio run of `Tests/EconomySim` simulated 100 players for one hour using M8 onboarding, selling, XP and the expanded KerbSide feed. Each simulated builder buys singles for individual slots. All 100 sold within five minutes.
+
+| Metric | Earlier pricing run | Current median | Target |
 |---|---|---|---|
 | Starting cash | $150 | $150 | |
 | First purchase | 0:31 | 0:31 | under 1:00 |
-| First PC sold | 3:27 | 3:27 | about 5:00 |
-| Median profit per PC | $8 | $29 | |
-| Level 5 | 40:38 | 28:22 | garage at 25–35 min |
-| Sixth sale | 31:02 | 27:31 | garage at 25–35 min |
-| Cash after an hour | $114 | $393 | |
+| First PC sold | 3:27 | 1:57 | within about 5:00 |
+| Profit per PC | $29 | $35 | |
+| Level 5 | 28:22 | 25:47 | garage at 25–35 min |
+| Sixth sale | 27:31 | 24:52 | garage at 25–35 min |
+| Cash after an hour | $393 | $546 | |
 
-$100 to start puts the garage at 32:32 and some players need the side job; $200 changes almost nothing. So $150 stays.
+The later of level 5 and six sales is the simulation's garage readiness estimate. The garage event and supplier timing still need testing when those updates ship.

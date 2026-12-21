@@ -1,6 +1,6 @@
 # PCFlipTycoon
 
-A Roblox tycoon about buying used PC parts, building PCs and flipping them (early game: bedroom → garage → first supplier). Two people work on it, each with Claude Code; the code reaches Studio through Rojo.
+A Roblox tycoon about buying used PC parts, building PCs and flipping them (early game: bedroom → garage → first supplier). Two people work on it with Codex or Claude Code; the code reaches Studio through Rojo.
 
 **This README is the one-page progress board.** Update it every time something is finished (a milestone, a fix, a feature someone asked for), in the same commit as the work. Claude Code reads it at the start of every session (HANDOVER.md section 5) and updates it before every handover (section 6).
 
@@ -8,7 +8,7 @@ A Roblox tycoon about buying used PC parts, building PCs and flipping them (earl
 |---|---|
 | `README.md` (this file) | Where the project stands, at a glance |
 | `HANDOVER.md` | Who's working, setup on Windows/macOS, start and end of session steps |
-| `CLAUDE.md` | The project brief and rules for Claude |
+| `AGENTS.md` and `CLAUDE.md` | Project briefs for Codex and Claude |
 | `docs/PLAN.md` | Milestones and the details of each |
 | `docs/CHANGELOG.md` | What changed, how it was tested, and how to playtest it |
 | `docs/KNOWN_ISSUES.md` | Known problems and workarounds |
@@ -28,12 +28,12 @@ Last updated: 2026-12-21 by Legion (on the Mac "Legion-Mac")
 | M1 | Skeleton and saving | ✅ Done | ProfileStore saves, HUD, settings, plots |
 | M1.5 | Sprint | ✅ Done | Keyboard tested; controller untested |
 | M2 | Part catalog and inventory | ✅ Done | 67 parts, valuation, compatibility rules |
-| M3 | In-game PC and KerbSide marketplace | ✅ Done | Bedroom, KerbOS desktop, marketplace, Bank |
+| M3 | In-game PC and KerbSide marketplace | ✅ Done | Bedroom, KerbOS, 48 listings, 30-second refresh, Bank |
 | M4 | Delivery and boxes | ✅ Done | Doorbell, carry, open at the bench, trash |
 | M5 | Building and compatibility | 🧪 | Catalog models, guided installs and removals, optional cable management. 77/77 tests passed. |
 | M6 | Testing / POST | 🧪 | Power On, test monitor, 4 symptoms, spinning fans, Diagnostics app. 100/100 tests passed. |
 | M7 | Listings, offers and negotiation | 🧪 | Sale corner, price slider, 5 buyer types, haggling, scams, pickup walk, offline offers. 121/121 tests passed. |
-| M8 | Progression and onboarding | 🧪 | 134/134 tests passed |
+| M8 | Progression and onboarding | 🧪 | 138/138 tests passed after KerbSide fixes |
 | M9 | Garage (Stage 2) | ⬜ | |
 | M10 | Suppliers (Stage 3) | ⬜ | |
 | M11 | Art and audio pass (ForgeGUI) | ⬜ | |

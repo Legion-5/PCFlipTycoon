@@ -1,5 +1,5 @@
 --!strict
--- The save for a brand-new player (schema v1, docs/GDD.md 6.9).
+-- The save for a brand-new player (current schema, docs/GDD.md 6.9).
 -- ProfileStore deep-copies this, and Reconcile() fills in any missing keys
 -- on older saves, so new fields with defaults can be added here freely.
 -- Renaming or restructuring a field needs a migration in Migrations.luau.
