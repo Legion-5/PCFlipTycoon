@@ -107,3 +107,4 @@ Uploading
 5. Keep docs/CHANGELOG.md and docs/KNOWN_ISSUES.md up to date, and mark in docs/PLAN.md which milestones are done, so whichever of us opens the next session knows where things stand.
 6. If something is unclear mid-build, choose whatever feels best to a typical Roblox player and note the choice in the GDD.
 7. Whenever a milestone adds something that will need real art or sound, add it to docs/ASSETS.md as you go (with placeholder in use), so the art and audio pass is one planned batch.
+8. At the start and end of every session, follow HANDOVER.md sections 5 and 6.
