@@ -16,8 +16,8 @@ The game itself lives in a Roblox group's Team Create place. The code lives in t
 | Last updated | 2026-12-20 |
 | Handed over by | Legion (Windows) |
 | Handed to | Partner (macOS) |
-| Currently working | Nobody. Claim this before starting (see section 5). |
-| Rojo connected by | Nobody |
+| Currently working | Partner (macOS), since 2026-12-20 |
+| Rojo connected by | Partner (macOS), since 2026-12-20 |
 | Done and tested | M1 (skeleton and saving), sprint, M2 (part catalog and inventory). M2: 53/53 unit tests pass in the Server command bar. Sprint works on keyboard. Saving across rejoins verified. |
 | In progress | Nothing |
 | Next step | **Start M3**: the in-game PC and KerbSide marketplace. Use effort **medium**. |
