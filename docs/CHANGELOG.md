@@ -8,7 +8,7 @@
 - Results are saved on the build and cleared when a part changes. No save migration needed (optional field).
 - Fix: bench hotspots (also the M5 assembly targets) were drawn 58 px below their target.
 - Debug: `givePc(category?, fault?)`, `powerOn`. **`givePc` adds free parts to your real save**; remove them with `removePart`.
-- **Tested in Studio Play:** 85/85 unit tests. Checked a healthy PC, all seven category/fault pairs, fixing a PC by removing its bad GPU, cancelling, leaving the bench mid-test, powering on unseated or with the panel open, and bad remote arguments. No errors or warnings. The hotspot fix was made after that run and hasn't been seen in Studio yet. Phone, controller, sounds and a second player weren't checked.
+- **Tested in Studio Play:** 85/85 unit tests. Checked a healthy PC, all seven category/fault pairs, fixing a PC by removing its bad GPU, cancelling, leaving the bench mid-test, powering on unseated or with the panel open, and bad remote arguments. No errors or warnings. The hotspot fix was checked in a second run (Power on and a motherboard install target). Phone, controller, sounds and a second player weren't checked.
 - **Owner playtest**
   1. Build a PC (or run `game.ServerScriptService.Server.DebugHook:Invoke("givePc", game.Players:GetPlayers()[1].UserId)` in the Server command bar), press B at the bench, close the panel and choose **Power on**. It should beep once and show a score.
   2. Repeat with `"GPU", "Artifacting"`, `"RAM", "NoBoot"`, `"PSU", "NoBoot"` and `"CPU", "RandomShutdown"` after the UserId. Listen to the beeps.
