@@ -15,6 +15,7 @@ local Config = {
 	Catalog = require(script.Catalog),
 	Valuation = require(script.Valuation),
 	Build = require(script.Build),
+	Testing = require(script.Testing),
 	Inventory = require(script.Inventory),
 	Market = require(script.Market),
 	PC = require(script.PC),

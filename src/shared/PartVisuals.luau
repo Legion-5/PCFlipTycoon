@@ -10,6 +10,9 @@ type PartDef = Types.PartDef
 
 local PartVisuals = {}
 
+-- The spinning part of every fan: a Model whose pivot turns around its X axis.
+PartVisuals.RotorName = "FanRotor"
+
 local METAL = Color3.fromHex("B8BEC6")
 local DARK = Color3.fromHex("23262C")
 local PCB = Color3.fromHex("1F5A3A")
@@ -60,12 +63,16 @@ end
 
 local function fan(model: Model, at: CFrame, diameter: number, color: Color3)
 	add(model, "Fan", Vector3.new(0.04, diameter, diameter), at, FAN, nil, Enum.PartType.Cylinder)
+	-- Hub and blades are one model with its pivot on the axis, so it can spin.
+	local rotor = Instance.new("Model")
+	rotor.Name = PartVisuals.RotorName
 	for i = 1, 7 do
 		local spoke = at * CFrame.Angles(i * 2 * math.pi / 7, 0, 0)
-		add(model, "Blade", Vector3.new(0.022, diameter * 0.33, diameter * 0.14),
+		add(rotor, "Blade", Vector3.new(0.022, diameter * 0.33, diameter * 0.14),
 			spoke * CFrame.new(-0.026, diameter * 0.29, 0) * CFrame.Angles(0.46, 0, 0), Color3.fromHex("41454D"))
 	end
-	add(model, "Hub", Vector3.new(0.05, diameter * 0.31, diameter * 0.31), at * CFrame.new(-0.03, 0, 0), color, Enum.Material.Metal, Enum.PartType.Cylinder)
+	rotor.PrimaryPart = add(rotor, "Hub", Vector3.new(0.05, diameter * 0.31, diameter * 0.31), at * CFrame.new(-0.03, 0, 0), color, Enum.Material.Metal, Enum.PartType.Cylinder)
+	rotor.Parent = model
 end
 
 local builders: { [string]: (Model, PartDef) -> Part } = {}

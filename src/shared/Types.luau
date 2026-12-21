@@ -87,6 +87,7 @@ export type Build = {
 	panelClosed: boolean,
 	poweredOn: boolean,
 	lastTestScore: number?,
+	lastTestOutcome: TestOutcome?, -- nil = not tested since the last part change
 	cableManaged: boolean,
 	cleaned: boolean,
 }
@@ -97,6 +98,26 @@ export type BuildSnapshot = {
 	parts: { PartView },
 	panelClosed: boolean,
 	cableManaged: boolean,
+	lastTestScore: number?,
+	lastTestOutcome: TestOutcome?,
+}
+
+-- How a Power On test ended, as the player sees it (GDD 5.5, src/shared/PostTest).
+export type TestOutcome = "Pass" | "Artifacts" | "Shutdown" | "LongBeeps" | "Silent"
+export type TestBeep = "OK" | "Double" | "Long" | "None"
+
+export type TestPlan = {
+	outcome: TestOutcome,
+	beep: TestBeep,
+	artifacts: boolean,
+	score: number, -- what the benchmark counts up to
+	seconds: number, -- when the test ends, from the button press
+}
+
+export type PowerResult = {
+	ok: boolean,
+	message: string,
+	plan: TestPlan?,
 }
 
 export type AssemblyPrompt = {

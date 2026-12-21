@@ -93,6 +93,18 @@ function SoundController.playAt(category: string, name: string, part: BasePart)
 	sound:Play()
 end
 
+-- Starts a looping sound on a part. The caller destroys it.
+function SoundController.loopAt(category: string, name: string, part: BasePart): Sound?
+	local source = sounds[key(category, name)]
+	if not source then
+		return nil
+	end
+	local sound = source:Clone()
+	sound.Parent = part
+	sound:Play()
+	return sound
+end
+
 function SoundController.playUi(name: string)
 	if name == "Hover" then
 		local now = os.clock()

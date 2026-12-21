@@ -105,16 +105,17 @@ A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds
 - BuildLayout defines slot transforms. Each part uses a Mount attachment aligned with its model pivot.
 
 ### 5.5 Testing (POST)
-- "Power On" button on the case or the PC desk (prompt). Sequence (about 6 s):
+- "Power On" button at the bench once the side panel is closed. The result shows on a test monitor. Sequence (about 7 s):
   1. Fans spin up (tween + sound), PSU beep.
   2. Monitor: BIOS-style screen (retro font, boot log lines).
   3. POST beep (single = OK, long/double = RAM or GPU fault).
   4. Desktop or error screen.
   5. Benchmark score counter ticks up to the score.
 - **Faults and symptoms**:
-  - `NoBoot`: black screen, no POST, fans stop after 2 s. Fix by swapping the RAM/PSU/board.
-  - `Artifacting`: coloured blocks on screen during the benchmark; score reads ~60 % lower.
-  - `RandomShutdown`: after 4–15 s the PC cuts out; restart needed; repeat of the fault on each boot with 35 % chance.
+  - `NoBoot`: black screen and the PC stops by itself. Bad RAM gives three long beeps; a bad PSU or board is silent. Fix by swapping the part.
+  - `Artifacting`: two quick beeps, then coloured blocks on screen during the benchmark; score reads ~60 % lower.
+  - `RandomShutdown`: the PC cuts out at a random moment during the benchmark, always before the score. (Was a 35 % chance per boot; changed in M6, see section 15.)
+  - Several faults: the earliest symptom shows first (silent, long beeps, then shutdown or blocks).
 - The player **finds the fault by swapping parts** (remove → test with a spare part from inventory). No hidden trick: a symptom list in the PC app "Diagnostics" hints which part groups to suspect.
 - Stage 2: the part-tester bench tests one part's health before installing.
 
@@ -315,6 +316,7 @@ export type Build = {
     slots: { [string]: string? },  -- slotName -> PartInstance uid
     poweredOn: boolean,
     lastTestScore: number?,
+    lastTestOutcome: string?,  -- "Pass" | "Artifacts" | "Shutdown" | "LongBeeps" | "Silent"; nil = untested
     cableManaged: boolean,
     cleaned: boolean,
 }
@@ -587,6 +589,9 @@ Key starting values (*tune*):
 - (M3) The marketplace shows a "Market est." price at the listed condition, so players can spot deals; the true condition stays hidden.
 - (M5) Build mode starts with the **Build** prompt (keyboard B, gamepad L1, so it never clashes with E prompts on a bench box) and seats you on the bench stool; leaving the stool ends it. The build camera looks into the case from the end of the bench, so the seated player stays in view.
 - (M5) A junk PC (large box) opened while the bench is empty goes straight onto the bench as a build with only its missing part to add; otherwise it unboxes as loose parts.
+- (M6) A PC with a `RandomShutdown` fault **always** fails its test. At a 35 % chance per boot, a faulty PC would usually pass, and the player would only learn about it from an angry buyer.
+- (M6) A test counts only if it runs to the end. Powering off, opening the panel or leaving the bench cancels it, and changing any part clears the last result.
+- (M6) The game never names the faulty part. The monitor and the Diagnostics app describe the symptom and which parts to suspect.
 - (M4) Opening a box reveals each part's true condition (with a "Not as described" or "Lucky!" toast). Faults stay hidden until testing (M6).
 - (M4) Boxes are put down only at the workbench (small/medium on the bench, large on the floor beside it), one at a time. Dying while carrying returns the box to the door.
 - (M3) While the PC is open the character can't move or jump (`MovementController.freeze`); the HUD stats hide, toasts stay.

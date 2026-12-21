@@ -100,8 +100,10 @@ Build mode camera, part tray, slot highlights, install with snap tween and sound
 - Test in a staging folder first. In Studio set PrimaryPart and pivot to match Mount, retain the Nameplate and direct SidePanel part where applicable. Verify clips, cable ties, fan clearance, panel movement and slot alignment on small and large boards. Check mobile performance with six populated benches.
 - After review, put approved group-owned models under ReplicatedStorage.Assets.Parts using the exact keys. Check both the assembly preview and final installed model. Record IDs and remaining work in ASSETS.md. Keep fallback generation for missing keys.
 
-## M6 · Testing / POST — ⬜
+## M6 · Testing / POST — 🧪 built, owner playtest pending
 Power On sequence (beep, fans, BIOS screen, benchmark counter), fault symptoms (NoBoot, Artifacting, RandomShutdown), Diagnostics app hints, part-swap diagnosis.
+- `PostTest` (pure rules: hidden faults → symptom), `TestService` (server decides the result and when it ends), `TestController` (test monitor), `PoweredPcController` (fans, glow and sound for everyone nearby), `UI/Apps/Diagnostics`, numbers in `Config.Testing`.
+- For M7: `build.lastTestOutcome` / `lastTestScore` are saved on the build and cleared when a part changes. nil means untested. For M8: grant XP from `TestService.Finished` (guard against repeat tests of the same PC).
 
 ## M7 · Listings, offers and negotiation — ⬜
 My Listings with the asking-price slider and market tick, listing slots and expiry, offer timers by price ratio, five buyer types with hidden patience, Accept / Counter / Decline, scammer lesson, NPC pickup walk, cash popup, rating update, offline offers with caps.

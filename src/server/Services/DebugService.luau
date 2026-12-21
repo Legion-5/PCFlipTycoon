@@ -18,10 +18,22 @@ local InventoryService = require(script.Parent.InventoryService)
 local MarketService = require(script.Parent.MarketService)
 local DeliveryService = require(script.Parent.DeliveryService)
 local BuildService = require(script.Parent.BuildService)
+local TestService = require(script.Parent.TestService)
 local PlayerStateService = require(script.Parent.PlayerStateService)
 local NetServer = require(script.Parent.Parent.Util.NetServer)
 
 local DebugService = {}
+
+-- Cheapest parts that make a finished PC with a graphics card (givePc).
+local STARTER_PC = {
+	"case_towerworks_beige",
+	"mb_ostrava_harbor2",
+	"cpu_quorin_duet_d210",
+	"ram_dynamo_2g_ddr2",
+	"gpu_brightline_glow12",
+	"sto_stackr_hdd_80",
+	"psu_voltic_350",
+}
 
 type Command = (player: Player, ...any) -> any
 
@@ -201,6 +213,31 @@ local commands: { [string]: Command } = {
 	end,
 	buildState = function(player: Player): any
 		return BuildService.getSnapshot(player)
+	end,
+	-- Testing (M6) ---------------------------------------------------------------
+	-- givePc(category?, fault?) -> a finished starter PC on the bench, with the
+	-- fault in that part. Whatever was on the bench goes back to the inventory.
+	-- e.g. givePc("GPU", "Artifacting"), givePc("CPU", "RandomShutdown"), givePc("RAM", "NoBoot")
+	givePc = function(player: Player, category: string?, fault: any?): boolean
+		BuildService.debugClear(player)
+		local uids = {}
+		for _, partId in STARTER_PC do
+			local def = PartCatalog.get(partId)
+			assert(def, `[Debug] givePc: unknown part {partId}`)
+			local part = InventoryService.add(player, partId, "Good", {
+				revealed = true,
+				faults = if fault and def.category == category then { fault } else nil,
+				sourceListingId = "debug",
+			})
+			if part then
+				table.insert(uids, part.uid)
+			end
+		end
+		return BuildService.debugFinish(player, uids)
+	end,
+	-- Presses the power button without sitting; returns the plan.
+	powerOn = function(player: Player): any
+		return TestService.debugPowerOn(player)
 	end,
 	-- Sets XP directly (to test level-gated listings), then rebuilds the feed.
 	setXp = function(player: Player, xp: number): boolean

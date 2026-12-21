@@ -37,6 +37,7 @@ local APPS: { AppTypes.AppDef } = {
 	require(UI.Apps.MyListings),
 	require(UI.Apps.Messages),
 	require(UI.Apps.Bank),
+	require(UI.Apps.Diagnostics),
 }
 
 local R = Theme.Retro

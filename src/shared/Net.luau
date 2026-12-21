@@ -21,12 +21,15 @@ local Definitions: { [string]: RemoteKind } = {
 	GetLedger = "Function", -- () -> BankSnapshot?
 	BuildAction = "Function", -- (action: "install" | "remove" | "closePanel" | "openPanel" | "tidy" | "step" | "cancel", uidOrToken?) -> BuildResult?
 	ExitBuild = "Event", -- ()
+	PowerAction = "Function", -- (action: "on" | "off") -> PowerResult?
+	GetBuild = "Function", -- () -> BuildSnapshot?
 
 	-- server -> client
 	Toast = "Event", -- (text, kind)
 	InventoryDelta = "Event", -- (added: { PartView }, removedUids: { string })
 	MarketDelta = "Event", -- (added: { ListingView }, removed: { RemovedListing }, nextRefreshAt)
 	BuildState = "Event", -- (kind: BuildEventKind, snapshot: BuildSnapshot?, info: { [string]: any }?)
+	TestFinished = "Event", -- (outcome: TestOutcome, score)
 	Delivery = "Event", -- (kind: DeliveryEventKind, box: Model?, info: { [string]: any }?)
 }
 

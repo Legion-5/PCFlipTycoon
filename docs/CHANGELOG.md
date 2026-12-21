@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-20 · M6 Testing / POST (Legion, on the Mac)
+- **Power On** at the bench once the side panel is closed (button on the case, in the steps list and on the message strip). A test monitor shows a boot log naming the parts in the case, the POST beep, KerbOS and a benchmark counting up to the score.
+- **Symptoms:** silent (PSU or board), three long beeps (RAM), coloured blocks and a low score (GPU), sudden shutdown (PSU or CPU). The server picks the result from the hidden faults and never sends the fault or the part to the client.
+- **Fans spin, glow and hum** on any running PC, for every player nearby. The hub and blades of each fan are now one `FanRotor` model in `PartVisuals`.
+- **Diagnostics** app on KerbOS: every symptom with its suspects, the last test's match on top.
+- Results are saved on the build and cleared when a part changes. No save migration needed (optional field).
+- Fix: bench hotspots (also the M5 assembly targets) were drawn 58 px below their target.
+- Debug: `givePc(category?, fault?)`, `powerOn`. **`givePc` adds free parts to your real save**; remove them with `removePart`.
+- **Tested in Studio Play:** 85/85 unit tests. Checked a healthy PC, all seven category/fault pairs, fixing a PC by removing its bad GPU, cancelling, leaving the bench mid-test, powering on unseated or with the panel open, and bad remote arguments. No errors or warnings. The hotspot fix was made after that run and hasn't been seen in Studio yet. Phone, controller, sounds and a second player weren't checked.
+- **Owner playtest**
+  1. Build a PC (or run `game.ServerScriptService.Server.DebugHook:Invoke("givePc", game.Players:GetPlayers()[1].UserId)` in the Server command bar), press B at the bench, close the panel and choose **Power on**. It should beep once and show a score.
+  2. Repeat with `"GPU", "Artifacting"`, `"RAM", "NoBoot"`, `"PSU", "NoBoot"` and `"CPU", "RandomShutdown"` after the UserId. Listen to the beeps.
+  3. On a faulty one, open the panel, swap or remove the suspect, close it and test again.
+  4. Open **Diagnostics** on the desk PC after a failed test.
+  5. Press **Power off**, or Back, halfway through a test: nothing should be recorded.
+
 ## 2026-12-20 · M5.4 guided assembly (Partner, macOS)
 - Added ordered installs, reverse removals, stock cooling, optional cable routing and tying, and two-step panel controls. The server issues a new token per step. Only the final step moves parts. Completed builds use the existing save fields.
 - Studio Play passed 77/77 tests. Desktop checks covered bench models, cancelling, rejecting a repeated step, applying and clearing cable management, closing and reopening the panel, and removing and reinstalling the same RAM via the UI. Restored the original six-part build. Rojo build passed.

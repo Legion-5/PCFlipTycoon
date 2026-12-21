@@ -34,6 +34,7 @@ local UI: { [string]: SoundDef } = {
 local PC: { [string]: SoundDef } = {
 	Startup = { id = rbx(1848320980), volume = 0.5, source = "APM", description = "Outward Looking - Hit: desktop boot chime" },
 	PostBeep = { id = rbx(9113880400), volume = 0.5, source = "ProSoundEffects", description = "Computer Keyboard Beep 1: single 'POST OK' beep" },
+	PostBeepLong = { id = rbx(9113880400), volume = 0.5, playbackSpeed = 0.4, source = "ProSoundEffects", description = "Computer Keyboard Beep 1, slowed down: one long beep (RAM fault plays three)" },
 	ErrorBeeps = { id = rbx(9126154209), volume = 0.5, source = "ProSoundEffects", description = "Computer Beeps Tuning 2: beep code when POST fails" },
 	Fan = { id = rbx(98477065216088), volume = 0.35, looped = true, source = "Community (Puminha18)", description = "Old computer fan: loop while a PC is powered on" },
 	HardDrive = { id = rbx(70499877868060), volume = 0.35, source = "Community (mineblock16745)", description = "Hard drive spin up: plays during boot" },

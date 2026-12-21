@@ -17,9 +17,9 @@ A Roblox tycoon about buying used PC parts, building PCs and flipping them (earl
 
 ## Progress
 
-> **Handed to Legion for M6.** M5 is built and tested in Studio. Owner playtest pending. See HANDOVER.md and docs/CHANGELOG.md.
+> **M5 and M6 are built and tested in Studio; owner playtests pending.** Test steps are in docs/CHANGELOG.md. Next: M7.
 
-Last updated: 2026-12-20 by Partner (macOS)
+Last updated: 2026-12-20 by Legion (on the Mac "Legion-Mac")
 
 | # | Milestone | Status | Notes |
 |---|---|---|---|
@@ -30,7 +30,7 @@ Last updated: 2026-12-20 by Partner (macOS)
 | M3 | In-game PC and KerbSide marketplace | ✅ Done | Bedroom, KerbOS desktop, marketplace, Bank |
 | M4 | Delivery and boxes | ✅ Done | Doorbell, carry, open at the bench, trash |
 | M5 | Building and compatibility | 🧪 | Catalog models, guided installs and removals, optional cable management. 77/77 tests passed. |
-| M6 | Testing / POST | ⬜ | |
+| M6 | Testing / POST | 🧪 | Power On, test monitor, 4 symptoms, spinning fans, Diagnostics app. 85/85 tests passed. |
 | M7 | Listings, offers and negotiation | ⬜ | |
 | M8 | Progression and onboarding | ⬜ | |
 | M9 | Garage (Stage 2) | ⬜ | |
@@ -45,6 +45,8 @@ Status: ⬜ not started · 🟨 in progress · ✅ done (owner playtest passed) 
 
 Newest first. One line each; details are in `docs/CHANGELOG.md`. Keep about the last 10.
 
+- 2026-12-20 · Fix: bench hotspots sat 58 px below their target (top bar height)
+- 2026-12-20 · M6 testing: Power On, BIOS and benchmark on a test monitor, fault symptoms, Diagnostics app
 - 2026-12-20 · M5.4 guided assembly and reverse removal, panel thumbscrews and optional +5% cable bonus
 - 2026-12-20 · M5.3 catalog models at the bench. Independent Blender upgrade planned in docs/PLAN.md
 - 2026-12-20 · M5.2 build mode: sit at the bench, install/remove parts, close panel, junk PCs onto the bench
@@ -55,7 +57,6 @@ Newest first. One line each; details are in `docs/CHANGELOG.md`. Keep about the 
 - 2026-12-20 · Debug command `giveBoxes` for test parcels
 - 2026-12-20 · M4 delivery and boxes
 - 2026-12-20 · M3 in-game PC, KerbSide marketplace, Bank
-- 2026-12-20 · macOS setup and Mac launchers (`start-rojo.command`, `start-claude.command`)
 
 ## How to update this file
 

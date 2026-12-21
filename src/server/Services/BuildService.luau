@@ -8,6 +8,7 @@
 -- The server also builds the PC's 3D model in the bench (PartVisuals at
 -- BuildLayout positions), so everyone can see it. Clients animate the snap.
 
+local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,12 +17,14 @@ local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
 local Types = require(Shared.Types)
 local Guard = require(Shared.Util.Guard)
+local Signal = require(Shared.Util.Signal)
 local PartCatalog = require(Shared.PartCatalog)
 local Compatibility = require(Shared.Compatibility)
 local Assembly = require(Shared.Assembly)
 local BuildSteps = require(Shared.BuildSteps)
 local BuildLayout = require(Shared.BuildLayout)
 local PartVisuals = require(Shared.PartVisuals)
+local PostTest = require(Shared.PostTest)
 
 local ServerRoot = script.Parent.Parent
 local NetServer = require(ServerRoot.Util.NetServer)
@@ -35,6 +38,9 @@ type PartInstance = Types.PartInstance
 local B = Config.Build
 
 local BuildService = {}
+
+BuildService.Changed = Signal.new() :: Signal.Signal<Player> -- parts, cables or panel changed
+BuildService.Exited = Signal.new() :: Signal.Signal<Player> -- left build mode
 
 type Job = {
 	action: string,
@@ -101,7 +107,14 @@ local function snapshot(build: Build): Types.BuildSnapshot
 	for _, part in build.parts do
 		table.insert(parts, InventoryService.toView(part))
 	end
-	return { benchId = build.benchId, parts = parts, panelClosed = build.panelClosed, cableManaged = build.cableManaged == true }
+	return {
+		benchId = build.benchId,
+		parts = parts,
+		panelClosed = build.panelClosed,
+		cableManaged = build.cableManaged == true,
+		lastTestScore = build.lastTestScore,
+		lastTestOutcome = build.lastTestOutcome,
+	}
 end
 
 -- World ----------------------------------------------------------------------
@@ -196,6 +209,7 @@ local function exit(player: Player, standUp: boolean)
 			end)
 		end
 	end
+	BuildService.Exited:Fire(player)
 	NetServer.fire("BuildState", player, "Exit", nil, nil)
 end
 
@@ -257,8 +271,11 @@ local function changed(player: Player, build: Build, info: { [string]: any })
 	end
 	if info.installed or info.removed or info.autoInstalled then
 		build.cableManaged = false
+		build.lastTestScore = nil -- a different PC now: test it again
+		build.lastTestOutcome = nil
 	end
 	render(player)
+	BuildService.Changed:Fire(player)
 	DataService.requestSave(player)
 	NetServer.fire("BuildState", player, "Changed", snapshot(build), info)
 end
@@ -330,7 +347,6 @@ local function commit(player: Player, build: Build, action: string, uid: string?
 			return result(false, "The panel is already open.", build)
 		end
 		build.panelClosed = false
-		build.poweredOn = false
 		changed(player, build, { panel = false })
 		return result(true, "Side panel opened.", build)
 	end
@@ -481,6 +497,66 @@ function BuildService.getSnapshot(player: Player): Types.BuildSnapshot?
 	return if build then snapshot(build) else nil
 end
 
+-- Power (TestService) ---------------------------------------------------------------
+
+-- True when the seated owner may press the power button.
+function BuildService.canPowerOn(player: Player): (boolean, string?)
+	local build = getBuild(player)
+	if not build or not inSession(player) then
+		return false, "Sit at your workbench to test."
+	elseif not build.panelClosed then
+		return false, "Close the side panel first."
+	end
+	return true, nil
+end
+
+-- The finished PC's parts with their hidden faults (server only), or nil when
+-- the PC isn't closed up.
+function BuildService.getTestParts(player: Player): { PostTest.TestedPart }?
+	local build = getBuild(player)
+	if not build or not build.panelClosed then
+		return nil
+	end
+	local out: { PostTest.TestedPart } = {}
+	for _, part in build.parts do
+		local def = PartCatalog.get(part.partId)
+		if def then
+			table.insert(out, { def = def, faults = part.faults })
+		end
+	end
+	return out
+end
+
+-- Switches the PC on or off. Clients spin the fans of tagged models.
+function BuildService.setPowered(player: Player, on: boolean)
+	local build = getBuild(player)
+	if build then
+		build.poweredOn = on
+	end
+	local bench = benchOf(player)
+	local model = bench and bench:FindFirstChild(MODEL_NAME)
+	if not model then
+		return
+	end
+	if on then
+		CollectionService:AddTag(model, Config.Testing.PoweredTag)
+	else
+		CollectionService:RemoveTag(model, Config.Testing.PoweredTag)
+	end
+end
+
+-- Saves a finished test on the build (the listing in M7 shows it).
+function BuildService.recordTest(player: Player, outcome: Types.TestOutcome, score: number)
+	local build = getBuild(player)
+	if not build then
+		return
+	end
+	build.lastTestOutcome = outcome
+	build.lastTestScore = score
+	DataService.requestSave(player)
+	NetServer.fire("BuildState", player, "Changed", snapshot(build), { tested = true })
+end
+
 -- Lifecycle -----------------------------------------------------------------------
 
 local function restore(player: Player)
@@ -490,6 +566,7 @@ local function restore(player: Player)
 	restored[player] = true
 	local build = getBuild(player)
 	if build then
+		build.poweredOn = false
 		-- Drop saved parts whose catalog entry no longer exists.
 		for i = #build.parts, 1, -1 do
 			if not PartCatalog.get(build.parts[i].partId) then
@@ -529,6 +606,7 @@ function BuildService.init()
 	end, function(player: Player, action: string, uid: string?): Types.BuildResult
 		return handle(player, action, uid)
 	end)
+	NetServer.onInvoke("GetBuild", NetServer.noArgs, BuildService.getSnapshot)
 	NetServer.onEvent("ExitBuild", NetServer.noArgs, function(player: Player)
 		exit(player, true)
 	end)
@@ -578,9 +656,20 @@ function BuildService.debugClear(player: Player): number
 		n += 1
 	end
 	build.panelClosed = false
-	build.cableManaged = false
-	render(player)
+	changed(player, build, { removed = "" })
 	return n
+end
+
+-- Debug: puts these inventory parts on the bench as a finished, closed PC.
+function BuildService.debugFinish(player: Player, uids: { string }): boolean
+	local build = getBuild(player)
+	if not build then
+		return false
+	end
+	BuildService.autoInstall(player, uids, true)
+	build.panelClosed = true
+	changed(player, build, { panel = true })
+	return true
 end
 
 return BuildService

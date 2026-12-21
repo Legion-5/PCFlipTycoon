@@ -46,7 +46,7 @@ Optional later: per-tier tints (via `ImageColor3`, no extra assets).
 ## Images: planned (later milestones, listed early so batches can be planned)
 | Asset | Milestone | Notes |
 |---|---|---|
-| In-game PC app icons (KerbSide, My Listings, Messages, Bank) | M3 (placeholder in) | 72×72 tiles with "KS / SELL / MSG / BANK" text, colours `Theme.Retro.AppColors`; want one retro icon set |
+| In-game PC app icons (KerbSide, My Listings, Messages, Bank, Diagnostics) | M3, M6 (placeholder in) | 72×72 tiles with "KS / SELL / MSG / BANK / TEST" text, colours `Theme.Retro.AppColors`; want one retro icon set |
 | KerbOS wallpaper / logo | M3 (placeholder in) | big faint "KerbOS" text on teal; a small pixel logo would do |
 | Monitor idle screen | M3 (placeholder in) | SurfaceGui text "KerbOS / press any key" on the desk CRT |
 
@@ -72,7 +72,7 @@ Every sound is currently a free Creator Store sound. Community uploads (marked i
 | UI.Toast / Error | final (ProSoundEffects) | |
 | UI.Success / LevelUp | placeholder (community) | check |
 | UI.Cash | final (ProSoundEffects) | |
-| PC.* | chosen | M3 uses PowerButton (open/close PC), HardDrive and Startup (first boot); the rest from M6. Fan, HardDrive and ShortCircuit are community uploads |
+| PC.* | chosen | M3 uses PowerButton (open/close PC), HardDrive and Startup (first boot); M6 adds PostBeep, PostBeepLong (same sound, slowed), Fan and ShortCircuit; ErrorBeeps is unused. Fan, HardDrive and ShortCircuit are community uploads |
 | Delivery.* | in use (M4) | Doorbell (3D at the door bell), BoxPickUp, BoxDrop, TapeRip (community, check), Trash |
 | Build.* | chosen | used from M5 |
 | Phone.Vibrate | chosen (community) | used from M9 |

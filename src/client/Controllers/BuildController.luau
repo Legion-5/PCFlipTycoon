@@ -8,7 +8,8 @@
 --     the slot or Install), red with the reason if it doesn't,
 --   - animates parts snapping in, and lets installed parts be removed.
 -- Every action goes to the server (BuildAction); the client only uses the
--- shared rules to light things up. Done / Back (Backspace, gamepad B) leaves.
+-- shared rules to light things up. A closed PC can be powered on: the test
+-- monitor (TestController) then takes over until it's switched off. Done / Back (Backspace, gamepad B) leaves.
 
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -38,6 +39,7 @@ local SoundController = require(script.Parent.SoundController)
 local MovementController = require(script.Parent.MovementController)
 local HudController = require(script.Parent.HudController)
 local InventoryController = require(script.Parent.InventoryController)
+local TestController = require(script.Parent.TestController)
 
 type PartView = Types.PartView
 
@@ -60,6 +62,9 @@ local active = false
 local parts: { PartView } = {}
 local panelClosed = false
 local cableManaged = false
+local lastOutcome: string? = nil -- last Power On test of this exact PC
+local lastScore = 0
+local testing = false
 local bonus = math.round(Config.Valuation.BuildBonus.CableManaged * 100)
 local current: Types.AssemblyPrompt? = nil
 local targetUid: string? = nil
@@ -128,6 +133,8 @@ end
 
 local function cleanSnapshot(raw: any): ({ PartView }, boolean)
 	cableManaged = type(raw) == "table" and raw.cableManaged == true
+	lastOutcome = if type(raw) == "table" and type(raw.lastTestOutcome) == "string" then raw.lastTestOutcome else nil
+	lastScore = if type(raw) == "table" and type(raw.lastTestScore) == "number" then raw.lastTestScore else 0
 	local out: { PartView } = {}
 	if type(raw) == "table" and type(raw.parts) == "table" then
 		for _, p in raw.parts do
@@ -153,6 +160,21 @@ local function setStrip(text: string, tone: Tone, buttonText: string?, action: (
 		stripButton.Text = buttonText
 	end
 	stripText.Size = if buttonText then UDim2.new(1, -200, 1, 0) else UDim2.new(1, -24, 1, 0)
+end
+
+local startTest: () -> ()
+
+-- What the strip says when nothing is selected.
+local function idleStrip()
+	if not panelClosed then
+		setStrip("Pick a part from the tray. Green slots fit.", "Info")
+	elseif lastOutcome == nil then
+		setStrip("The PC is built. Power it on to test it.", "Good", "Power on", startTest)
+	elseif lastOutcome == "Pass" then
+		setStrip(`Tested and working. Score {lastScore}.`, "Good", "Test again", startTest)
+	else
+		setStrip("Something is faulty. Open the panel and swap a part.", "Bad", "Test again", startTest)
+	end
 end
 
 -- 3D slot highlight ----------------------------------------------------------------
@@ -195,7 +217,8 @@ local function placeTarget(part: Part, button: TextButton)
 	button.Parent = screen
 	ghostButton = button
 	local function position()
-		local pixel, visible = camera:WorldToViewportPoint(part.Position)
+		-- Screen point, not viewport point: this ScreenGui starts below the top bar.
+		local pixel, visible = camera:WorldToScreenPoint(part.Position)
 		local origin = screen.AbsolutePosition
 		button.Position = UDim2.fromOffset(pixel.X - origin.X, pixel.Y - origin.Y)
 		button.Visible = visible
@@ -250,6 +273,39 @@ local function showGhost(def: Types.PartDef, fits: boolean, onTap: () -> ())
 			onActivated = onTap,
 		}))
 	end
+end
+
+-- The power button on a finished PC's front, as a tappable hotspot.
+local function showPowerButton()
+	local mount = mountCFrame()
+	if not mount then
+		return
+	end
+	local size = BuildLayout.caseSize(buildView().case)
+	local part = Instance.new("Part")
+	part.Name = "PowerButton"
+	part.Shape = Enum.PartType.Ball
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.CastShadow = false
+	part.Material = Enum.Material.Neon
+	part.Color = Colors.Accent
+	part.Size = Vector3.one * 0.14
+	part.CFrame = BuildLayout.caseFrame(mount) * CFrame.new(-size.X / 2, size.Y - 0.35, -size.Z / 2)
+	part.Parent = Workspace
+	ghost = part
+	placeTarget(part, Components.button({
+		name = "PowerOn",
+		text = "Power on",
+		size = UDim2.fromOffset(120, 52),
+		style = "Primary",
+		textSize = Theme.TextSize.Body,
+		onActivated = function()
+			startTest()
+		end,
+	}))
 end
 
 -- Server calls ------------------------------------------------------------------
@@ -422,7 +478,11 @@ local function call(action: string, uid: string?)
 	local message = if type(res.message) == "string" then res.message else ""
 	if res.ok then
 		render()
-		setStrip(message, "Good")
+		if panelClosed then
+			idleStrip()
+		else
+			setStrip(message, "Good")
+		end
 		if panelClosed and action == "step" then
 			SoundController.playUi("Success")
 		end
@@ -540,6 +600,19 @@ local function renderSteps()
 		})
 		tidy.Interactable = not cableManaged
 		tidy.Parent = stepsList
+	end
+	if panelClosed then
+		Components.button({
+			name = "Power",
+			text = if lastOutcome == "Pass" then `✓ Tested: {lastScore}` else "Power on",
+			size = UDim2.new(1, 0, 0, Theme.TouchTarget),
+			style = "Primary",
+			textSize = Theme.TextSize.Body,
+			layoutOrder = 98,
+			onActivated = function()
+				startTest()
+			end,
+		}).Parent = stepsList
 	end
 	local panelButton = Components.button({
 		name = "Panel",
@@ -662,7 +735,7 @@ selectPart = function(uid: string)
 end
 
 render = function()
-	if not active or current then
+	if not active or current or testing then
 		return
 	end
 	clearGhost()
@@ -670,6 +743,8 @@ render = function()
 	renderTray()
 	if selectedUid then
 		selectPart(selectedUid)
+	elseif panelClosed then
+		showPowerButton()
 	end
 	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
 		local first = tray:FindFirstChildWhichIsA("GuiButton")
@@ -718,6 +793,30 @@ local function animateInstalled(uid: string)
 	end)
 end
 
+-- Testing -------------------------------------------------------------------------
+
+local function setPanelsVisible(visible: boolean)
+	stepsPanel.Visible = visible
+	trayPanel.Visible = visible
+	strip.Visible = visible
+end
+
+startTest = function()
+	if not active or busy or current or testing or not panelClosed then
+		return
+	end
+	testing = true
+	selectedUid = nil
+	clearGhost()
+	setPanelsVisible(false)
+	TestController.start(parts, function()
+		testing = false
+		setPanelsVisible(true)
+		render()
+		idleStrip()
+	end)
+end
+
 -- Enter / exit --------------------------------------------------------------------
 
 local function close()
@@ -728,6 +827,8 @@ local function close()
 	epoch += 1
 	current = nil
 	busy = false
+	testing = false
+	TestController.stop()
 	assemblyPanel.Visible = false
 	stepsPanel.Visible = true
 	trayPanel.Visible = true
@@ -810,9 +911,8 @@ local function open(snapshot: any)
 
 	screen.Enabled = true
 	render()
-	setStrip("Pick a part from the tray. Green slots fit.", "Info")
+	idleStrip()
 	SoundController.playUi("Open")
-
 end
 
 local function onState(kind: unknown, snapshot: unknown, info: unknown)
