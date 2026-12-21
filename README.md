@@ -18,7 +18,7 @@ A Roblox tycoon about buying used PC parts, building PCs and flipping them (earl
 
 ## Progress
 
-> **M11 art and audio pass is in progress:** minimal style locked, part icons in game. M8 owner playtest steps 5–7 still open ([walkthrough](docs/CHANGELOG.md)).
+> **M11 art and audio pass is in progress:** minimal style locked, part and HUD icons in game. M8 owner playtest steps 5–7 still open ([walkthrough](docs/CHANGELOG.md)).
 
 Last updated: 2026-12-21 by Partner (macOS)
 
@@ -36,7 +36,7 @@ Last updated: 2026-12-21 by Partner (macOS)
 | M8 | Progression and onboarding | 🧪 | 139/139 tests passed after review fixes |
 | M9 | Garage (Stage 2) | ⬜ | |
 | M10 | Suppliers (Stage 3) | ⬜ | |
-| M11 | Art and audio pass (ForgeGUI) | 🟨 | Minimal style locked; part icons in game. HUD icons, branding and sounds next |
+| M11 | Art and audio pass (ForgeGUI) | 🟨 | Minimal style locked; part and HUD icons in game. Branding and sound check next |
 | M12 | Polish pass | ⬜ | |
 | M13 | Balance simulation | ⬜ | |
 
@@ -46,6 +46,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done (owner playtest passed) 
 
 Newest first. One line each; details are in `docs/CHANGELOG.md`. Keep about the last 10.
 
+- 2026-12-21 · M11: HUD icons (cash, rating, settings, sprint, close, tap, tutorial arrow, level-up)
 - 2026-12-21 · M11: minimal art style, and ForgeGUI part icons for all 9 categories in KerbOS and on the bench
 - 2026-12-21 · KerbSide reliability and compatibility warnings, 48 offers, two-packs and 30-second refresh. Studio passed 138/138.
 - 2026-12-21 · M8 guided first sale, XP, objectives, offline summary and Jobs. Fixed hovering RAM.

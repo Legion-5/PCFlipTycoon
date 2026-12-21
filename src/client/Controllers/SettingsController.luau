@@ -10,6 +10,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Theme = require(Shared.Theme)
+local IconConfig = require(Shared.IconConfig)
 local Format = require(Shared.Util.Format)
 local TweenUtil = require(Shared.Util.TweenUtil)
 
@@ -127,7 +128,7 @@ function SettingsController.init()
 		font = Theme.Fonts.Heavy,
 		textSize = Theme.TextSize.Title,
 	}).Parent = panel
-	Components.button({
+	local close = Components.button({
 		name = "Close",
 		text = "X", -- Builder Sans has no ✕ glyph
 		size = UDim2.fromOffset(Theme.TouchTarget, Theme.TouchTarget),
@@ -136,7 +137,23 @@ function SettingsController.init()
 		style = "Ghost",
 		textSize = Theme.TextSize.Label,
 		onActivated = SettingsController.close,
-	}).Parent = panel
+	})
+	local closeIcon = IconConfig.hud("Close")
+	if closeIcon then
+		close.Text = ""
+		close.BackgroundTransparency = 1
+		Components.make("ImageLabel", {
+			Name = "Icon",
+			BackgroundTransparency = 1,
+			Image = closeIcon,
+			ScaleType = Enum.ScaleType.Fit,
+			Size = UDim2.fromScale(0.8, 0.8),
+			Position = UDim2.fromScale(0.5, 0.5),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Parent = close,
+		})
+	end
+	close.Parent = panel
 
 	local body: Frame = Components.make("Frame", {
 		Name = "Body",

@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Theme = require(Shared.Theme)
+local IconConfig = require(Shared.IconConfig)
 local Net = require(Shared.Net)
 local PartCatalog = require(Shared.PartCatalog)
 local Trove = require(Shared.Util.Trove)
@@ -49,7 +50,7 @@ local card: CanvasGroup
 local cardText: TextLabel
 local countText: TextLabel
 local ring: Frame
-local arrow: TextLabel
+local arrow: GuiObject
 local running = Trove.new() -- lives while the tutorial runs
 local worldTrove = Trove.new() -- the beam, arrow and outline
 local worldTarget: BasePart? = nil
@@ -577,7 +578,20 @@ function TutorialController.init()
 	})
 	skip.Parent = card
 
-	arrow = make("TextLabel", {
+	local pointer = IconConfig.hud("Pointer")
+	arrow = if pointer
+		then make("ImageLabel", {
+			Name = "Arrow",
+			BackgroundTransparency = 1,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Size = UDim2.fromOffset(ARROW_SIZE, ARROW_SIZE),
+			Image = pointer,
+			ScaleType = Enum.ScaleType.Fit,
+			Visible = false,
+			ZIndex = 0,
+			Parent = screen,
+		})
+		else make("TextLabel", {
 		Name = "Arrow",
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0.5, 0.5),

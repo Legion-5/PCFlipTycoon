@@ -1,6 +1,7 @@
 # Known issues
 
 ## Tooling
+- **Asset Manager uploads can come back as Decals.** An ImageLabel can't load a Decal ID. Get the image ID with `InsertService:LoadAsset(decalId)` in the Studio command bar (the Decal's `Texture`), check it belongs to the group, and put that in IconConfig. The part icons came back as Images; the HUD icons as Decals.
 - **GitHub access from Claude Code sessions (one machine so far).** `git` is not on PATH; sessions use the copy bundled with GitHub Desktop (`%LOCALAPPDATA%\GitHubDesktop\app-<version>\resources\app\git\cmd\git.exe`). Fetch, pull and push over HTTPS fail with "could not read Username" because the session can't prompt for credentials. Workaround: the owner pulls and pushes from GitHub Desktop. A permanent fix is to install Git for Windows with Git Credential Manager, or to sign in with the GitHub CLI, so git can authenticate without a prompt.
 - **Strict type check** uses `luau-lsp analyze` with a Rojo sourcemap (`sourcemap.json`, gitignored) and Roblox definitions, excluding `src/server/Vendor`. The `luau-lsp` binary isn't in `rokit.toml` yet; adding it there (ask first) would let both collaborators run the same check.
 - **Run tests in fresh Play** (Edit cached pre-M8 Config and reported six false failures) (they live in ServerScriptService), from the Server command bar or the Studio MCP. Rojo must have synced before Play starts: a playtest copies the place as it is at that moment, so a file saved just before pressing Play may be missing from that run.

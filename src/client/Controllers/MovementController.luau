@@ -24,6 +24,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Theme = require(Shared.Theme)
+local IconConfig = require(Shared.IconConfig)
 local Signal = require(Shared.Util.Signal)
 local Trove = require(Shared.Util.Trove)
 local TweenUtil = require(Shared.Util.TweenUtil)
@@ -348,6 +349,23 @@ local function buildTouchButton()
 		}),
 		Components.make("UITextSizeConstraint", { MaxTextSize = 18 }),
 	})
+	local sprintIcon = IconConfig.hud("Sprint")
+	if sprintIcon then
+		touchButton.Text = ""
+		local padding = touchButton:FindFirstChildWhichIsA("UIPadding")
+		if padding then
+			padding.PaddingTop = UDim.new(0.14, 0)
+			padding.PaddingBottom = UDim.new(0.14, 0)
+		end
+		Components.make("ImageLabel", {
+			Name = "Icon",
+			BackgroundTransparency = 1,
+			Image = sprintIcon,
+			ScaleType = Enum.ScaleType.Fit,
+			Size = UDim2.fromScale(1, 1),
+			Parent = touchButton,
+		})
+	end
 	touchStroke = Components.stroke(Theme.Colors.Line, 2)
 	touchStroke.Parent = touchButton
 	local pressScale: UIScale = Components.make("UIScale", { Parent = touchButton })

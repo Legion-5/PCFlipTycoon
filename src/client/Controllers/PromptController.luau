@@ -17,6 +17,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Theme = require(Shared.Theme)
+local IconConfig = require(Shared.IconConfig)
 local Trove = require(Shared.Util.Trove)
 local TweenUtil = require(Shared.Util.TweenUtil)
 
@@ -109,7 +110,8 @@ local function keyText(prompt: ProximityPrompt, inputType: Enum.ProximityPromptI
 		end
 		return UserInputService:GetStringForKeyCode(prompt.GamepadKeyCode), nil
 	elseif inputType == Enum.ProximityPromptInputType.Touch then
-		return "TAP", nil
+		local tap = IconConfig.hud("Tap")
+		return if tap then nil else "TAP", tap
 	end
 	local text = UserInputService:GetStringForKeyCode(prompt.KeyboardKeyCode)
 	if text == "" then

@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Theme = require(Shared.Theme)
+local IconConfig = require(Shared.IconConfig)
 local Net = require(Shared.Net)
 local PartCatalog = require(Shared.PartCatalog)
 local Objectives = require(Shared.Objectives)
@@ -49,6 +50,18 @@ local function show(level: number, tier: number?)
 		Parent = screen,
 	}, { Components.corner(Theme.Radius.Large), Components.stroke(Colors.Xp, 3) })
 	local scale = UIController.scaled(card)
+	local levelIcon = IconConfig.hud("Level")
+	if levelIcon then
+		Components.make("ImageLabel", {
+			Name = "Icon",
+			BackgroundTransparency = 1,
+			Image = levelIcon,
+			ScaleType = Enum.ScaleType.Fit,
+			Size = UDim2.fromOffset(52, 52),
+			Position = UDim2.fromOffset(16, 16),
+			Parent = card,
+		})
+	end
 	Components.label({ text = "LEVEL UP!", size = UDim2.new(1, 0, 0, 26), position = UDim2.fromOffset(0, 14), font = Theme.Fonts.Heavy, textSize = Theme.TextSize.Label, color = Colors.Xp, alignX = Enum.TextXAlignment.Center }).Parent = card
 	Components.label({ text = `Level {level}`, size = UDim2.new(1, 0, 0, 50), position = UDim2.fromOffset(0, 38), font = Theme.Fonts.Heavy, textSize = Theme.TextSize.Huge, alignX = Enum.TextXAlignment.Center }).Parent = card
 	local text = Components.label({

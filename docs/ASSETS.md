@@ -16,17 +16,19 @@ Status: `placeholder` (in game, temporary) · `chosen` (source picked, not in ga
 | **Better PC case and part models** (owner request 2026-12-21) | the bench, the sale corner, buyers carrying PCs: what players look at most | blocky models built from Parts (`PartVisuals`), brand colours from `BuildLayout` | Blender models from the third contributor (see "Blender update" below and the brief in PLAN.md). Cases first, then graphics cards, motherboards and coolers | needed, not started |
 
 ## Images: HUD (M1)
+HUD sheet (2026-12-21): one ForgeGUI 3×3 sheet in style v2 (brief only, no reference image), job `e797775b-0627-4994-afb2-e49a8aad8e4a`, background cut out locally. Files in `concepts/forgegui/hud/`. Uploaded under the group; **IconConfig uses the Image IDs below, not the Decal IDs Asset Manager lists** (a Decal ID doesn't load in an ImageLabel). Hud_Store (image 138085603470557) waits for the M14 store button.
+
 | Asset | Used for | Size | Placeholder now | Source plan | Status | Final ID |
 |---|---|---|---|---|---|---|
-| Cash icon | HUD cash pill badge | 64×64 | "$" text on accent circle | library → generate (icon set) | placeholder | |
-| Tutorial pointer | Guide players to the desk, parcel and bench | 64×64 | Arrow glyph and Beam | Free icon set or retain glyph | placeholder | |
-| Level-up banner | Show unlocked parts | 512×128 | Theme frame and text | Keep live text, free decorative frame | placeholder | |
+| Cash icon | HUD cash pill badge | 64×64 | "$" text on accent circle | library → generate (icon set) | final (Hud_Cash) | 100880681464788 |
+| Tutorial pointer | Guide players to the desk, parcel and bench | 64×64 | Arrow glyph and Beam | Free icon set or retain glyph | final (Hud_Pointer) | 105571436728573 |
+| Level-up banner | Show unlocked parts | 512×128 | Theme frame and text | Keep live text, free decorative frame | badge added (Hud_Level); frame keeps live text | 92104371773636 |
 | Jobs icon | Neighbour help on KerbOS | 64×64 | JOB text tile | Shared desktop icon sheet | placeholder | |
-| XP / level icon | HUD level badge | 64×64 | level number on purple circle | keep number; maybe a frame | placeholder | |
-| Rating star | HUD rating badge, star ratings in apps | 64×64 | "★" text glyph | Creator Store / icon set | placeholder | |
-| Settings gear | Left rail settings button | 64×64 | "⚙" text glyph | icon set | placeholder | |
-| Sprint icon | Mobile SPRINT toggle | 64×64 | "SPRINT" text | icon set (running shoe / chevrons) | placeholder | |
-| Close icon | Panel close buttons | 48×48 | "X" text | icon set | placeholder | |
+| XP / level icon | HUD level badge | 64×64 | level number on purple circle | keep number; maybe a frame | pill keeps the number; Hud_Level used on the level-up banner | 92104371773636 |
+| Rating star | HUD rating badge, star ratings in apps | 64×64 | "★" text glyph | Creator Store / icon set | final (Hud_Star) | 70369219742318 |
+| Settings gear | Left rail settings button | 64×64 | "⚙" text glyph | icon set | final (Hud_Settings) | 83750244601907 |
+| Sprint icon | Mobile SPRINT toggle | 64×64 | "SPRINT" text | icon set (running shoe / chevrons) | final (Hud_Sprint) | 112296083123618 |
+| Close icon | Panel close buttons | 48×48 | "X" text | icon set | final (Hud_Close), HUD-style close buttons only; KerbOS keeps its retro X | 103626218072474 |
 
 ## Images: branding
 | Asset | Used for | Size | Placeholder now | Source plan | Status | Final ID |
@@ -65,7 +67,7 @@ Optional later: per-tier tints (via `ImageColor3`, no extra assets).
 ## Interaction prompts
 | Asset | Used for | Placeholder now | Source plan | Status |
 |---|---|---|---|---|
-| Key cap / touch "tap" icon | prompt cards (`PromptController`) | amber rounded square with the key letter, "TAP" on touch; gamepad uses Roblox's own button images | icon set (a hand/tap glyph) | placeholder |
+| Key cap / touch "tap" icon | prompt cards (`PromptController`) | amber rounded square with the key letter; gamepad uses Roblox's own button images | Hud_Tap on touch (image 79690399403728) | final |
 
 ## Animation and 3D (M4)
 | Asset | Used for | Placeholder now | Source plan | Status |

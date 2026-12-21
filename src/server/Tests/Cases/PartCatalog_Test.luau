@@ -332,5 +332,9 @@ return function(t: RunUnitTest.Context)
 		for _, id in IconConfig.Parts do
 			expect.truthy(id == "" or string.match(id, "^rbxassetid://%d+$") ~= nil)
 		end
+		for _, key in { "Cash", "Star", "Level", "Settings", "Sprint", "Close", "Tap", "Pointer", "Store" } do
+			local id = IconConfig.Hud[key]
+			expect.truthy(id ~= nil and (id == "" or string.match(id, "^rbxassetid://%d+$") ~= nil))
+		end
 	end)
 end

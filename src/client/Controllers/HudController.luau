@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Theme = require(Shared.Theme)
+local IconConfig = require(Shared.IconConfig)
 local Format = require(Shared.Util.Format)
 local TweenUtil = require(Shared.Util.TweenUtil)
 local Progression = require(Shared.Progression)
@@ -70,6 +71,41 @@ local function badge(text: string, color: Color3, textColor: Color3): Frame
 			color = textColor,
 			alignX = Enum.TextXAlignment.Center,
 		}),
+	})
+end
+
+-- The badge as an icon image (IconConfig) when there is one, else the glyph.
+local function iconBadge(key: string, glyph: string, color: Color3, textColor: Color3): GuiObject
+	local image = IconConfig.hud(key)
+	if not image then
+		return badge(glyph, color, textColor)
+	end
+	return Components.make("ImageLabel", {
+		Name = "Badge",
+		BackgroundTransparency = 1,
+		Image = image,
+		ScaleType = Enum.ScaleType.Fit,
+		Size = UDim2.fromOffset(PILL_HEIGHT - 12, PILL_HEIGHT - 12),
+		LayoutOrder = 0,
+	})
+end
+
+-- Swaps a button's glyph for its icon image, when there is one.
+local function iconOnButton(button: TextButton, key: string)
+	local image = IconConfig.hud(key)
+	if not image then
+		return
+	end
+	button.Text = ""
+	Components.make("ImageLabel", {
+		Name = "Icon",
+		BackgroundTransparency = 1,
+		Image = image,
+		ScaleType = Enum.ScaleType.Fit,
+		Size = UDim2.fromScale(0.7, 0.7),
+		Position = UDim2.fromScale(0.5, 0.5),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Parent = button,
 	})
 end
 
@@ -190,7 +226,7 @@ function HudController.init()
 
 	cashPill = pill("Cash", 1)
 	cashPill.Parent = left
-	badge("$", Colors.Accent, Colors.AccentText).Parent = cashPill
+	iconBadge("Cash", "$", Colors.Accent, Colors.AccentText).Parent = cashPill
 	cashLabel = Components.label({
 		name = "Amount",
 		text = Format.money(0),
@@ -244,7 +280,7 @@ function HudController.init()
 
 	local ratingPill = pill("Rating", 3)
 	ratingPill.Parent = left
-	badge("★", Colors.Star, Colors.AccentText).Parent = ratingPill
+	iconBadge("Star", "★", Colors.Star, Colors.AccentText).Parent = ratingPill
 	ratingLabel = Components.label({
 		name = "Value",
 		text = "3.0",
@@ -291,6 +327,7 @@ function HudController.init()
 			onSettingsPressed()
 		end,
 	})
+	iconOnButton(gear, "Settings")
 	gear.LayoutOrder = 100 -- settings stays last as more menu buttons are added
 	gear.Parent = rail
 end
