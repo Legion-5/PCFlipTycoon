@@ -1,5 +1,7 @@
 # Codex handoff: M12 phase 2 (player animations)
 
+> **Archived on 2026-12-21.** Section 5 is complete through the handoff for owner playtesting. PCFlipActions is published as 74279579930891. The $169 save has already been restored. Do not repeat the upload or the save command below. Follow HANDOVER.md section 1 and the playtest at the top of docs/CHANGELOG.md for current work.
+
 Written 2026-12-21 by Claude Code (Partner's Mac session) so Codex can continue without the chat history. Read this whole file first, then `AGENTS.md` (project brief, rules), then `HANDOVER.md` sections 1, 2, 5 and 6 (session rules). The owner is the person running you; ask them before anything a rule says needs their OK.
 
 ---

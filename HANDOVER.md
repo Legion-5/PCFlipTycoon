@@ -13,15 +13,15 @@ The game itself lives in a Roblox group's Team Create place. The code lives in t
 
 | Field | Value |
 |---|---|
-| Last updated | 2026-12-21 (Partner, mid-session) |
-| Handed over by | Legion (Legion-Mac) |
-| Handed to | Partner (macOS) |
-| Currently working | Partner (macOS, Codex), 2026-12-21 |
-| Rojo connected by | Partner (macOS), 2026-12-21 |
-| Done and tested | M1–M4 and M5.1–5.2 owner tested. M5.3–M8 built. M8 and KerbSide updates passed 138/138 in fresh Play. Schema 2 repairs old Mint purchases. Desktop tutorial through pickup, rejoin, Jobs and mobile Skip checked. Review fixes (tutorial ending early, false WRONG labels) passed 139/139. |
-| In progress | M12 phase 1 approved. Phase 2 has six group-owned clips wired into `ServerStorage.RBX_ANIMSAVES.Rig.PCFlipActions`. The client does not play the graph yet. |
-| Next step | High effort. Follow `CODEX_HANDOFF.md` section 5, Step A. The owner adds Layer, Hold, Shot and Fire in the Graph Editor, checks the preview and mask, then publishes under the group and supplies the graph ID for Step B. |
-| Open items | Decide whether KerbSide should always stock a junk PC (docs/CHANGELOG.md). Verify full touch and controller playthroughs and higher-tier fit. Third contributor can take the Blender update in docs/PLAN.md when available. |
+| Last updated | 2026-12-21 |
+| Handed over by | Partner (macOS, Codex) |
+| Handed to | Legion |
+| Currently working | Nobody |
+| Rojo connected by | Nobody assigned. Confirm Partner stopped the Mac session before connecting. |
+| Done and tested | M1–M4 and M5.1–5.2 owner tested. M5.3–M8 built. M11 assets ready. M12 phase 1 approved. Phase 2 graph published, wired and tested in fresh Play, 140/140 passed. Owner save restored to $169. |
+| In progress | M12 phase 2 awaits the owner playtest at the top of docs/CHANGELOG.md. Play stopped. Partner should stop Rojo and use File → Save to Roblox to preserve Studio-only work. |
+| Next step | Wait for owner feedback. After approval, M12 phase 3 (medium effort) covers tweens, sounds and particles. |
+| Open items | Check the desk chair, second-client animation playback, larger boxes and avatar fit. M8 walkthrough steps 5–7, KerbSide junk PC stock decision, dashboard uploads and rename, higher tiers, controller checks and the independent Blender update remain open. |
 
 ---
 
@@ -145,31 +145,12 @@ Do this when the human says they're stopping, or as soon as their usage is runni
 - 2026-12-20: Partner → Legion. M5.3–5.4 built and Studio tested. Next is M6 (high effort).
 - 2026-12-21: Legion (Legion-Mac) → Partner. M6–M8 and KerbSide fixes pushed, 138/138 tests passed. Studio saved. Next owner playtest, then M11 with approval (medium effort).
 - 2026-12-21: Legion (Legion-Mac) → Partner. Reviewed M8, fixed the tutorial ending early and false WRONG labels, 139/139 tests passed. Next owner playtest, then M11 with approval (medium effort).
+- 2026-12-21: Partner → Legion. M12 phase 2 published and wired, 140/140 passed, $169 restored. Await owner playtest before phase 3 (medium effort).
 
 ---
 
-## Phase 2 notes (M12 player animations, 2026-12-21, for whoever continues: Claude Code or Codex)
+## Phase 2 notes (M12 player animations, 2026-12-21)
 
-**Done:** six group-owned animations (ids and lengths in `src/shared/AnimationConfig.luau`). Their KeyframeSequences are in Studio under `ServerStorage.RBX_ASSISTANT_ANIMGEN` (`PCFlip_*`; `Unused_Long_*` are rejected 8–10 s versions). Owner chose an **Animation Graph** (Roblox best practice) over plain clips.
+`ServerStorage.RBX_ANIMSAVES.Rig.PCFlipActions` is published as 74279579930891 under group 967590139. The six clips and graph are in docs/ASSETS.md. The editor's upper-body mask references a folder of joint NumberValues. See docs/CHANGELOG.md for setup, replication and respawn details.
 
-**How Studio stores a graph** (read from a test graph the owner made in the Graph Editor, at `ServerStorage.RBX_ANIMSAVES.Rig.Graph`, rig `Workspace.Rig` from Avatar → Character → My Avatar):
-- `AnimationGraphDefinition` with child `AnimationNodeDefinition`s (NodeType, NodeId, ordered input pins) and an `AnimationRigData` child.
-- Wires: an `ObjectValue` child named after the input pin, `Value` = source node, attribute `InputId` (GUID).
-- Node properties are attributes, e.g. clip `AnimationId`, `PlayMode` (EnumItem `Enum.AnimationNodePlayMode.*`), `TrimStart`, `TrimEnd`, `Speed`.
-- **Parameters:** an attribute on the graph holding the default value (e.g. `Probe=false`, `Speed=1`) **plus** a `Folder` named `Parameter_<Name>` with attributes `AnimGraph_BindingName=<Name>`, `AnimGraph_ParameterType=Number|Boolean|…`, `RBX_IsParameterDefinition=true`, and a child `Folder` `node` (with a `Configuration` for editor layout).
-- **Binding a node property to a parameter:** set the property attribute to the string `param::<Name>` (e.g. clip `Speed=param::Speed`).
-- Editor layout lives in a `Configuration` child per node (`AnimGraph_Position`, `AnimGraph_Size`, `AnimGraph_ZIndex`).
-- Default pins: OneShot `{Base, OneShot}`, Mask `{Pose}`, GraphOutput `{Pose}`; Select and Clip start empty (`AddInputPin`).
-
-**Graph to build (named `PCFlipActions`, in the owner's test graph so it keeps the rig data):**
-GraphOutput.Pose ← Mask (upper body only: UpperTorso, Head, arms and hands = 1, LowerTorso and legs = 0; `Weight=param::Layer`) ← OneShot (`Trigger=param::Fire`) with Base ← Select(`Selection=param::Hold`; inputs `Carry`, `Type` loops) and OneShot ← Select(`Selection=param::Shot`; inputs `OpenBox`, `Install`, `Remove`, `PowerOn`, PlayMode OnceAndHold). Parameters: Layer (Number, 0), Hold (String "Carry"), Shot (String "OpenBox"), Fire (Trigger). Unknowns to verify in the Graph Editor: the String/Trigger parameter type names, and how the Mask node's mask is stored (an ObjectValue child with joint-name weight attributes per the AnimationNodeType docs).
-
-**Status 2026-12-21:** the graph's nodes and wires are built at `ServerStorage.RBX_ANIMSAVES.Rig.PCFlipActions` (owner's test graph backed up as `Graph_TestBackup`). Scripts **cannot** create parameter definitions (`RBX_IsParameterDefinition` needs CoreScript permission), so the owner adds the four parameters in the Graph Editor's parameter pane: Layer (Number), Hold (String), Shot (String), Fire (Trigger). Nodes already reference them as `param::<Name>`.
-
-**Then:**
-1. Owner opens the graph in the Graph Editor, checks it previews (set Layer 1, switch Hold, fire Shot), and publishes it under the group. Put the id in `AnimationConfig.GraphId`.
-2. New client `AnimationController`: load the graph on the local character's Animator (re-load on respawn), play it, drive parameters with `SetParameter` (Automatic authority mode: client only). Hold=Carry while the player attribute `Carrying` is true; Hold=Type while the desk PC is open (`DesktopController.Opened`/close); shots on box open (DeliveryController), install/remove (BuildController), Power On (TestController). Fade `Layer` over `FadeSeconds`; keep Layer 1 while holding or during a shot.
-3. Buyers (BuyerVisitController) can reuse the Carry clip later.
-4. Fresh Play tests (`require(game.ServerScriptService.Server.Tests.RunUnitTest)()`), Device Simulator check, docs (CHANGELOG, ASSETS animation rows, KNOWN_ISSUES "No carry animation"), commit, push, owner playtest.
-
-**Owner's test save:** the owner's real save is stored inside the test save. Before ending, in Play run the debug command `oldPlayer` (`game.ServerScriptService.Server.DebugHook:Invoke("oldPlayer", userId)`), stop Play, then save the place (File → Save to Roblox).
+The old test graph is backed up as `Graph_TestBackup`. Keep the rig and `ServerStorage.RBX_ASSISTANT_ANIMGEN` sources in the place. The owner's `oldPlayer` command succeeded once and Play was stopped. Do not repeat it for this handoff.
