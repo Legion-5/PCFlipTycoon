@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-21 · M12 phase 2 player animations (Partner, macOS)
+
+The group owns PCFlipActions (74279579930891). It plays two loops and four one-shot actions on the upper body. Each client fits hands to the sides of carried boxes. The default walk and bench sit continue underneath.
+
+- The editor requires a mask reference. `UpperBody.Mask.Value` points to `SharedMasks.PCFlipUpperBody` inside the graph. The Humanoid Rig Description stores nested NumberValues with root and leg weights at 0 and waist through wrists and head at 1.
+- The client waits for the default Animate script to start, since startup clears existing tracks. Layer fades over 0.2 seconds. The track also fades to 0.0001 to release the pose while preserving replication of the next selection. At exact zero Studio restarted the track with OpenBox on the server.
+- Fresh Play passed 140/140. Checked Type on desktop open and release on close, carrying and walking after respawn, unboxing, seated PSU removal and reinstall, Power On and release. Checked server selections and a Galaxy A06 landscape carry preview. No game-script errors or warnings. Studio's MCP reported its own camera reset. Restored the owner's $169 save and stopped Play.
+- Still to check with the owner are a second client, different avatar sizes and larger parcels. The desk chair is decorative and does not seat the player.
+
+**Owner playtest**
+
+1. Press Play. Open the desk PC, then close it and walk away. Check the arms relax. A second player can watch the typing while KerbOS covers your screen.
+2. Buy a part, collect the parcel and walk to the bench. Check both hands reach toward the box and the legs walk normally. Put it down and open it. The arms should move once and relax.
+3. At the bench, press B. Open a complete PC, remove the PSU, reinstall it, close the panel and press Power On. Check the player stays seated and each reach ends. Leave the bench and walk.
+4. Reset the character and pick up another box. If possible, repeat with a large junk PC and a second player watching. Report the action, box size and avatar if a pose sticks or misses.
+
 ## 2026-12-21 · M12 phase 1, part 2: bench, desk PC and Settings on phones (Partner, macOS)
 - **Bench screen:** fits any screen now. On short screens (phones in landscape) the steps list runs down the left and the message strip and tray sit on the right, so nothing overlaps and the case stays in view. On desktop and tablets the layout is as before, with the tray and strip capped to the screen width. Lighter panels without borders.
 - **Tutorial hint:** at the bench it sits top-right, clear of the header and Done. On the desk PC it sits on the front window's title bar (clear of its X), or top-right of an empty desktop (clear of the icons); placed from the window itself, so phones with safe areas line up. Slightly more solid, so a title never shows through.

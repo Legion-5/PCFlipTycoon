@@ -24,7 +24,8 @@
 - **Strict type check not run on M5.4–M6 from the Mac:** `luau-lsp` isn't installed there.
 - **Build mode untested on phone and controller** (tray and buttons are 44 px+ and gamepad-selectable, but not tried on a device).
 - **Server command bar / MCP can't reach the playtest server while collaborators are in the live session** ("Another user is already debugging the Server DataModel"; MCP: "Target is not reachable"). Run debug commands when you're alone in the place, or restart the playtest after they leave.
-- **No carry animation yet.** The box is welded in front of the character but the arms stay down. A carry animation has to be uploaded under the group (ASSETS.md).
+- **M12 animation checks.** The small parcel was checked on a Galaxy A06 simulation. Check medium and large boxes, different avatar proportions and a second player's view. Server parameter replication was checked in solo Play.
+- **Desk chair.** The desk freezes the player where they use the prompt and the graph animates typing. The chair is a decorative Part, so the player may be standing or facing away. Seating needs a separate chair interaction. The bench already uses a Seat.
 - **Box positions aren't saved.** On rejoin every unopened box is back at the door, and a box left opened (empty) is gone.
 - **The bedroom template lives in the place, not in git.** `ReplicatedStorage.Assets.Templates.Bedroom` was built through the Studio MCP. Save/publish the place (File → Save to Roblox) so the other collaborator and live servers have it. If it's missing, plots stay empty and the output warns.
 - **Marketplace feeds are per player and not saved.** A rejoin rolls a new feed. That's intended: listings are short-lived, and orders are saved.

@@ -23,6 +23,7 @@ local Components = require(UI.Components)
 local Retro = require(UI.Retro)
 local UIController = require(script.Parent.UIController)
 local InputController = require(script.Parent.InputController)
+local AnimationController = require(script.Parent.AnimationController)
 local SoundController = require(script.Parent.SoundController)
 
 local TestController = {}
@@ -253,6 +254,7 @@ local function powerOn()
 	clearDisplay()
 	showButtons(true)
 	setStatus("Powering on ...")
+	AnimationController.shot("PowerOn")
 	SoundController.play("PC", "PowerButton")
 	SoundController.play("PC", "HardDrive")
 	local token = epoch

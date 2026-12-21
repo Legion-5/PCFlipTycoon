@@ -62,7 +62,7 @@ The design is in `docs/GDD.md`. Milestones follow the order in CLAUDE.md. After 
 
 ## M4 · Delivery and boxes — ✅ (owner playtest passed 2026-12-20, after two fixes: bench prompt conflict, cash float width)
 Orders and timers, doorbell, box spawn at the door (3 sizes), pick-up with carry pose, open at the bench (tape rip, flaps, pop), trash for $2. Pending orders survive rejoin (box spawns on return).
-**Result:** all built (see CHANGELOG). Not yet: a real carry animation (arms stay at the sides; needs an uploaded animation, listed in ASSETS.md) and an inventory screen (M5's part tray shows unboxed parts).
+**Result:** all built (see CHANGELOG). The carry animation arrived in M12 phase 2. M5's part tray shows unboxed parts.
 
 ## M5 · Building and compatibility — 🧪 built, owner playtest pending
 Build mode camera, part tray, slot highlights, install with snap tween and sound, red/green reasons, step order, remove parts, close panel. Build state saved.
@@ -126,12 +126,12 @@ _M8.5 Phone, M9 Garage and M10 Suppliers moved to `docs/UPDATES.md` (U1–U3)._
 Added to CLAUDE.md on 2026-12-20. Work from `docs/ASSETS.md` only. Order of preference per asset: our ForgeGUI library → free Creator Store → ForgeGUI public library → new generation. Lock one style with a single test asset and get the owner's OK first. Before every paid call, tell the owner what, how many and the estimated credits, and wait. Batch generations (sprite sheets / icon sets). Upload under the group; record IDs in ASSETS.md and Config (SoundConfig, an IconConfig), never in scripts. No 3D models unless the owner approves a specific one.
 
 ## M12 · Polish pass — 🟨 in progress
-Phases, one owner playtest each: 1) minimal UI and phone layout (HUD, bench, desk PC and Settings done 2026-12-21, owner playtest pending), 2) player animations, 3) feel: tweens, sounds, particles, 4) stability and performance.
+Phases, one owner playtest each: 1) minimal UI and phone layout (HUD, bench, desk PC and Settings approved 2026-12-21), 2) player animations (six actions integrated, 140/140 passed, owner playtest pending), 3) feel: tweens, sounds, particles, 4) stability and performance.
 
 Tween everything, hover and press states, particles, sounds for every action, mobile and controller pass (44 px targets, PreferredInput glyphs), performance pass (no per-frame loops where events work, Trove cleanup audit), zero errors or warnings in a full playthrough, edge cases (leave mid-action, shutdown, missing data).
 
 **Player animations** (added 2026-12-20, partner request). Animate the player character for every hands-on action, so the loop feels physical:
-- Using the PC: sit on the desk chair and type while the desktop is open; stand up on exit.
+- Using the PC plays typing while the desktop is open. Seating at the desk remains open because the chair is a decorative Part. The workbench already seats the player.
 - Carrying a box (M4): two-handed carry pose, slower walk; set the box down at the bench.
 - Opening a box: tear-open motion at the bench.
 - Building (M5): reach and push for installing a part, pull for removing one.

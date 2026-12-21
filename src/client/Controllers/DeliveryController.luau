@@ -17,7 +17,9 @@ local Theme = require(Shared.Theme)
 local Net = require(Shared.Net)
 local PartCatalog = require(Shared.PartCatalog)
 local TweenUtil = require(Shared.Util.TweenUtil)
+local Trove = require(Shared.Util.Trove)
 
+local AnimationController = require(script.Parent.AnimationController)
 local SoundController = require(script.Parent.SoundController)
 local ToastController = require(script.Parent.ToastController)
 
@@ -120,12 +122,23 @@ local function animateOpen(box: Model)
 end
 
 local function watchBox(box: Model)
+	local connections = Trove.new()
+	local grip = connections:Extend()
 	local function check()
-		if box:GetAttribute("State") == "Empty" then
+		grip:Clean()
+		local state = box:GetAttribute("State")
+		if state == "Carried" then
+			AnimationController.grip(box, grip)
+		elseif state == "Empty" then
 			animateOpen(box)
 		end
 	end
-	box:GetAttributeChangedSignal("State"):Connect(check)
+	connections:Connect(box:GetAttributeChangedSignal("State"), check)
+	connections:Connect(box.AncestryChanged, function()
+		if not box:IsDescendantOf(Workspace) then
+			connections:Clean()
+		end
+	end)
 	check()
 end
 
@@ -215,6 +228,7 @@ local function onEvent(kind: unknown, box: unknown, info: unknown)
 			SoundController.playAt("Delivery", "BoxDrop", body)
 		end
 	elseif kind == "Opened" then
+		AnimationController.shot("OpenBox")
 		if body then
 			SoundController.playAt("Delivery", "TapeRip", body)
 		end

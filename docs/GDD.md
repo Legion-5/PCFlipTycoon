@@ -85,6 +85,7 @@ A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds
 ### 5.3 Delivery and boxes
 - Delivery timer: **20–45 s** *(upgrade in Stage 2: −25 % per level, 2 levels)*.
 - Arrival: doorbell sound, a toast, and a box spawns at the bedroom door (box size matches item: small (parts), medium (PC parts like cases), large (junk PCs)).
+- (M12) The player action graph moves the upper body only. Each viewer fits both hands to the parcel sides using the box dimensions. At the workbench, install and removal play when the server commits the change.
 - **Carry pose:** press prompt to pick up; player holds box with carry animation, speed reduced to 70 %. One box at a time in Stage 1; hand cart in Stage 2 carries 3.
 - **Open:** at a bench, prompt "Open box": tape-rip sound, flaps tween open (0.5 s), part pops out with a small bounce. Box is then marked empty.
 - **Empty box:** prompt "Trash (+$2)". Recycling refund is a small reward, not a sink.

@@ -26,9 +26,8 @@ AnimationConfig.ShotSeconds = table.freeze({
 	PowerOn = 1.5,
 })
 
--- The published Animation Graph ("PCFlipActions"). Empty until it's published
--- from the Graph Editor; while empty the player has no action animations.
-AnimationConfig.GraphId = ""
+-- PCFlipActions, published under the group. Set to "" to disable player actions.
+AnimationConfig.GraphId = "rbxassetid://74279579930891"
 
 -- Graph parameters (names must match the graph):
 --   Layer (Number 0..1)  upper-body mask weight: 0 = default Roblox animation only
@@ -43,5 +42,15 @@ AnimationConfig.Params = table.freeze({
 })
 
 AnimationConfig.FadeSeconds = 0.2 -- Layer fade in and out
+-- Exact zero stops the track. Restarting it can lose the first replicated
+-- selector change, leaving other players watching the default OpenBox shot.
+AnimationConfig.IdleWeight = 0.0001
+
+-- Hand centres along each side, toward the back edge of the parcel.
+AnimationConfig.Grip = table.freeze({
+	SideClearance = 0.1,
+	BelowCentre = 0.35,
+	DepthFraction = 0.36,
+})
 
 return table.freeze(AnimationConfig)

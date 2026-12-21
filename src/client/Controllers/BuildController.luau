@@ -36,6 +36,7 @@ local TweenUtil = require(Shared.Util.TweenUtil)
 local Components = require(script.Parent.Parent.UI.Components)
 local UIController = require(script.Parent.UIController)
 local InputController = require(script.Parent.InputController)
+local AnimationController = require(script.Parent.AnimationController)
 local SoundController = require(script.Parent.SoundController)
 local MovementController = require(script.Parent.MovementController)
 local HudController = require(script.Parent.HudController)
@@ -978,8 +979,10 @@ local function onState(kind: unknown, snapshot: unknown, info: unknown)
 		end
 		local details: { [string]: any } = if type(info) == "table" then info :: any else {}
 		if type(details.installed) == "string" then
+			AnimationController.shot("Install")
 			animateInstalled(details.installed)
-		elseif type(details.removed) == "string" then
+		elseif type(details.removed) == "string" and details.removed ~= "" then
+			AnimationController.shot("Remove")
 			local b = bench()
 			local top = b and b:FindFirstChild("Top")
 			if top and top:IsA("BasePart") then

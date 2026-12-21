@@ -30,6 +30,7 @@ local Retro = require(UI.Retro)
 local AppTypes = require(UI.Apps.AppTypes)
 local UIController = require(script.Parent.UIController)
 local InputController = require(script.Parent.InputController)
+local AnimationController = require(script.Parent.AnimationController)
 local SoundController = require(script.Parent.SoundController)
 local ToastController = require(script.Parent.ToastController)
 
@@ -782,6 +783,7 @@ function DesktopController.open(onExit: () -> ())
 	local token = openToken
 	exitHandler = onExit
 	screen.Enabled = true
+	AnimationController.setTyping(true)
 	DesktopController.Opened:Fire()
 	fitCanvas()
 	refreshClock()
@@ -842,6 +844,7 @@ function DesktopController.close(done: (() -> ())?)
 		return
 	end
 	isOpen = false
+	AnimationController.setTyping(false)
 	openToken += 1
 	local token = openToken
 	closeAllWindows()

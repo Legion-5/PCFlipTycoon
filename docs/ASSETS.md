@@ -69,10 +69,23 @@ Optional later: per-tier tints (via `ImageColor3`, no extra assets).
 |---|---|---|---|---|
 | Key cap / touch "tap" icon | prompt cards (`PromptController`) | amber rounded square with the key letter; gamepad uses Roblox's own button images | Hud_Tap on touch (image 79690399403728) | final |
 
-## Animation and 3D (M4)
+## Animation and 3D (M4–M12)
+
+Studio generated the six R15 clips. The Graph Editor combines them in PCFlipActions. Group 967590139 owns all seven assets. The runtime IDs live in `src/shared/AnimationConfig.luau`.
+
+| Asset | Use | Playback | Final asset ID |
+|---|---|---|---|
+| PCFlipActions | Player upper body | Graph | 74279579930891 |
+| Carry | Hold a parcel | Loop 3.2 s | 99283408120330 |
+| Type | Desk PC | Loop 1.6 s | 92080689490507 |
+| OpenBox | Tear open a parcel | Once 2.0 s | 82289912095562 |
+| Install | Push a part into place | Once 1.5 s | 81518571498266 |
+| Remove | Pull a part out | Once 1.5 s | 130933586804744 |
+| PowerOn | Press the button | Once 1.5 s | 103096060840687 |
+
+
 | Asset | Used for | Placeholder now | Source plan | Status |
 |---|---|---|---|---|
-| Carry animation (R15, arms forward holding a box, loop) | carrying boxes (M4) | none: arms at the sides | Creator Store free animation, or a short custom one uploaded under the group | needed |
 | Cardboard boxes S / M / L | parcels (M4) | Parts in `Assets.Boxes` (body, flaps, tape, label) | keep Parts; maybe a cardboard texture (Creator Store) | placeholder |
 | Buyers (5 looks), walk and carry animation | pickup (M7) | default R15 bodies in plain colours (`BuyerService`), Roblox's default walk, no carry pose | free Creator Store clothing/hair; carry animation shared with the player's | placeholder |
 | Sale corner mat and price tags | listings (M7) | a dark mat Part and a text tag, made in code | keep, maybe a small sign | placeholder |

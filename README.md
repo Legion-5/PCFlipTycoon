@@ -10,7 +10,7 @@ A Roblox tycoon about buying used PC parts, building PCs and flipping them (earl
 |---|---|
 | `README.md` (this file) | Where the project stands, at a glance |
 | `HANDOVER.md` | Who's working, setup on Windows/macOS, start and end of session steps |
-| `CODEX_HANDOFF.md` | Where M12 phase 2 (player animations) stands and exactly what to do next |
+| `CODEX_HANDOFF.md` | M12 phase 2 implementation history and Studio notes |
 | `AGENTS.md` and `CLAUDE.md` | Project briefs for Codex and Claude |
 | `docs/PLAN.md` | Milestones and the details of each |
 | `docs/CHANGELOG.md` | What changed, how it was tested, and how to playtest it |
@@ -21,7 +21,7 @@ A Roblox tycoon about buying used PC parts, building PCs and flipping them (earl
 
 ## Progress
 
-> **M12 polish, phase 1 (minimal HUD and phone layout) is ready to playtest.** M11: minimal style locked, part and HUD icons in game. M8 owner playtest steps 5–7 still open ([walkthrough](docs/CHANGELOG.md)).
+> **M12 phase 2 is ready for the [player animation playtest](docs/CHANGELOG.md).** M11: minimal style locked, part and HUD icons in game. M8 owner playtest steps 5–7 still open ([walkthrough](docs/CHANGELOG.md)).
 
 Last updated: 2026-12-21 by Partner (macOS)
 
@@ -40,7 +40,7 @@ Last updated: 2026-12-21 by Partner (macOS)
 | M9 | Garage (Stage 2) | ⬜ | |
 | M10 | Suppliers (Stage 3) | ⬜ | |
 | M11 | Art and audio pass (ForgeGUI) | 🟨 | Minimal style, part and HUD icons, sounds and branding done. Icon and thumbnails to upload on the Creator Dashboard |
-| M12 | Polish pass | 🟨 | Phase 1 built: minimal HUD, bench and desk PC fit phones |
+| M12 | Polish pass | 🟨 | Phase 1 approved. Phase 2 player animations built, awaiting owner playtest |
 | M13 | Balance simulation | ⬜ | |
 
 Status: ⬜ not started · 🟨 in progress · ✅ done (owner playtest passed) · 🧪 built, waiting for the owner's playtest
@@ -49,6 +49,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done (owner playtest passed) 
 
 Newest first. One line each; details are in `docs/CHANGELOG.md`. Keep about the last 10.
 
+- 2026-12-21 · M12 phase 2 adds carry, typing, unboxing, install, removal and Power On. Studio passed 140/140.
 - 2026-12-21 · M12 phase 1: bench and desk PC fit phones; tutorial hint never covers Done or window buttons
 - 2026-12-21 · M12 phase 1: minimal HUD (one slim stats pill) and a phone-friendly tutorial hint
 - 2026-12-21 · M11: named Build A PC Empire; game icon and 2 thumbnails ready
