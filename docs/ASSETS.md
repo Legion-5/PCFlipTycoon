@@ -8,6 +8,11 @@ The single list of art and audio the game needs (CLAUDE.md, "Art and audio asset
 
 Status: `placeholder` (in game, temporary) · `chosen` (source picked, not in game) · `final` (in game, ID recorded).
 
+## High priority for the art pass
+| Asset | Used for | Placeholder now | Source plan | Status |
+|---|---|---|---|---|
+| **Better PC case and part models** (owner request 2026-12-21) | the bench, the sale corner, buyers carrying PCs: what players look at most | blocky models built from Parts (`PartVisuals`), brand colours from `BuildLayout` | Blender models from the third contributor (see "Blender update" below and the brief in PLAN.md). Cases first, then graphics cards, motherboards and coolers | needed, not started |
+
 ## Images: HUD (M1)
 | Asset | Used for | Size | Placeholder now | Source plan | Status | Final ID |
 |---|---|---|---|---|---|---|

@@ -111,6 +111,67 @@ Power On sequence (beep, fans, BIOS screen, benchmark counter), fault symptoms (
 
 My Listings with the asking-price slider and market tick, listing slots and expiry, offer timers by price ratio, five buyer types with hidden patience, Accept / Counter / Decline, scammer lesson, NPC pickup walk, cash popup, rating update, offline offers with caps.
 
+## M7.5 · Phone — 📋 PROPOSED, waiting for the owner's OK
+Owner request 2026-12-21. Replaces U1 in `docs/UPDATES.md`; story messages (Aunt Rosa, suppliers) still come with U2 and U3.
+
+**Opening it:** B on keyboard, D-pad Up on gamepad, a phone button on the left rail (all devices). One `Phone` action in `Config.Input`, like sprint. The same key, or Back, closes it.
+- **Key clash:** the bench's Build prompt uses B today. It moves to **R** (gamepad stays L1).
+
+**How it behaves:** a modern handset (HUD style) slides up at the bottom right; on phones it fills the height. You can walk around with it open. It also opens in build mode, so you can answer a buyer mid-build. It stays shut at the desk PC, while carrying a box and during a repair minigame.
+
+**Home screen:** clock, cash, app icons with badges, and:
+
+| App | What it does |
+|---|---|
+| Messages | Buyer chats, same as on the desk PC |
+| Offers | Open offers as cards, best first: Accept, Ask for more, Decline |
+| My Listings | What's for sale: price, take down, relist, sell something |
+| Bank | Balance and recent transactions |
+| Notifications | The last 20: deliveries, offers, listings that ended, reviews, scams. Tap one to open the right app |
+| KerbSide | Greyed out: "Level 7". See the shopping upgrade |
+
+A banner slides in and the phone buzzes when something arrives while it's closed. This replaces most toasts.
+
+**Rules:** selling and answering offers now work anywhere on your own plot. Buying still needs the desk PC. The server checks both.
+
+**Build order:** 1) input, handset and home screen; 2) shared logic, so the phone and desk apps can't drift apart, then Offers, Messages, My Listings; 3) Bank, Notifications (`PhoneService`, saved, capped at 20) and banners; 4) phone sizes, controller, playtest.
+
+**Later: shopping app upgrade.** "KerbSide Mobile" unlocks at **level 7**, between tier 3 (L6) and tier 4 (L9), where no reward exists yet. Same feed and prices as the desk PC, so it saves walking and isn't a second shop.
+
+## M7.6 · Repair — 📋 PROPOSED, waiting for the owner's OK
+Owner request 2026-12-21: gives a reason to buy Poor and Broken parts.
+
+**Tools**, bought once in a new Tools tab on KerbSide:
+- **Part tester, $15.** Hold a loose part to it for 3 s: shows its fault and what's wrong. Works before you build with it.
+- **Soldering station, $35.** Sits on the desk. Needs the tester's result (or a failed Power On) first, so you know what to fix.
+
+After both, $100 of the starting $150 is left, and the dearest guaranteed starter PC costs $98. So they can't softlock anyone.
+
+**Repairs**, one minigame per kind of damage, 15–20 s each:
+
+| Repair | Parts | Minigame | Supplies |
+|---|---|---|---|
+| Replace capacitors | PSU, motherboard | Pull the bulging ones, put new ones in the right way round | Capacitors, $2 |
+| Reflow joints | RAM, graphics card, CPU | Hold the iron on each joint and let go in the green zone | Solder, $1 |
+| Swap a fan | Cooler, CPU with a stock cooler, graphics card | Undo the screws, drop in the new fan, plug it in | Fan, $3 |
+
+- **Result:** a good job removes the fault and raises condition one step, a perfect one two steps. The most a Stage 1 repair reaches is **Good**.
+- **Failing** costs the supplies, never the part.
+- A repaired part shows "Repaired" and counts as tested, so it sells without a rating risk.
+- Cases and drives can't be repaired in Stage 1.
+- **Scrap** any part for about 10 % of its value; Broken ones also give one spare supply.
+- The station shows the part's value now and after the repair, so players see what's worth fixing. Boards, graphics cards and coolers are; a $3 RAM stick isn't.
+
+**Economy.** Measured today at level 1: a feed has 0.5 Broken and 2.5 Poor repairable parts, worth +$9.50 and +$4 when brought to Fair. That's too few to live on. So:
+- Broken goes from 5 % to about 15 % of single parts (about 2 per feed), Poor from 16 % to about 20 %.
+- Target: repairing pays about as well per minute as building ($29 per PC in about 5 min), and best when the repaired part goes into a PC you sell.
+- `EconomySim` gets a repairer who buys Poor and Broken parts. `Economy_Test` checks that this earns between 80 % and 130 % of the builder's profit, and that the first sale and garage targets still hold.
+- `StarterPc_Test` must still pass, plus a new case: after buying both tools, a starter PC is still affordable.
+
+**Stage 2 refurb station** stays the upgrade: reaches Mint, cleans cases and drives, thermal paste, and repairs in half the time. The GDD's $200 part-tester bench becomes a "test a whole shelf at once" machine, because the hand tester now does single parts.
+
+**Build order:** 1) rules, tools, supplies and tests; 2) tester; 3) station and the three minigames (mouse, touch, controller); 4) scrap, economy tuning, playtest.
+
 ## M8 · Progression and onboarding — ⬜
 XP, levels, tier unlocks, rating stars, the 7-step skippable tutorial with beams and highlights, objective tracker, "While you were away" window, neighbour side job (softlock guard).
 At launch, levels unlock part tiers only (every category is open from level 1; tell the player at L3, L6 and L9 what's new). Story unlocks (garage, supplier) come with their updates; the objective tracker's last goal can tease "More coming soon".
