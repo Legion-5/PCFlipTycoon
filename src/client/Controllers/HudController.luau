@@ -27,6 +27,10 @@ local PILL_HEIGHT = Theme.TouchTarget -- the settings button (a touch target)
 local STATS_HEIGHT = 40 -- the stats pill: not tappable, so it can be slimmer
 local ICON = 26
 local XP_BAR_WIDTH = 64
+-- On short screens (phones in landscape, in design units) the menu buttons sit
+-- side by side between the objective card and the joystick.
+local SHORT_BELOW = 520
+local OBJECTIVE_HEIGHT = 74 -- the objective card (ObjectiveController)
 
 local cashLabel: TextLabel
 local cashPill: Frame
@@ -41,6 +45,7 @@ local displayedRating: number? = nil
 local ratingGroup: Frame
 local xpPill: Frame -- the level group inside the stats pill
 local belowStats: Frame
+local menuRail: Frame
 local stopCashTween: (() -> ())? = nil
 local onSettingsPressed: () -> () = function() end
 local worldGroups: { GuiObject } = {} -- hidden while the in-game PC is open
@@ -393,24 +398,49 @@ function HudController.init()
 	}, { Components.list(Enum.FillDirection.Vertical, Theme.Spacing.S) })
 	UIController.scaled(rail)
 	table.insert(worldGroups, rail)
-	local gear = Components.button({
-		name = "Settings",
-		text = "⚙",
+	menuRail = rail
+	local function layoutRail()
+		local scale = UIController.getScale()
+		local short = hud.AbsoluteSize.Y / scale < SHORT_BELOW
+		local list = rail:FindFirstChildOfClass("UIListLayout")
+		if list then
+			list.FillDirection = if short then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
+		end
+		rail.AutomaticSize = if short then Enum.AutomaticSize.X else Enum.AutomaticSize.Y
+		rail.Size = if short then UDim2.fromOffset(0, PILL_HEIGHT) else UDim2.fromOffset(PILL_HEIGHT, 0)
+		rail.AnchorPoint = if short then Vector2.zero else Vector2.new(0, 0.5)
+		rail.Position = if short
+			then UDim2.fromOffset(16, belowStats.Position.Y.Offset + OBJECTIVE_HEIGHT * scale + 4)
+			else UDim2.new(0, 16, 0.5, 0)
+	end
+	hud:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutRail)
+	UIController.ScaleChanged:Connect(layoutRail)
+	layoutRail()
+	-- Settings stays last as more menu buttons are added.
+	HudController.addMenuButton("Settings", "Settings", "⚙", 100, function()
+		onSettingsPressed()
+	end)
+end
+
+-- A round button on the left menu rail. `icon` is a key of IconConfig.Hud.
+function HudController.addMenuButton(name: string, icon: string, glyph: string, order: number, onActivated: () -> ()): TextButton
+	local button = Components.button({
+		name = name,
+		text = glyph,
 		size = UDim2.fromOffset(PILL_HEIGHT, PILL_HEIGHT),
 		style = "Ghost",
 		textSize = Theme.TextSize.Title,
-		onActivated = function()
-			onSettingsPressed()
-		end,
+		layoutOrder = order,
+		onActivated = onActivated,
 	})
-	gear.BackgroundTransparency = Theme.HudTransparency
-	local gearCorner = gear:FindFirstChildOfClass("UICorner")
-	if gearCorner then
-		gearCorner.CornerRadius = Theme.Radius.Pill
+	button.BackgroundTransparency = Theme.HudTransparency
+	local corner = button:FindFirstChildOfClass("UICorner")
+	if corner then
+		corner.CornerRadius = Theme.Radius.Pill
 	end
-	iconOnButton(gear, "Settings")
-	gear.LayoutOrder = 100 -- settings stays last as more menu buttons are added
-	gear.Parent = rail
+	iconOnButton(button, icon)
+	button.Parent = menuRail
+	return button
 end
 
 function HudController.start()

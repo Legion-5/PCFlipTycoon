@@ -13,6 +13,7 @@ local Theme = require(Shared.Theme)
 local Types = require(Shared.Types)
 local PartCatalog = require(Shared.PartCatalog)
 local BoardFit = require(Shared.BoardFit)
+local Passes = require(Shared.Passes)
 local Inventory = require(script.Parent.Parent.Parent.Controllers.InventoryController)
 local Format = require(Shared.Util.Format)
 local Trove = require(Shared.Util.Trove)
@@ -116,6 +117,13 @@ local function specLines(def: Types.PartDef): { string }
 		table.insert(lines, `Fits {table.concat(def.coolerSockets or {}, ", ")}`)
 	end
 	return lines
+end
+
+-- "20-45", or "10-23" with Express Delivery.
+local function deliveryRange(): string
+	local express = Passes.owns(player, "ExpressDelivery")
+	local market = Config.Market
+	return `{Passes.deliverySeconds(market.DeliveryMinSeconds, express)}-{Passes.deliverySeconds(market.DeliveryMaxSeconds, express)}`
 end
 
 local def: AppTypes.AppDef = {
@@ -490,7 +498,7 @@ local def: AppTypes.AppDef = {
 				textSize = 32,
 			}).Parent = footer
 			local hint = fit(view)
-			local deliveryText = if view.pinned then `Arrives in {Config.Tutorial.DeliverySeconds} s` else `Arrives in {Config.Market.DeliveryMinSeconds}-{Config.Market.DeliveryMaxSeconds} s`
+			local deliveryText = if view.pinned then `Arrives in {Config.Tutorial.DeliverySeconds} s` else `Arrives in {deliveryRange()} s`
 			Retro.label({
 				name = "BoardFit",
 				text = if hint then hint.detail else deliveryText,
@@ -527,7 +535,7 @@ local def: AppTypes.AppDef = {
 		doBuy = function(view: ListingView)
 			local hint = fit(view)
 			local mismatch = hint ~= nil and hint.match == false
-			local timing = if view.pinned then tostring(Config.Tutorial.DeliverySeconds) else `{Config.Market.DeliveryMinSeconds}-{Config.Market.DeliveryMaxSeconds}`
+			local timing = if view.pinned then tostring(Config.Tutorial.DeliverySeconds) else deliveryRange()
 			local note = if hint then hint.detail else `Delivery in {timing} s.`
 			ctx.confirm(
 				if mismatch then "Incompatible with your board" else "Confirm purchase",

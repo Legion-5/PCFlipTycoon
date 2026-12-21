@@ -27,10 +27,19 @@ PlotService.PlotReleasing = Signal.new() :: Signal.Signal<Player, Model>
 local plots: { Model } = {}
 local owned: { [Player]: Model } = {}
 
-local function setSign(plot: Model, text: string)
+local function signLabel(plot: Model): TextLabel?
 	local label = plot:FindFirstChild("Owner", true)
-	if label and label:IsA("TextLabel") then
+	return if label and label:IsA("TextLabel") then label else nil
+end
+
+local signColor: Color3? = nil -- the template's own colour
+
+local function setSign(plot: Model, text: string)
+	local label = signLabel(plot)
+	if label then
+		signColor = signColor or label.TextColor3
 		label.Text = text
+		label.TextColor3 = signColor :: Color3
 	end
 end
 
@@ -113,6 +122,15 @@ local function furnish(plot: Model)
 	bedroom.Name = Config.Plots.BedroomName
 	bedroom:PivotTo(plot:GetPivot())
 	bedroom.Parent = plot
+end
+
+-- Colours the owner's name on their sign (VIP Seller); nil is the normal colour.
+function PlotService.setOwnerColor(player: Player, color: Color3?)
+	local plot = owned[player]
+	local label = plot and signLabel(plot)
+	if label and signColor then
+		label.TextColor3 = color or signColor
+	end
 end
 
 function PlotService.init()

@@ -9,6 +9,7 @@
 - **Studio MCP test tools:** simulated gamepad buttons (e.g. L3) don't register as gamepad input, so gamepad paths need a real controller. In the Device Simulator, simulated clicks land offset from the target; calibrate before clicking.
 
 ## Game / Studio settings
+- **M14 purchases are untested** until the pass IDs exist. Effects were tested with the debug command only.
 - **M12 performance** was measured in Studio on a Mac only (about 49 fps). Check a real phone and a full server of 6.
 - **M12 phase 3 checks left:** nobody has listened to the seven new bench sounds yet. The pressed state for A on a controller is untested on a real one.
 - **`Workspace.Rig` ships with the place.** The animation dummy stands about 120 studs from the plots. Move it out of Workspace before release; ask the partner first, the Graph Editor uses it.

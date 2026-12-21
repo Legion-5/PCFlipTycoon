@@ -118,3 +118,12 @@ See [model and export brief](PLAN.md#blender-model-update). Use the existing mod
 | Fasteners, leads, clips, tools and paste | Match sockets and grips | Blender | Planned | Pending |
 | Desk computer, peripherals, bench, stool and parcels | Bedroom and box templates | Blender | Planned | Pending |
 | Garage props | Future garage layout | Blender | Deferred | Pending |
+
+## Game pass pictures (M14)
+Each pass on the Creator Dashboard needs a round picture, at most 512×512 (.png, .jpg or .bmp), with nothing important in the corners. In the game the Store uses the HUD icons Cash, Sprint and Star. Simplest source: export those three from the approved HUD sheet onto a plain Ink (#1E2430) background. No generation needed.
+
+| Pass | Picture | Status | ID |
+|---|---|---|---|
+| 2x Cash | coin | needed | |
+| Express Delivery | running shoe | needed | |
+| VIP Seller | star | needed | |

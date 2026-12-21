@@ -22,7 +22,7 @@ A Roblox tycoon about buying used PC parts, building PCs and flipping them (earl
 
 ## Progress
 
-> **M13 (balance) is ready for the [owner playtest](docs/CHANGELOG.md).** M12 approved. M11: minimal style locked, part and HUD icons in game. M8 owner playtest steps 5–7 still open ([walkthrough](docs/CHANGELOG.md)).
+> **M14 (Store) is built and needs the three pass IDs** ([how to create them](docs/CHANGELOG.md)). M13 (balance) is ready for the owner playtest. M11: minimal style locked, part and HUD icons in game. M8 owner playtest steps 5–7 still open ([walkthrough](docs/CHANGELOG.md)).
 
 Last updated: 2026-12-21 by Legion (Legion-Mac)
 
@@ -43,6 +43,7 @@ Last updated: 2026-12-21 by Legion (Legion-Mac)
 | M11 | Art and audio pass (ForgeGUI) | 🟨 | Minimal style, part and HUD icons, sounds and branding done. Icon and thumbnails to upload on the Creator Dashboard |
 | M12 | Polish pass | ✅ Done | HUD, animations, sounds and effects, stability |
 | M13 | Balance simulation | 🧪 | Income grows with the tiers, faster levels, 148/148 tests passed |
+| M14 | Store and game passes | 🟨 | Built, 151/151 tests passed. Needs the pass IDs and a test purchase |
 
 Status: ⬜ not started · 🟨 in progress · ✅ done (owner playtest passed) · 🧪 built, waiting for the owner's playtest
 
@@ -50,6 +51,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done (owner playtest passed) 
 
 Newest first. One line each; details are in `docs/CHANGELOG.md`. Keep about the last 10.
 
+- 2026-12-21 · M14: Store with 2x Cash, Express Delivery and VIP Seller; waiting for the pass IDs
 - 2026-12-21 · M13: new tiers fill the shop, levels come faster, income keeps growing, simulator covers three hours and the passes
 - 2026-12-21 · M12 phase 4: sound and prompt cards survive a respawn; leaks, junk requests, dying and leaving checked
 - 2026-12-21 · M12 phase 3: bench step sounds, sliding panels, dust, sparks, HUD bumps. Studio passed 143/143

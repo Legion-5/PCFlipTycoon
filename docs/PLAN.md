@@ -145,7 +145,9 @@ Use the R15 Animator with animation assets listed in `docs/ASSETS.md` (free Crea
 Started early: `Tests/EconomySim` covers the bedroom (Stage 1) with the selling rules and M8 tutorial, XP and job settings. Still to do: add the garage, suppliers and passes. Check that $3,000 revenue by 60–90 min still works at the new prices.
 `tools/` or a server-only test module that simulates a typical player using the real `Config` and `Valuation` and prints a timeline. Tune Config until: first purchase < 60 s, first sale ≈ 5 min, a satisfying level curve through the Stage 1 content, no softlock. (Garage 25–35 min and supplier 60–90 min targets apply when U2 and U3 ship.) Also simulate a player who owns the M14 passes (2x Cash, Express Delivery, extra slots) and check that free players are not left far behind.
 
-## M14 · Monetisation (game passes) — ⬜
+## M14 · Monetisation (game passes) — 🟨 built, waiting for the pass IDs
+**Left to do:** a human creates the three passes (steps in docs/CHANGELOG.md), the IDs go into `Config/Monetisation.luau`, then a test purchase in Studio.
+
 **Extra Listing Slot moved to the garage update** (owner decision 2026-12-21): in the M13 simulation one bench never fills two slots, so it would do nothing. See docs/UPDATES.md, U2. M14 is the three game passes. 2x Cash works but has little to buy in Stage 1.
 
 Added 2026-12-20 (partner request, confirmed by Legion; replaces the earlier "no monetisation in Stages 1–3" decision, see Questions answer 7). Prices are in Robux:
@@ -158,7 +160,7 @@ Added 2026-12-20 (partner request, confirmed by Legion; replaces the earlier "no
 
 1. **Humans:** create the three passes in the Creator Dashboard (the game is group-owned, so Robux go to the group), then give Claude the IDs.
 2. `Config.Monetisation`: pass IDs, prices for display, effect values. No IDs in scripts.
-3. `GamePassService` (server): checks ownership on join (`UserOwnsGamePassAsync`, cached, pcall with retry) and on `PromptGamePassPurchaseFinished`; exposes `has(player, passKey)` and player attributes for the client.
+3. `GamePassService` (server): checks ownership on join (`UserOwnsGamePassAsync`, pcall with retry, asked again every minute and never saved because of free trials) and on `PromptGamePassPurchaseFinished`; exposes `has(player, passKey)` and player attributes for the client.
 4. Hook effects into `WalletService` (2x), the delivery timer (Express) and BuyerService offers (VIP).
 5. Client: a Store button on the HUD left rail opens a store panel (Theme style) with prompts through `MarketplaceService`; owned passes show "Owned".
 6. Policy: no pay-to-skip of the tutorial, no random paid items (no PolicyService odds needed). Test purchases in Studio (they're free there).

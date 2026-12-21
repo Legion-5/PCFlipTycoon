@@ -18,9 +18,9 @@ The game itself lives in a Roblox group's Team Create place. The code lives in t
 | Handed to | Legion · [Resume here](LEGION_HANDOFF.md) |
 | Currently working | Legion (Legion-Mac), since 2026-12-21 |
 | Rojo connected by | Legion (Legion-Mac), since 2026-12-21 |
-| Done and tested | M1–M4 and M5.1–5.2 owner tested. M5.3–M8 built. M11 assets ready. M12 approved. M13 balance built, 148/148 passed in fresh Play. |
-| In progress | M13 awaits the owner playtest. Legion's session is still open. |
-| Next step | Owner playtest of M13 (docs/CHANGELOG.md). Then M14: a human creates the three game passes on the Creator Dashboard and gives Claude their IDs (docs/PLAN.md, M14). Extra Listing Slot waits for the garage (U2). |
+| Done and tested | M1–M4 and M5.1–5.2 owner tested. M5.3–M8 built. M11 assets ready. M12 approved. M13 balance and M14 Store built, 151/151 passed in fresh Play. |
+| In progress | M14 waits for the three pass IDs. M13 awaits the owner playtest. Legion's session is still open. |
+| Next step | A human creates the three passes (docs/CHANGELOG.md, M14) and gives Claude the IDs for Config/Monetisation.luau. Then a free test purchase in Studio. Extra Listing Slot waits for the garage (U2). |
 | Open items | Move Workspace.Rig before release. Check the desk chair, second-client animation playback, larger boxes and avatar fit. M8 walkthrough steps 5–7, dashboard uploads and rename, controller checks and the independent Blender update remain open. |
 
 ---

@@ -12,6 +12,7 @@ local RunService = game:GetService("RunService")
 local PartCatalog = require(ReplicatedStorage.Shared.PartCatalog)
 
 local DataService = require(script.Parent.DataService)
+local GamePassService = require(script.Parent.GamePassService)
 local WalletService = require(script.Parent.WalletService)
 local PlotService = require(script.Parent.PlotService)
 local InventoryService = require(script.Parent.InventoryService)
@@ -284,6 +285,11 @@ local commands: { [string]: Command } = {
 		return TestService.debugPowerOn(player)
 	end,
 	-- Progression and onboarding (M8) ------------------------------------------------
+	-- pass("DoubleCash" | "ExpressDelivery" | "VipSeller", true | false | nil) -> as if
+	-- the player owned it; nil goes back to what Roblox says.
+	pass = function(player: Player, key: string, active: boolean?): boolean
+		return GamePassService.debugSet(player, key, active)
+	end,
 	addXp = function(player: Player, amount: number): boolean
 		ProgressionService.addXp(player, amount)
 		return true

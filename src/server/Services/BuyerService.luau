@@ -18,9 +18,11 @@ local Guard = require(Shared.Util.Guard)
 local Signal = require(Shared.Util.Signal)
 local Format = require(Shared.Util.Format)
 local Selling = require(Shared.Selling)
+local Passes = require(Shared.Passes)
 
 local NetServer = require(script.Parent.Parent.Util.NetServer)
 local DataService = require(script.Parent.DataService)
+local GamePassService = require(script.Parent.GamePassService)
 local PlotService = require(script.Parent.PlotService)
 local WalletService = require(script.Parent.WalletService)
 local PlayerStateService = require(script.Parent.PlayerStateService)
@@ -92,7 +94,8 @@ local function writeOffer(player: Player, data: Types.ProfileData, listing: Play
 	local goods = ListingService.goods(listing)
 	local buyerType = forced or Selling.rollBuyer(rng, goods.score, data.lifetimeSales >= O.ScamMinSales)
 	local buyer = O.BuyerTypes[buyerType]
-	local deal = Selling.open(rng, buyerType, Selling.value(goods), listing.estimate, listing.askPrice)
+	local value = Passes.offerValue(Selling.value(goods), GamePassService.has(player, "VipSeller"))
+	local deal = Selling.open(rng, buyerType, value, listing.estimate, listing.askPrice)
 	local now = os.time()
 	local offer: Offer = {
 		id = (string.gsub(HttpService:GenerateGUID(false), "-", "")),
@@ -137,19 +140,20 @@ local function settle(player: Player, uid: string)
 		NetServer.toast(player, `Scammed! {sale.buyerName} took the {listing.title} and never paid. Decline anyone who wants it shipped first.`, "Error")
 		return
 	end
-	WalletService.add(player, sale.price, "Sale", `Sold: {listing.title}`)
+	local paid = WalletService.addSale(player, sale.price, listing.title)
 	data.lifetimeSales += 1
 	local change = Selling.ratingChange(goods, sale.buyerType)
 	if change ~= 0 then
 		PlayerStateService.addRating(player, change)
 	end
-	NetServer.fire("SaleDone", player, { amount = sale.price, title = listing.title, scam = false, spot = spot })
+	NetServer.fire("SaleDone", player, { amount = paid, title = listing.title, scam = false, spot = spot })
 	if change < 0 then
 		NetServer.toast(player, `{sale.buyerName}: "{pick(Lines.AngryReview)}" Your rating dropped.`, "Warning")
 	elseif change > 0 then
 		NetServer.toast(player, `{sale.buyerName}: "{pick(Lines.HappyReview)}"`, "Success")
 	end
 	DataService.requestSave(player)
+	-- The plain price: passes make money, not XP.
 	BuyerService.Sold:Fire(player, listing.title, sale.price, listing.build ~= nil)
 end
 

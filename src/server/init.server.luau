@@ -10,10 +10,12 @@ Net.createAll()
 
 local Services = script.Services
 local DataService = require(Services.DataService)
+local GamePassService = require(Services.GamePassService)
 local WalletService = require(Services.WalletService)
 local PlayerStateService = require(Services.PlayerStateService)
 local SettingsService = require(Services.SettingsService)
 local PlotService = require(Services.PlotService)
+local VipTagService = require(Services.VipTagService)
 local InventoryService = require(Services.InventoryService)
 local MarketService = require(Services.MarketService)
 local BuildService = require(Services.BuildService)
@@ -32,10 +34,12 @@ type Service = { init: (() -> ())?, start: (() -> ())? }
 -- Cast each module: they have more fields than Service, and only init/start matter here.
 local ORDER: { Service } = {
 	DataService :: any,
+	GamePassService :: any,
 	WalletService :: any,
 	PlayerStateService :: any,
 	SettingsService :: any,
 	PlotService :: any,
+	VipTagService :: any,
 	InventoryService :: any,
 	MarketService :: any,
 	BuildService :: any,

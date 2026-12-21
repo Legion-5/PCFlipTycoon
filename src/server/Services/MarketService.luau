@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
 local Types = require(Shared.Types)
+local Passes = require(Shared.Passes)
 local Guard = require(Shared.Util.Guard)
 local Progression = require(Shared.Progression)
 local Signal = require(Shared.Util.Signal)
@@ -25,6 +26,7 @@ local NetServer = require(ServerRoot.Util.NetServer)
 local ListingGenerator = require(ServerRoot.Market.ListingGenerator)
 local FeedFiller = require(ServerRoot.Market.FeedFiller)
 local DataService = require(script.Parent.DataService)
+local GamePassService = require(script.Parent.GamePassService)
 local WalletService = require(script.Parent.WalletService)
 local InventoryService = require(script.Parent.InventoryService)
 local PlotService = require(script.Parent.PlotService)
@@ -203,7 +205,9 @@ local function buy(player: Player, listingId: string): Types.BuyResult
 
 	feed.listings[listingId] = nil
 	local now = os.time()
-	local delay = if listing.pinned then Config.Tutorial.DeliverySeconds else feed.rng:NextInteger(Market.DeliveryMinSeconds, Market.DeliveryMaxSeconds)
+	local delay = if listing.pinned
+		then Config.Tutorial.DeliverySeconds
+		else Passes.deliverySeconds(feed.rng:NextInteger(Market.DeliveryMinSeconds, Market.DeliveryMaxSeconds), GamePassService.has(player, "ExpressDelivery"))
 	local items = {}
 	for _, item in listing.items do
 		table.insert(items, { partId = item.partId, condition = item.condition, trueCondition = item.trueCondition, faults = table.clone(item.faults), loose = item.loose })

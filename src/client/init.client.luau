@@ -43,6 +43,7 @@ local ObjectiveController = require(Controllers.ObjectiveController)
 local LevelUpController = require(Controllers.LevelUpController)
 local AnimationController = require(Controllers.AnimationController)
 local AwayController = require(Controllers.AwayController)
+local StoreController = require(Controllers.StoreController)
 
 UIController.init()
 SoundController.init()
@@ -73,6 +74,7 @@ BuildController.init()
 TutorialController.init()
 ObjectiveController.init()
 LevelUpController.init()
+StoreController.init()
 AnimationController.init()
 
 -- Icons load now, so none pops in the first time a list shows it.

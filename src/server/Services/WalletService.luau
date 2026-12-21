@@ -8,10 +8,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
 local Types = require(Shared.Types)
+local Passes = require(Shared.Passes)
 local Signal = require(Shared.Util.Signal)
 
 local NetServer = require(script.Parent.Parent.Util.NetServer)
 local DataService = require(script.Parent.DataService)
+local GamePassService = require(script.Parent.GamePassService)
 
 local WalletService = {}
 
@@ -86,6 +88,14 @@ function WalletService.add(player: Player, amount: number, kind: string, note: s
 	record(data, delta, kind, note)
 	publish(player, data, delta)
 	return true
+end
+
+-- Pays for something sold, doubled by the 2x Cash pass. Returns what was paid.
+function WalletService.addSale(player: Player, price: number, title: string): number
+	local double = GamePassService.has(player, "DoubleCash")
+	local amount = Passes.saleAmount(price, double)
+	WalletService.add(player, amount, "Sale", if double then `Sold: {title} (2x Cash)` else `Sold: {title}`)
+	return amount
 end
 
 -- Spends money if the player can afford it. Returns false (and changes

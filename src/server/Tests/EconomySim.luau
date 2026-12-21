@@ -65,16 +65,17 @@ EconomySim.Styles = table.freeze({
 	Careless = { pace = 1.5, minOffer = 0.6, haggles = false, tidies = false, random = true, scamFall = 0.5 },
 } :: { [string]: Style })
 
--- What the M14 passes will do (docs/PLAN.md, M14). Not built yet, so these
--- live here until Config.Monetisation exists.
+-- What the game passes do (Config.Monetisation), as factors. `slots` stands for
+-- the Extra Listing Slot product planned with the garage (docs/UPDATES.md, U2).
 export type Passes = { cash: number, delivery: number, offers: number, slots: number }
 
+local M = Config.Monetisation
 EconomySim.NoPasses = { cash = 1, delivery = 1, offers = 1, slots = 0 } :: Passes
-EconomySim.AllPasses = { cash = 2, delivery = 0.5, offers = 1.1, slots = 10 } :: Passes
+EconomySim.AllPasses = { cash = M.SaleMultiplier, delivery = M.DeliveryFactor, offers = 1 + M.OfferBonus, slots = 0 } :: Passes
 EconomySim.Passes = table.freeze({
-	["2x Cash"] = { cash = 2, delivery = 1, offers = 1, slots = 0 },
-	["Express Delivery"] = { cash = 1, delivery = 0.5, offers = 1, slots = 0 },
-	["VIP Seller"] = { cash = 1, delivery = 1, offers = 1.1, slots = 0 },
+	["2x Cash"] = { cash = M.SaleMultiplier, delivery = 1, offers = 1, slots = 0 },
+	["Express Delivery"] = { cash = 1, delivery = M.DeliveryFactor, offers = 1, slots = 0 },
+	["VIP Seller"] = { cash = 1, delivery = 1, offers = 1 + M.OfferBonus, slots = 0 },
 	["+2 slots"] = { cash = 1, delivery = 1, offers = 1, slots = 2 },
 } :: { [string]: Passes })
 

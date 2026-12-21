@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-21 · M14 Store and game passes (Legion, on the Mac)
+**Waiting for the three pass IDs.** Until they're in `Config/Monetisation.luau` the Store shows "Soon", and the Store button is hidden in live servers.
+- **Store:** a button on the left rail opens the three passes. It never opens by itself and stays hidden during the tutorial. Prices come from Roblox on the player's own device, so regional prices are right.
+- **2x Cash** doubles what a sale pays, not XP, jobs or recycling. **Express Delivery** halves the delivery time. **VIP Seller** raises offers by 10% and gives a gold name over the head and on the plot sign.
+- **Ownership** is asked from Roblox on join and every minute, and never saved. Roblox now has free trials for passes, and those end. A purchase works at once.
+- **Phones:** the menu buttons sit side by side on short screens, clear of the objective card and the joystick.
+- **Checked against abuse:** reselling loose parts with 2x Cash earns less than building PCs at every level, in a simulation.
+- **Tested:** 151/151 in fresh Play, no errors or warnings. Effects tested with `DebugHook:Invoke("pass", userId, "DoubleCash", true)`: an $80 sale paid $160, parcels took 14–23 s, the gold name survives a respawn and goes with the pass, leaving during a sale still paid double. Not tested: a purchase through Roblox, which needs the IDs.
+
+**Creating the passes (a human)**
+1. create.roblox.com → the group → Build A PC Empire → **Monetization → Passes → Create pass**.
+2. Make three: 2x Cash (149 Robux), Express Delivery (49), VIP Seller (199). Each needs a name, description, category and a round picture of at most 512×512.
+3. Set the price under the pass's **Sales** settings. Hover over it, **⋯ → Copy Asset ID**, and give the three IDs to Claude.
+
+**Owner playtest, once the IDs are in**
+1. Open the Store. The real prices show. Buy a pass in Studio: test purchases are free there.
+2. It says "Owned" at once and works. Stop and start Play: is it still owned?
+3. Look at the Store on a phone.
+
 ## 2026-12-21 · M13 Balance (Legion, on the Mac)
 The owner approved M12. M13 was done before M14; the planned pass values are simulated.
 - **Problem found:** income stopped growing after 30 minutes. Takings stayed at $450–550 per 15 minutes for hours and a PC sold for about $130, even with tier 4 unlocked. Only about 5% of listings were tier 4 at level 9, so nobody could build a tier 4 PC.
