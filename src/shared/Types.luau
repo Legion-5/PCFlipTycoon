@@ -17,17 +17,65 @@ export type Transaction = {
 	note: string,
 }
 
--- A physical part the player owns (GDD 6.6). Filled in from M2.
+-- Part categories. Junk PCs and lots are marketplace listing kinds (M3/M9),
+-- not catalog parts.
+export type Category = "CPU" | "Motherboard" | "RAM" | "GPU" | "Storage" | "PSU" | "Case" | "Cooler"
+export type Rarity = "Common" | "Uncommon" | "Rare" | "Epic"
+export type FormFactor = "ATX" | "mATX" | "ITX"
+export type RamType = "DDR2" | "DDR3" | "DDR4"
+export type Fault = "NoBoot" | "Artifacting" | "RandomShutdown" | "Capacitor"
+
+-- One catalog entry (GDD 6.1). Only the fields that apply to the category are set.
+export type PartDef = {
+	id: string,
+	category: Category,
+	brand: string, -- fictional
+	name: string,
+	tier: number, -- 1..4
+	baseValue: number, -- dollars at Good condition
+	wattage: number, -- power draw in W (0 for cases and PSUs)
+	perf: number, -- 0..100 (CPU, GPU, RAM; 0 for the rest)
+	rarity: Rarity,
+	unlockLevel: number, -- computed from tier and category (Config.Catalog)
+	iconKey: string, -- placeholder icon key until the art pass (docs/ASSETS.md)
+	modelName: string, -- ReplicatedStorage.Assets.Parts.<modelName> (M3+)
+
+	socket: string?, -- CPU, Motherboard
+	includesCooler: boolean?, -- CPU ships with a stock cooler
+	coolerSockets: { string }?, -- Cooler: sockets it fits
+	ramType: RamType?, -- Motherboard, RAM
+	ramSlots: number?, -- Motherboard
+	sataPorts: number?, -- Motherboard
+	formFactor: FormFactor?, -- Motherboard: its size. Case: the largest board it takes.
+	lengthMm: number?, -- GPU length
+	maxGpuLengthMm: number?, -- Case
+	outputWatts: number?, -- PSU
+	capacityGb: number?, -- RAM, Storage
+}
+
+-- A physical part the player owns (GDD 6.6). trueCondition and faults are
+-- server-only secrets until the part is revealed (opened/tested).
 export type PartInstance = {
 	uid: string,
 	partId: string,
 	condition: Condition, -- what the listing said
-	trueCondition: Condition, -- hidden until tested
-	faults: { string },
-	cleanliness: number,
+	trueCondition: Condition, -- hidden until revealed
+	revealed: boolean, -- true once opened/tested: the player now sees trueCondition
+	faults: { Fault },
+	cleanliness: number, -- 0..100 (Stage 2 refurb)
 	pasteFresh: boolean,
 	cableManaged: boolean,
 	sourceListingId: string?,
+	acquiredAt: number, -- os.time()
+}
+
+-- What the client may see of a PartInstance. Never includes hidden faults or
+-- the true condition of an unrevealed part.
+export type PartView = {
+	uid: string,
+	partId: string,
+	condition: Condition,
+	revealed: boolean,
 }
 
 export type Build = {

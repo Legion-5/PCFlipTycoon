@@ -1,5 +1,36 @@
 # Changelog
 
+## 2026-12-20 · M2 part catalog and inventory
+**Shared** (`src/shared`)
+- `PartCatalog`: 67 parts (14 CPUs, 11 boards, 9 RAM, 8 GPUs, 7 storage, 7 PSUs, 6 cases, 5 coolers), tiers 1–4, all fictional (GPU names are now Zephra Breeze/Gale/Tempest/Cyclone and Brightline Glow/Flare/Blaze/Nova). `get`, `all`, `byCategory`, `isUnlocked`, `displayName`.
+- `Valuation` (pure): condition multipliers, `partValue`, `pcValue` (build bonus, case premium, noise, hidden-fault penalty), `benchmarkScore` (0–1000).
+- `Compatibility` (pure): `canInstall`, `canRemove`, `canClosePanel`, `requiredWatts`, with a plain-English reason for every refusal.
+- `Types`: part types and the client-safe `PartView`. New Config modules: `Catalog`, `Valuation`, `Build`, `Inventory`.
+- `Net`: `GetInventory` (rate-limited) and `InventoryDelta`.
+
+**Server**
+- `InventoryService`: add / remove / get / list / reveal parts, inventory cap, saves on change, drops saved parts missing from the catalog. The true condition and faults never leave the server.
+- `DebugHook`: `grantPart`, `removePart`, `revealPart`, `inventory`; `readStored` now reports the saved part count.
+- `Tests/`: a unit-test runner and 53 tests (PartCatalog, Valuation, Compatibility).
+
+**Client**
+- `InventoryController`: loads the inventory after the save loads, applies deltas, validates incoming data. No inventory UI yet (that comes with the PC apps and shelves).
+
+**Self-test (Studio MCP, real DataStores)**
+- Unit tests: 53 run, 53 passed.
+- `luau-lsp analyze` strict: 0 errors.
+- Granted 3 parts (one listed Good but really Poor, with a fault). Client payload only had `uid, partId, condition, revealed`; the bad RAM showed "Good". Unknown part ids are refused.
+- Reveal sent a delta showing the true condition; remove sent a removal delta; removing twice returns false.
+- Stopped and replayed: inventory came back with the removed part gone, the reveal kept, and the hidden fault still on the server. Save showed 2 parts.
+- `GetInventory` spam: 3 answered, the rest rejected.
+- Test parts removed afterwards; your save is back to 0 parts and $150. Console clean apart from one deliberate debug warning.
+
+**How to playtest M2** (there's no inventory screen yet, so this uses the Server command bar during Play)
+1. Play. In the Server command bar: `print(require(game.ServerScriptService.Server.Tests.RunUnitTest)())` → the Output should end with `[SUMMARY] 53 run, 53 passed, 0 failed`.
+2. `local p = game.Players:GetPlayers()[1]; print(game.ServerScriptService.Server.DebugHook:Invoke("grantPart", p.UserId, "cpu_quorin_duet_d210", "Good"))` prints a part id.
+3. Stop, Play again, then `print(#game.ServerScriptService.Server.DebugHook:Invoke("inventory", game.Players:GetPlayers()[1].UserId))` → 1 (the part survived the rejoin).
+4. To clean up: `local h = game.ServerScriptService.Server.DebugHook; local id = game.Players:GetPlayers()[1].UserId; for _, r in h:Invoke("inventory", id) do h:Invoke("removePart", id, r.uid) end`.
+
 ## 2026-12-20 · Sprint, strict type check, cleanup
 - **Sprint** (GDD §13.1): hold Left Shift; gamepad click left stick (toggle, ends when you stand still); mobile SPRINT toggle button above the jump button. Walk 16 / sprint 26 in `Config.Movement`, tweened speed, FOV 70 → 78. Unlimited, no stamina.
 - New `Gameplay` InputContext (`SprintHold`, `SprintToggle`); `InputController.bindUiButton` for touch bindings.

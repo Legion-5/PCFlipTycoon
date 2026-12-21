@@ -12,6 +12,10 @@ local Config = {
 	Progression = require(script.Progression),
 	Audio = require(script.Audio),
 	Movement = require(script.Movement),
+	Catalog = require(script.Catalog),
+	Valuation = require(script.Valuation),
+	Build = require(script.Build),
+	Inventory = require(script.Inventory),
 }
 
 return Config

@@ -14,6 +14,7 @@ local WalletService = require(Services.WalletService)
 local PlayerStateService = require(Services.PlayerStateService)
 local SettingsService = require(Services.SettingsService)
 local PlotService = require(Services.PlotService)
+local InventoryService = require(Services.InventoryService)
 local DebugService = require(Services.DebugService)
 
 type Service = { init: (() -> ())?, start: (() -> ())? }
@@ -25,6 +26,7 @@ local ORDER: { Service } = {
 	PlayerStateService :: any,
 	SettingsService :: any,
 	PlotService :: any,
+	InventoryService :: any,
 	DebugService :: any,
 }
 

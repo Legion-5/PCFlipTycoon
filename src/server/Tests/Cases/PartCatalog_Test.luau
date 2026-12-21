@@ -1,0 +1,262 @@
+--!strict
+-- Tests for Shared.PartCatalog: data integrity (GDD 6.1–6.3), unlock levels
+-- (GDD 5.9), fictional names (CLAUDE.md), and that every part can actually be
+-- used in some valid build.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local PartCatalog = require(ReplicatedStorage.Shared.PartCatalog)
+local Compatibility = require(ReplicatedStorage.Shared.Compatibility)
+local RunUnitTest = require(script.Parent.Parent.RunUnitTest)
+
+type PartDef = typeof(PartCatalog.all()[1])
+
+return function(t: RunUnitTest.Context)
+	local expect = t.expect
+	local all = PartCatalog.all()
+
+	local function byCat(category: string): { PartDef }
+		return PartCatalog.byCategory(category :: any)
+	end
+
+	-- Ids are unique and look-ups return the same entry.
+	t.test("ids are unique and get() finds each part", function()
+		local seen: { [string]: boolean } = {}
+		for _, def in all do
+			expect.falsy(seen[def.id])
+			seen[def.id] = true
+			expect.equal(PartCatalog.get(def.id), def)
+		end
+	end)
+
+	-- Unknown ids return nil rather than erroring.
+	t.test("get() returns nil for an unknown id", function()
+		expect.equal(PartCatalog.get("not_a_part"), nil)
+	end)
+
+	-- Roughly 60 parts across all 8 categories (PLAN M2).
+	t.test("the catalog has about 60 parts in 8 categories", function()
+		expect.truthy(#all >= 55)
+		expect.equal(#PartCatalog.Categories, 8)
+		local total = 0
+		for _, category in PartCatalog.Categories do
+			expect.truthy(#byCat(category) > 0)
+			total += #byCat(category)
+		end
+		expect.equal(total, #all)
+	end)
+
+	-- Every category spans tiers 1 to 4 (Stage 3 suppliers sell tier 4).
+	t.test("every category has parts in tiers 1 to 4", function()
+		for _, category in PartCatalog.Categories do
+			local tiers: { [number]: boolean } = {}
+			for _, def in byCat(category) do
+				expect.truthy(def.tier >= 1 and def.tier <= 4)
+				tiers[def.tier] = true
+			end
+			for tier = 1, 4 do
+				if not tiers[tier] then
+					error(`{category} has no tier {tier} part`)
+				end
+			end
+		end
+	end)
+
+	-- Common fields are valid on every part.
+	t.test("common fields are valid", function()
+		local rarities = { Common = true, Uncommon = true, Rare = true, Epic = true }
+		for _, def in all do
+			expect.truthy(def.baseValue > 0 and def.baseValue == math.floor(def.baseValue))
+			expect.truthy(def.wattage >= 0)
+			expect.truthy(def.perf >= 0 and def.perf <= 100)
+			expect.truthy(rarities[def.rarity])
+			expect.truthy(#def.name > 0)
+			expect.truthy(def.unlockLevel >= 1)
+		end
+	end)
+
+	-- Each part's brand is one of the fictional brands for its category (GDD 6.2).
+	t.test("brands come from the fictional brand list", function()
+		for _, def in all do
+			local allowed = PartCatalog.Brands[def.category]
+			if not table.find(allowed, def.brand) then
+				error(`{def.id}: brand {def.brand} not allowed for {def.category}`)
+			end
+		end
+	end)
+
+	-- CLAUDE.md: no real hardware brands or product lines anywhere in names.
+	t.test("no real brand or product names", function()
+		local banned = {
+			"intel", "amd", "nvidia", "geforce", "radeon", "ryzen", "pentium", "celeron", "athlon", "phenom",
+			"xeon", "corsair", "kingston", "seagate", "western digital", "samsung", "asus", "msi", "gigabyte",
+			"evga", "cooler master", "noctua", "nzxt", "crucial", "hynix", "sapphire", "zotac", "antec", "thermaltake",
+			"gtx", "rtx", "core i", "hd 5", "hd 7", "r9 ",
+		}
+		for _, def in all do
+			local text = string.lower(def.brand .. " " .. def.name)
+			for _, word in banned do
+				if string.find(text, word, 1, true) then
+					error(`{def.id} contains "{word}"`)
+				end
+			end
+		end
+	end)
+
+	-- Category-specific fields are present and sensible.
+	t.test("category fields are set", function()
+		for _, def in all do
+			local c = def.category
+			if c == "CPU" then
+				expect.truthy(table.find(PartCatalog.Sockets, def.socket or ""))
+				expect.truthy(def.perf > 0 and def.wattage > 0)
+				expect.truthy(def.includesCooler ~= nil)
+			elseif c == "Motherboard" then
+				expect.truthy(table.find(PartCatalog.Sockets, def.socket or ""))
+				expect.truthy(def.ramType ~= nil and (def.ramSlots or 0) >= 1 and (def.sataPorts or 0) >= 1)
+				expect.truthy(def.formFactor ~= nil)
+			elseif c == "RAM" then
+				expect.truthy(def.ramType ~= nil and def.perf > 0 and (def.capacityGb or 0) > 0)
+			elseif c == "GPU" then
+				expect.truthy((def.lengthMm or 0) > 0 and def.perf > 0)
+			elseif c == "Storage" then
+				expect.truthy((def.capacityGb or 0) > 0)
+			elseif c == "PSU" then
+				expect.truthy((def.outputWatts or 0) > 0)
+				expect.equal(def.wattage, 0)
+			elseif c == "Case" then
+				expect.truthy(def.formFactor ~= nil and (def.maxGpuLengthMm or 0) > 0)
+			elseif c == "Cooler" then
+				local sockets = def.coolerSockets or {}
+				expect.truthy(#sockets > 0)
+				for _, socket in sockets do
+					expect.truthy(table.find(PartCatalog.Sockets, socket))
+				end
+			end
+		end
+	end)
+
+	-- GDD 6.2: AX1 is Quorin/Ostrava with DDR2 or DDR3; BR2 is Halvex/Brackline
+	-- with DDR3 or DDR4; CR3 (tier 4) uses DDR4.
+	t.test("sockets follow the brand and RAM rules", function()
+		local ramBySocket = { ["SKT-AX1"] = { DDR2 = true, DDR3 = true }, ["SKT-BR2"] = { DDR3 = true, DDR4 = true }, ["SKT-CR3"] = { DDR4 = true } }
+		for _, def in byCat("Motherboard") do
+			expect.truthy(ramBySocket[def.socket :: string][def.ramType :: string])
+			if def.socket == "SKT-AX1" then
+				expect.equal(def.brand, "Ostrava")
+			elseif def.socket == "SKT-BR2" then
+				expect.equal(def.brand, "Brackline")
+			end
+		end
+		for _, def in byCat("CPU") do
+			if def.socket == "SKT-AX1" then
+				expect.equal(def.brand, "Quorin")
+			elseif def.socket == "SKT-BR2" then
+				expect.equal(def.brand, "Halvex")
+			elseif def.socket == "SKT-CR3" then
+				expect.equal(def.tier, 4)
+			end
+		end
+	end)
+
+	-- GDD 5.9: L1 basics; coolers and cases at L2; GPUs at L3; tier 3 at L6; tier 4 at L9.
+	t.test("unlock levels follow the progression table", function()
+		local function level(id: string): number
+			return (PartCatalog.get(id) :: PartDef).unlockLevel
+		end
+		expect.equal(level("cpu_quorin_duet_d210"), 1)
+		expect.equal(level("mb_ostrava_harbor2"), 1)
+		expect.equal(level("ram_dynamo_2g_ddr2"), 1)
+		expect.equal(level("sto_stackr_hdd_80"), 1)
+		expect.equal(level("psu_voltic_300"), 1)
+		expect.equal(level("case_towerworks_beige"), 2)
+		expect.equal(level("cool_frostline_breeze90"), 2)
+		expect.equal(level("gpu_zephra_breeze220"), 3)
+		expect.equal(level("gpu_zephra_gale540"), 3)
+		expect.equal(level("cpu_quorin_corestack_c5"), 6)
+		expect.equal(level("cpu_quorin_corestack_c9"), 9)
+		expect.truthy(PartCatalog.isUnlocked(PartCatalog.get("cpu_quorin_duet_d210") :: PartDef, 1))
+		expect.falsy(PartCatalog.isUnlocked(PartCatalog.get("gpu_zephra_breeze220") :: PartDef, 2))
+	end)
+
+	-- Every CPU has a board with its socket, and RAM that board takes.
+	t.test("every CPU has a usable board and RAM", function()
+		for _, cpu in byCat("CPU") do
+			local found = false
+			for _, board in byCat("Motherboard") do
+				if board.socket == cpu.socket then
+					for _, stick in byCat("RAM") do
+						if stick.ramType == board.ramType then
+							found = true
+						end
+					end
+				end
+			end
+			if not found then
+				error(`{cpu.id} has no matching board + RAM`)
+			end
+		end
+	end)
+
+	-- A CPU without a stock cooler has at least one cooler that fits it.
+	t.test("every CPU without a stock cooler has a cooler", function()
+		for _, cpu in byCat("CPU") do
+			if not cpu.includesCooler then
+				local found = false
+				for _, cooler in byCat("Cooler") do
+					if table.find(cooler.coolerSockets or {}, cpu.socket or "") then
+						found = true
+					end
+				end
+				if not found then
+					error(`{cpu.id} ({cpu.socket}) has no cooler`)
+				end
+			end
+		end
+	end)
+
+	-- Every board fits some case, and every GPU fits some case.
+	t.test("every board and GPU fits some case", function()
+		for _, board in byCat("Motherboard") do
+			local ok = false
+			for _, case in byCat("Case") do
+				local view = Compatibility.emptyBuild()
+				view.case = case
+				if Compatibility.canInstall(view, board) then
+					ok = true
+				end
+			end
+			if not ok then
+				error(`{board.id} fits no case`)
+			end
+		end
+		for _, gpu in byCat("GPU") do
+			local ok = false
+			for _, case in byCat("Case") do
+				if (gpu.lengthMm or 0) <= (case.maxGpuLengthMm or 0) then
+					ok = true
+				end
+			end
+			if not ok then
+				error(`{gpu.id} fits no case`)
+			end
+		end
+	end)
+
+	-- The most power-hungry plausible build can still be powered by some PSU.
+	t.test("the biggest PSU powers the hungriest build", function()
+		local function maxOf(category: string, field: string): number
+			local best = 0
+			for _, def in byCat(category) do
+				best = math.max(best, (def :: any)[field] or 0)
+			end
+			return best
+		end
+		local draw = maxOf("Motherboard", "wattage") + maxOf("CPU", "wattage") + maxOf("Cooler", "wattage")
+			+ maxOf("GPU", "wattage") + 4 * maxOf("RAM", "wattage") + 6 * maxOf("Storage", "wattage")
+		local view = Compatibility.emptyBuild()
+		local fake = { category = "Motherboard", wattage = draw } :: any
+		view.motherboard = fake
+		local needed = Compatibility.requiredWatts(view)
+		expect.truthy(maxOf("PSU", "outputWatts") >= needed)
+	end)
+end

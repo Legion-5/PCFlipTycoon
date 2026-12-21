@@ -1,0 +1,242 @@
+--!strict
+-- Every part in Stages 1–3 (GDD 6.1–6.3). All brands and model names are fictional.
+--
+-- Sockets: SKT-AX1 (Quorin CPUs, Ostrava boards; DDR2 and DDR3)
+--          SKT-BR2 (Halvex CPUs, Brackline boards; DDR3 and DDR4)
+--          SKT-CR3 (tier 4, both brands; DDR4)
+-- baseValue is the price in dollars at Good condition. unlockLevel is filled in
+-- from Config.Catalog, so moving a tier's unlock is a Config change.
+-- Add a part by adding a row; the rules (Compatibility) and prices (Valuation)
+-- read these fields only.
+
+local Config = require(script.Parent.Config)
+local Types = require(script.Parent.Types)
+
+type PartDef = Types.PartDef
+type Category = Types.Category
+
+local PartCatalog = {}
+
+PartCatalog.Categories = table.freeze({ "Case", "Motherboard", "CPU", "Cooler", "RAM", "GPU", "Storage", "PSU" } :: { Category })
+
+PartCatalog.Brands = table.freeze({
+	CPU = { "Quorin", "Halvex" },
+	Motherboard = { "Ostrava", "Brackline" },
+	RAM = { "Dynamo", "Kettra" },
+	GPU = { "Zephra", "Brightline" },
+	Storage = { "Stackr" },
+	PSU = { "Voltic" },
+	Case = { "Tower Works", "Frostline" },
+	Cooler = { "Tower Works", "Frostline" },
+} :: { [string]: { string } })
+
+PartCatalog.Sockets = table.freeze({ "SKT-AX1", "SKT-BR2", "SKT-CR3" })
+
+-- Row helpers: each sets the common fields; finalize() fills in the rest.
+type Row = { [string]: any }
+
+local rows: { Row } = {}
+
+local function add(row: Row)
+	table.insert(rows, row)
+end
+
+local function cpu(id: string, brand: string, name: string, tier: number, value: number, watts: number, perf: number, socket: string, includesCooler: boolean, rarity: Types.Rarity)
+	add({ id = id, category = "CPU", brand = brand, name = name, tier = tier, baseValue = value, wattage = watts, perf = perf, rarity = rarity, socket = socket, includesCooler = includesCooler })
+end
+
+local function board(id: string, brand: string, name: string, tier: number, value: number, watts: number, socket: string, ramType: Types.RamType, ramSlots: number, sataPorts: number, formFactor: Types.FormFactor, rarity: Types.Rarity)
+	add({ id = id, category = "Motherboard", brand = brand, name = name, tier = tier, baseValue = value, wattage = watts, perf = 0, rarity = rarity, socket = socket, ramType = ramType, ramSlots = ramSlots, sataPorts = sataPorts, formFactor = formFactor })
+end
+
+local function ram(id: string, brand: string, tier: number, value: number, watts: number, perf: number, ramType: Types.RamType, gb: number, rarity: Types.Rarity)
+	add({ id = id, category = "RAM", brand = brand, name = `{gb} GB {ramType}`, tier = tier, baseValue = value, wattage = watts, perf = perf, rarity = rarity, ramType = ramType, capacityGb = gb })
+end
+
+local function gpu(id: string, brand: string, name: string, tier: number, value: number, watts: number, perf: number, lengthMm: number, rarity: Types.Rarity)
+	add({ id = id, category = "GPU", brand = brand, name = name, tier = tier, baseValue = value, wattage = watts, perf = perf, rarity = rarity, lengthMm = lengthMm })
+end
+
+local function storage(id: string, name: string, tier: number, value: number, watts: number, gb: number, rarity: Types.Rarity)
+	add({ id = id, category = "Storage", brand = "Stackr", name = name, tier = tier, baseValue = value, wattage = watts, perf = 0, rarity = rarity, capacityGb = gb })
+end
+
+local function psu(id: string, name: string, tier: number, value: number, output: number, rarity: Types.Rarity)
+	add({ id = id, category = "PSU", brand = "Voltic", name = name, tier = tier, baseValue = value, wattage = 0, perf = 0, rarity = rarity, outputWatts = output })
+end
+
+local function case(id: string, brand: string, name: string, tier: number, value: number, formFactor: Types.FormFactor, maxGpu: number, rarity: Types.Rarity)
+	add({ id = id, category = "Case", brand = brand, name = name, tier = tier, baseValue = value, wattage = 0, perf = 0, rarity = rarity, formFactor = formFactor, maxGpuLengthMm = maxGpu })
+end
+
+local function cooler(id: string, brand: string, name: string, tier: number, value: number, watts: number, sockets: { string }, rarity: Types.Rarity)
+	add({ id = id, category = "Cooler", brand = brand, name = name, tier = tier, baseValue = value, wattage = watts, perf = 0, rarity = rarity, coolerSockets = sockets })
+end
+
+-- CPUs ----------------------------------------------------------------------------
+--  id                              brand     name            T  $    W    perf socket     stock  rarity
+cpu("cpu_quorin_duet_d210", "Quorin", "Duet D2-210", 1, 14, 65, 18, "SKT-AX1", true, "Common")
+cpu("cpu_quorin_duet_d240", "Quorin", "Duet D2-240", 1, 18, 65, 22, "SKT-AX1", true, "Common")
+cpu("cpu_halvex_bi_b120", "Halvex", "Bi B-120", 1, 15, 65, 19, "SKT-BR2", true, "Common")
+cpu("cpu_halvex_bi_b150", "Halvex", "Bi B-150", 1, 19, 73, 23, "SKT-BR2", true, "Common")
+cpu("cpu_quorin_quadline_q6", "Quorin", "Quadline Q6", 2, 38, 95, 40, "SKT-AX1", true, "Common")
+cpu("cpu_quorin_quadline_q9", "Quorin", "Quadline Q9", 2, 48, 95, 46, "SKT-AX1", true, "Uncommon")
+cpu("cpu_halvex_tri_t300", "Halvex", "Tri T-300", 2, 40, 95, 42, "SKT-BR2", true, "Uncommon")
+cpu("cpu_halvex_quad_x450", "Halvex", "Quad X-450", 2, 50, 95, 48, "SKT-BR2", true, "Uncommon")
+cpu("cpu_quorin_corestack_c5", "Quorin", "Corestack C5", 3, 85, 84, 64, "SKT-AX1", false, "Rare")
+cpu("cpu_quorin_corestack_c7", "Quorin", "Corestack C7", 3, 120, 84, 74, "SKT-AX1", false, "Rare")
+cpu("cpu_halvex_hexa_h600", "Halvex", "Hexa H-600", 3, 95, 125, 68, "SKT-BR2", false, "Rare")
+cpu("cpu_halvex_octa_o800", "Halvex", "Octa O-800", 3, 135, 125, 76, "SKT-BR2", false, "Rare")
+cpu("cpu_quorin_corestack_c9", "Quorin", "Corestack C9", 4, 210, 95, 90, "SKT-CR3", false, "Epic")
+cpu("cpu_halvex_octa_o900x", "Halvex", "Octa O-900X", 4, 230, 105, 94, "SKT-CR3", false, "Epic")
+
+-- Motherboards -------------------------------------------------------------------
+--    id                         brand        name          T  $    W   socket     RAM     slots sata form    rarity
+board("mb_ostrava_harbor2", "Ostrava", "Harbor 2", 1, 22, 15, "SKT-AX1", "DDR2", 2, 2, "mATX", "Common")
+board("mb_ostrava_harbor4", "Ostrava", "Harbor 4", 1, 28, 18, "SKT-AX1", "DDR2", 4, 4, "ATX", "Common")
+board("mb_brackline_base_m1", "Brackline", "Base M1", 1, 24, 15, "SKT-BR2", "DDR3", 2, 2, "mATX", "Common")
+board("mb_ostrava_ridge4", "Ostrava", "Ridge 4", 2, 40, 20, "SKT-AX1", "DDR3", 4, 4, "ATX", "Uncommon")
+board("mb_brackline_base_m2", "Brackline", "Base M2", 2, 42, 20, "SKT-BR2", "DDR3", 4, 4, "ATX", "Uncommon")
+board("mb_brackline_nano_n1", "Brackline", "Nano N1", 2, 45, 12, "SKT-BR2", "DDR3", 2, 2, "ITX", "Uncommon")
+board("mb_ostrava_ridge_pro", "Ostrava", "Ridge Pro", 3, 70, 25, "SKT-AX1", "DDR3", 4, 6, "ATX", "Rare")
+board("mb_brackline_forge_f4", "Brackline", "Forge F4", 3, 75, 25, "SKT-BR2", "DDR4", 4, 6, "ATX", "Rare")
+board("mb_brackline_nano_n3", "Brackline", "Nano N3", 3, 72, 15, "SKT-BR2", "DDR4", 2, 3, "ITX", "Rare")
+board("mb_ostrava_summit", "Ostrava", "Summit", 4, 130, 28, "SKT-CR3", "DDR4", 4, 6, "ATX", "Epic")
+board("mb_brackline_forge_f6", "Brackline", "Forge F6", 4, 120, 25, "SKT-CR3", "DDR4", 4, 6, "mATX", "Epic")
+
+-- RAM (per stick) ------------------------------------------------------------------
+--  id                      brand     T  $   W  perf type    GB  rarity
+ram("ram_dynamo_1g_ddr2", "Dynamo", 1, 5, 3, 6, "DDR2", 1, "Common")
+ram("ram_dynamo_2g_ddr2", "Dynamo", 1, 9, 4, 10, "DDR2", 2, "Common")
+ram("ram_kettra_2g_ddr3", "Kettra", 1, 10, 3, 12, "DDR3", 2, "Common")
+ram("ram_dynamo_4g_ddr3", "Dynamo", 2, 17, 4, 19, "DDR3", 4, "Common")
+ram("ram_kettra_4g_ddr3", "Kettra", 2, 18, 4, 20, "DDR3", 4, "Uncommon")
+ram("ram_kettra_8g_ddr3", "Kettra", 3, 32, 5, 30, "DDR3", 8, "Uncommon")
+ram("ram_dynamo_8g_ddr4", "Dynamo", 3, 38, 4, 34, "DDR4", 8, "Uncommon")
+ram("ram_kettra_16g_ddr4", "Kettra", 3, 65, 5, 45, "DDR4", 16, "Rare")
+ram("ram_dynamo_16g_ddr4_velocity", "Dynamo", 4, 80, 5, 50, "DDR4", 16, "Epic")
+
+-- Graphics cards -------------------------------------------------------------------
+--  id                         brand         name           T  $    W    perf mm   rarity
+gpu("gpu_zephra_breeze220", "Zephra", "Breeze 220", 1, 26, 49, 22, 170, "Common")
+gpu("gpu_brightline_glow12", "Brightline", "Glow 12", 1, 22, 19, 16, 168, "Common")
+gpu("gpu_zephra_gale540", "Zephra", "Gale 540", 2, 55, 110, 38, 210, "Uncommon")
+gpu("gpu_brightline_flare34", "Brightline", "Flare 34", 2, 60, 80, 40, 212, "Uncommon")
+gpu("gpu_zephra_tempest760", "Zephra", "Tempest 760", 3, 140, 145, 66, 267, "Rare")
+gpu("gpu_brightline_blaze56", "Brightline", "Blaze 56", 3, 150, 275, 70, 275, "Rare")
+gpu("gpu_zephra_cyclone_x", "Zephra", "Cyclone X", 4, 260, 250, 92, 290, "Epic")
+gpu("gpu_brightline_nova78", "Brightline", "Nova 78", 4, 240, 230, 88, 280, "Epic")
+
+-- Storage --------------------------------------------------------------------------
+--      id                      name                    T  $   W  GB    rarity
+storage("sto_stackr_hdd_80", "Spinner 80 GB HDD", 1, 6, 7, 80, "Common")
+storage("sto_stackr_hdd_250", "Spinner 250 GB HDD", 1, 10, 7, 250, "Common")
+storage("sto_stackr_hdd_500", "Spinner 500 GB HDD", 2, 14, 7, 500, "Common")
+storage("sto_stackr_ssd_120", "Swift 120 GB SSD", 2, 22, 3, 120, "Uncommon")
+storage("sto_stackr_hdd_2t", "Spinner 2 TB HDD", 3, 35, 8, 2000, "Uncommon")
+storage("sto_stackr_ssd_250", "Swift 250 GB SSD", 3, 35, 3, 250, "Rare")
+storage("sto_stackr_ssd_1t", "Swift 1 TB SSD", 4, 90, 4, 1000, "Epic")
+
+-- Power supplies -------------------------------------------------------------------
+--  id                  name            T  $   out  rarity
+psu("psu_voltic_300", "Basic 300 W", 1, 12, 300, "Common")
+psu("psu_voltic_350", "Basic 350 W", 1, 15, 350, "Common")
+psu("psu_voltic_450", "Steady 450 W", 2, 24, 450, "Common")
+psu("psu_voltic_550", "Steady 550 W", 2, 32, 550, "Uncommon")
+psu("psu_voltic_650", "Prime 650 W", 3, 50, 650, "Rare")
+psu("psu_voltic_750", "Prime 750 W", 3, 62, 750, "Rare")
+psu("psu_voltic_850", "Apex 850 W", 4, 85, 850, "Epic")
+
+-- Cases ----------------------------------------------------------------------------
+--   id                          brand          name          T  $   takes   GPU mm rarity
+case("case_towerworks_beige", "Tower Works", "Beige Box", 1, 8, "mATX", 200, "Common")
+case("case_towerworks_midi", "Tower Works", "Midi Tower", 1, 12, "ATX", 240, "Common")
+case("case_towerworks_cube", "Tower Works", "Cube Mini", 2, 18, "ITX", 220, "Uncommon")
+case("case_frostline_flow", "Frostline", "Flow M", 2, 20, "mATX", 260, "Uncommon")
+case("case_frostline_glasshouse", "Frostline", "Glasshouse", 3, 45, "ATX", 310, "Rare")
+case("case_frostline_titan", "Frostline", "Titan", 4, 80, "ATX", 360, "Epic")
+
+-- Coolers --------------------------------------------------------------------------
+--     id                          brand          name           T  $   W  sockets                              rarity
+cooler("cool_towerworks_stock_ax", "Tower Works", "Stock Fan AX", 1, 4, 2, { "SKT-AX1" }, "Common")
+cooler("cool_frostline_breeze90", "Frostline", "Breeze 90", 1, 8, 3, { "SKT-AX1", "SKT-BR2" }, "Common")
+cooler("cool_frostline_tower120", "Frostline", "Tower 120", 2, 20, 3, { "SKT-AX1", "SKT-BR2" }, "Uncommon")
+cooler("cool_frostline_tower140", "Frostline", "Tower 140", 3, 35, 4, { "SKT-AX1", "SKT-BR2", "SKT-CR3" }, "Rare")
+cooler("cool_frostline_glacier240", "Frostline", "Glacier 240", 4, 70, 6, { "SKT-BR2", "SKT-CR3" }, "Epic")
+
+-- Finalize -------------------------------------------------------------------------
+
+local function unlockLevelFor(category: string, tier: number): number
+	local byTier = Config.Catalog.UnlockLevelByTier[tier] or math.huge
+	local categoryMin = Config.Catalog.CategoryMinLevel[category] or 1
+	return math.max(byTier, categoryMin)
+end
+
+local byId: { [string]: PartDef } = {}
+local all: { PartDef } = {}
+local byCategory: { [string]: { PartDef } } = {}
+
+for _, row in rows do
+	assert(byId[row.id] == nil, `[PartCatalog] duplicate id {row.id}`)
+	row.unlockLevel = unlockLevelFor(row.category, row.tier)
+	row.iconKey = "Part_" .. row.category
+	row.modelName = row.category .. "_T" .. row.tier
+	if row.coolerSockets then
+		table.freeze(row.coolerSockets)
+	end
+	local def = table.freeze(row) :: any
+	byId[def.id] = def
+	table.insert(all, def)
+end
+
+local categoryOrder: { [string]: number } = {}
+for i, category in PartCatalog.Categories do
+	categoryOrder[category] = i
+	byCategory[category] = {}
+end
+
+table.sort(all, function(a: PartDef, b: PartDef): boolean
+	if a.category ~= b.category then
+		return categoryOrder[a.category] < categoryOrder[b.category]
+	end
+	if a.tier ~= b.tier then
+		return a.tier < b.tier
+	end
+	if a.baseValue ~= b.baseValue then
+		return a.baseValue < b.baseValue
+	end
+	return a.id < b.id
+end)
+for _, def in all do
+	table.insert(byCategory[def.category], def)
+end
+for _, list in byCategory do
+	table.freeze(list)
+end
+table.freeze(all)
+
+-- The part with this id, or nil.
+function PartCatalog.get(id: string): PartDef?
+	return byId[id]
+end
+
+-- Every part, sorted by category (build order), tier, then price. Read-only.
+function PartCatalog.all(): { PartDef }
+	return all
+end
+
+-- Every part in a category, sorted by tier then price. Read-only.
+function PartCatalog.byCategory(category: Category): { PartDef }
+	return byCategory[category] or {}
+end
+
+function PartCatalog.isUnlocked(def: PartDef, level: number): boolean
+	return level >= def.unlockLevel
+end
+
+-- "Quorin Duet D2-210"
+function PartCatalog.displayName(def: PartDef): string
+	return def.brand .. " " .. def.name
+end
+
+return PartCatalog

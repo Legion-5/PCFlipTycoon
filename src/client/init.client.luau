@@ -25,6 +25,7 @@ local ToastController = require(Controllers.ToastController)
 local HudController = require(Controllers.HudController)
 local SettingsController = require(Controllers.SettingsController)
 local MovementController = require(Controllers.MovementController)
+local InventoryController = require(Controllers.InventoryController)
 
 UIController.init()
 SoundController.init()
@@ -38,6 +39,7 @@ ToastController.init()
 HudController.init()
 SettingsController.init()
 MovementController.init()
+InventoryController.init()
 HudController.setSettingsHandler(SettingsController.toggle)
 MovementController.start()
 
@@ -49,6 +51,9 @@ ClientState.SettingsChanged:Connect(applySettings)
 
 local loaded = ClientState.load(Config.UI.LoadingMaxSeconds)
 applySettings(ClientState.settings)
+if loaded then
+	InventoryController.load()
+end
 
 HudController.start()
 SoundController.playMusic(Config.Audio.MusicKey)

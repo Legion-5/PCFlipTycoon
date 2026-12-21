@@ -6,11 +6,15 @@
 --   game.ServerScriptService.Server.DebugHook:Invoke("addCash", userId, 100)
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+
+local PartCatalog = require(ReplicatedStorage.Shared.PartCatalog)
 
 local DataService = require(script.Parent.DataService)
 local WalletService = require(script.Parent.WalletService)
 local PlotService = require(script.Parent.PlotService)
+local InventoryService = require(script.Parent.InventoryService)
 local NetServer = require(script.Parent.Parent.Util.NetServer)
 
 local DebugService = {}
@@ -45,7 +49,38 @@ local commands: { [string]: Command } = {
 		if not stored then
 			return nil
 		end
-		return { cash = stored.cash, schema = stored.schema, settings = table.clone(stored.settings), lastSeen = stored.lastSeen }
+		local storedParts = 0
+		for _ in stored.inventory or {} do
+			storedParts += 1
+		end
+		return { cash = stored.cash, schema = stored.schema, settings = table.clone(stored.settings), lastSeen = stored.lastSeen, parts = storedParts }
+	end,
+	-- grantPart(partId, condition?, trueCondition?, faults?) -> uid?
+	grantPart = function(player: Player, partId: string, condition: any?, trueCondition: any?, faults: any?): string?
+		if not PartCatalog.get(partId) then
+			warn(`[Debug] grantPart: unknown part {partId}`)
+			return nil
+		end
+		local part = InventoryService.add(player, partId, condition or "Good", {
+			trueCondition = trueCondition,
+			faults = faults,
+			sourceListingId = "debug",
+		})
+		return part and part.uid
+	end,
+	removePart = function(player: Player, uid: string): boolean
+		return InventoryService.remove(player, uid) ~= nil
+	end,
+	revealPart = function(player: Player, uid: string): any
+		return InventoryService.reveal(player, uid)
+	end,
+	-- Full server-side records (including hidden fields), for tests.
+	inventory = function(player: Player): { any }
+		local out = {}
+		for _, part in InventoryService.list(player) do
+			table.insert(out, table.clone(part))
+		end
+		return out
 	end,
 }
 

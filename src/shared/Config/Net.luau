@@ -8,6 +8,7 @@ local RateLimits: { [string]: Limit } = {
 	Default = { Capacity = 10, RefillPerSecond = 4 },
 	UpdateSettings = { Capacity = 4, RefillPerSecond = 1 },
 	GetInitialData = { Capacity = 3, RefillPerSecond = 0.2 },
+	GetInventory = { Capacity = 3, RefillPerSecond = 0.2 },
 }
 
 return table.freeze({

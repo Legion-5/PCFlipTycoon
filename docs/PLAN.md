@@ -31,15 +31,16 @@ The design is in `docs/GDD.md`. Milestones follow the order in CLAUDE.md. After 
 ## M1.5 · Sprint (owner request before M2) — ✅ built and self-tested
 `Config.Movement`, `Gameplay` input context (`SprintHold` LeftShift, `SprintToggle` ButtonL3 + touch button), `MovementController` (speed/FOV tweens, `blockSprint`, server `SprintBlocked` attribute), mobile SPRINT button above the jump button, Shift Lock disabled in StarterPlayer. Strict `luau-lsp` check now runs clean on `src/` (Vendor excluded).
 
-## M2 · Part catalog and inventory — ⬜
-1. `PartCatalog` with all Stage 1–3 parts (≈ 60 parts, 8 categories, tiers 1–4, fictional brands per GDD §6.2).
-2. `Types` for PartDef, PartInstance, Build, Listing, Order, Offer, Profile.
-3. `Valuation` (pure): market value, condition multipliers, benchmark score.
-4. `Compatibility` (pure): every rule in GDD §5.4 with reason text.
-5. `InventoryService`: add/remove part instances (cash goes through M1's `WalletService`).
-6. Unit tests for `Valuation` and `Compatibility` (run through Studio MCP).
+## M2 · Part catalog and inventory — ✅ built and self-tested (waiting for the owner's report)
+1. ✅ `PartCatalog` with 67 Stage 1–3 parts (8 categories, tiers 1–4, fictional brands per GDD §6.2, sockets AX1 / BR2 / CR3). Unlock levels come from `Config.Catalog`.
+2. ✅ `Types`: Category, Rarity, FormFactor, RamType, Fault, PartDef, PartInstance (+ `revealed`, `acquiredAt`), client-safe `PartView`.
+3. ✅ `Valuation` (pure): condition multipliers, part value, PC value (build bonus, case premium, market noise, hidden-fault penalty), RAM perf cap, benchmark score. Tunables in `Config.Valuation`.
+4. ✅ `Compatibility` (pure): `canInstall` / `canRemove` / `canClosePanel` / `requiredWatts` with reason text for every GDD §5.4 rule. Headroom in `Config.Build`.
+5. ✅ `InventoryService` (add, remove, get, list, reveal, `Changed`; `MaxItems` cap; drops saved parts missing from the catalog) + remotes `GetInventory` / `InventoryDelta` (PartViews only) + client `InventoryController`.
+6. ✅ Unit tests in `src/server/Tests` (53 cases across PartCatalog, Valuation, Compatibility), run in Play via the Studio MCP.
+7. ✅ DebugHook commands `grantPart`, `removePart`, `revealPart`, `inventory`.
 
-**Done when:** tests pass; inventory survives rejoin; a debug command grants parts.
+**Done when:** tests pass; inventory survives rejoin; a debug command grants parts. **All three verified** (see CHANGELOG).
 
 ## M3 · In-game PC and marketplace — ⬜
 1. Studio: bedroom template (walls, door, bed, desk, old desktop, monitor, bench with open case, trash can) per the GDD palette, under `Assets.Templates.Bedroom`.

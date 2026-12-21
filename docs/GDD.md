@@ -87,7 +87,8 @@ A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds
 - **Bench** holds an open PC case (the "build case"). Prompt "Build" enters **build mode**: camera tweens to the case, HUD shows the part tray and checklist.
 - Parts in hand: compatible slots glow green, incompatible show red on hover.
 - **Click or tap a slot** to install: snap tween (0.25 s), click sound, small sparks for a good seat.
-- **Install order:** Motherboard → CPU → Cooler → RAM → GPU → Storage → PSU → close panel. A step is locked until the previous required step is done.
+- **Install order:** (Case on the bench) → Motherboard → CPU → Cooler → RAM → GPU → Storage → PSU → close panel. A step is locked until the previous *required* step is done. The GPU is optional (the CPU's integrated graphics count as 0 GPU performance), so storage can go in straight after the RAM. A CPU that ships with a stock cooler (`includesCooler`) needs no separate cooler, and a second cooler is refused.
+- Parts added after the PSU are rechecked against it, so a hungry GPU can be refused with the wattage reason.
 - **Compatibility rules** (each failure gives a plain-English reason):
   - CPU socket must equal motherboard socket. *"This CPU uses SKT-BR2. Your board takes SKT-AX1."*
   - Cooler: must support the CPU socket. *"Frostline cooler doesn't fit SKT-BR2."*
@@ -97,7 +98,7 @@ A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds
   - Form factor: board must fit the case (ATX case takes ATX, mATX, ITX; mATX case takes mATX, ITX; ITX case takes ITX).
   - PSU: wattage must cover total draw × 1.2 headroom. *"Needs 412 W; this PSU gives 350 W."*
   - Close panel only when the PSU is in.
-- **Remove:** click an installed part to pull it back (part returns to hand). Removing is free and instant (with a short tween).
+- **Remove:** click an installed part to pull it back (part returns to hand). Removing is free and instant (with a short tween). Order is the build in reverse where it matters: open the panel first; a separate cooler comes off before the CPU; CPU, RAM and GPU come off before the board; the case only when it's empty.
 - **Sockets exist on the case model** as named attachment points so Stage 1 placeholder art and later real meshes can both use them.
 
 ### 5.5 Testing (POST)
@@ -193,34 +194,42 @@ A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds
 
 ### 6.1 PartCatalog (static, in `src/shared/PartCatalog.luau`)
 
+As built in M2 (`src/shared/Types.luau`). Junk PCs and lots are marketplace **listing kinds** (M3/M9), not catalog categories.
+
 ```lua
-export type Category = "CPU" | "Motherboard" | "RAM" | "GPU" | "Storage" | "PSU" | "Case" | "Cooler" | "JunkPC" | "Lot"
+export type Category = "CPU" | "Motherboard" | "RAM" | "GPU" | "Storage" | "PSU" | "Case" | "Cooler"
 export type Condition = "Broken" | "Poor" | "Fair" | "Good" | "Mint"
 export type Rarity = "Common" | "Uncommon" | "Rare" | "Epic"
 
 export type PartDef = {
-    id: string,            -- "cpu_quorin_duet_e6300"
+    id: string,            -- "cpu_quorin_duet_d210"
     category: Category,
     brand: string,         -- fictional
     name: string,
     tier: number,          -- 1..4
     baseValue: number,     -- dollars at Good condition
-    wattage: number,       -- TDP or draw; 0 for passive
-    socket: string?,       -- CPU, Motherboard cooler support
-    ramType: string?,      -- "DDR2" | "DDR3" | "DDR4"
-    ramSlots: number?,     -- Motherboard
-    sataPorts: number?,    -- Motherboard
-    formFactor: string?,   -- "ATX" | "mATX" | "ITX"
-    lengthMm: number?,     -- GPU, and Case max GPU length
-    perf: number,          -- 0–100 performance score
+    wattage: number,       -- power draw in W; 0 for cases and PSUs
+    perf: number,          -- 0–100 (CPU, GPU, RAM; 0 for the rest)
     rarity: Rarity,
-    iconId: string,        -- placeholder icon key
-    modelName: string,     -- ReplicatedStorage.Assets.Parts.<modelName>
-    unlockLevel: number,
+    unlockLevel: number,   -- computed: max(Config.Catalog.UnlockLevelByTier[tier], CategoryMinLevel[category])
+    iconKey: string,       -- placeholder icon key ("Part_<Category>") until the art pass
+    modelName: string,     -- ReplicatedStorage.Assets.Parts.<modelName> ("<Category>_T<tier>")
+
+    socket: string?,            -- CPU, Motherboard
+    includesCooler: boolean?,   -- CPU ships with a stock cooler (tiers 1–2)
+    coolerSockets: { string }?, -- Cooler: sockets it fits
+    ramType: RamType?,          -- Motherboard, RAM
+    ramSlots: number?,          -- Motherboard
+    sataPorts: number?,         -- Motherboard
+    formFactor: FormFactor?,    -- Motherboard: its size; Case: the largest board it takes
+    lengthMm: number?,          -- GPU
+    maxGpuLengthMm: number?,    -- Case
+    outputWatts: number?,       -- PSU
+    capacityGb: number?,        -- RAM, Storage
 }
 ```
 
-Only valid properties per category are set; the rules engine (6.5) reads these fields and does not hard-code brands.
+Only valid properties per category are set; the rules engine (6.5) reads these fields and does not hard-code brands. Clients `require` PartCatalog directly (it's in ReplicatedStorage and holds no secrets), so there is no CatalogService.
 
 ### 6.2 Brands (fictional)
 - CPUs: **Quorin**, **Halvex**. Model names are invented (no real model numbers).
@@ -232,27 +241,47 @@ Only valid properties per category are set; the rules engine (6.5) reads these f
 - Cases/coolers: **Tower Works**, **Frostline**.
 - Marketplace: **KerbSide**. Suppliers (Stage 3): **Halden Components**, **Quayside Parts Co**, **Brackwater Surplus**.
 
-Sockets: `SKT-AX1` (Quorin / Ostrava, DDR2 and DDR3), `SKT-BR2` (Halvex / Brackline, DDR3 and DDR4). Stage 3 adds `SKT-CR3` for tier 4.
+Sockets: `SKT-AX1` (Quorin / Ostrava, DDR2 and DDR3), `SKT-BR2` (Halvex / Brackline, DDR3 and DDR4). `SKT-CR3` (tier 4, both brands, DDR4) arrives with Stage 3 suppliers.
 
-### 6.3 Part examples (full list in M2)
+### 6.3 Parts (full list: `src/shared/PartCatalog.luau`, 67 parts)
+
+| Category | Count | Tier 1 → tier 4 range | Notes |
+|---|---|---|---|
+| CPU | 14 | Duet D2-210 $14 / perf 18 → Octa O-900X $230 / perf 94 | Tier 1–2 ship with a stock cooler |
+| Motherboard | 11 | Harbor 2 (DDR2, 2 slots, mATX) $22 → Summit (CR3, DDR4) $130 | |
+| RAM | 9 | 1 GB DDR2 $5 → 16 GB DDR4 $80 | per stick |
+| GPU | 8 | Glow 12 $22 → Cyclone X $260 / 290 mm / 250 W | Zephra Breeze/Gale/Tempest/Cyclone, Brightline Glow/Flare/Blaze/Nova |
+| Storage | 7 | Spinner 80 GB HDD $6 → Swift 1 TB SSD $90 | |
+| PSU | 7 | Basic 300 W $12 → Apex 850 W $85 | |
+| Case | 6 | Beige Box (mATX, 200 mm GPU) $8 → Titan (ATX, 360 mm) $80 | |
+| Cooler | 5 | Stock Fan AX $4 → Glacier 240 $70 | |
+
+Examples:
 
 | id | category | name | tier | base | W | socket | RAM | perf | rarity |
 |---|---|---|---|---|---|---|---|---|---|
 | cpu_quorin_duet_d210 | CPU | Duet D2-210 | 1 | 14 | 65 | SKT-AX1 | – | 18 | Common |
 | cpu_quorin_quadline_q9 | CPU | Quadline Q9 | 2 | 48 | 95 | SKT-AX1 | – | 46 | Uncommon |
 | cpu_halvex_tri_t300 | CPU | Tri T-300 | 2 | 40 | 95 | SKT-BR2 | – | 42 | Uncommon |
-| mb_ostrava_bx45_ddr2 | Motherboard | BX45 (DDR2) | 1 | 22 | 15 | SKT-AX1 | DDR2×2 | – | Common |
+| mb_ostrava_harbor2 | Motherboard | Harbor 2 | 1 | 22 | 15 | SKT-AX1 | DDR2×2 | – | Common |
 | ram_dynamo_2g_ddr2 | RAM | 2 GB DDR2 | 1 | 9 | 4 | – | DDR2 | 10 | Common |
-| gpu_zephra_z430 | GPU | Z430 | 1 | 26 | 49 | – | – | 22 | Common |
-| psu_voltic_350 | PSU | 350 W | 1 | 15 | 0 | – | – | – | Common |
+| gpu_zephra_breeze220 | GPU | Breeze 220 | 1 | 26 | 49 | – | – | 22 | Common |
+| psu_voltic_350 | PSU | Basic 350 W | 1 | 15 | 0 | – | – | – | Common |
 
-The DDR2 rows are the Stage 1 starter tier. Storage, cases, coolers and the rest follow the same schema.
+The cheapest complete PC (Beige Box + Harbor 2 + Duet D2-210 + 2 GB DDR2 + 80 GB HDD + 300 W) is $71 of parts at Good condition (needs 110 W with headroom). Unlock levels: tier 1 at L1, tier 2 at L2, tier 3 at L6, tier 4 at L9, but cases and coolers need L2 and GPUs L3 to buy loose (junk PCs can contain them earlier).
 
 ### 6.4 Junk PCs
 A junk PC is a **listing kind** whose content is a list of `PartInstance` (see 6.6). Each junk PC has at least one **deliberate gap** (missing RAM, or missing PSU). Example: "Tower PC, DDR3 board + CPU + PSU, **no RAM**, Poor condition, $64, rated 3.5★". The tutorial's junk PC is a fixed listing whose RAM stick ships loose in the same box, so the player can finish the tutorial on the starting $150 with money left over.
 
 ### 6.5 Compatibility rules
-Pure function `Compatibility.check(build, candidatePart, slot) → (ok, reasonText)` in `src/shared/`. It reads PartCatalog fields only, so Stage 2–3 parts need no code change.
+Pure module `src/shared/Compatibility.luau` (built in M2). It reads PartCatalog fields only, so Stage 2–3 parts need no code change. It works on a `BuildView` (`{ case, motherboard, cpu, cooler, ram = {}, gpu, storage = {}, psu, panelClosed }`, catalog entries):
+- `canInstall(view, def) → (ok, reason?)`: install order plus every rule in 5.4.
+- `canRemove(view, category) → (ok, reason?)`: removal order.
+- `canClosePanel(view) → (ok, reason?)`.
+- `requiredWatts(view, extra?)`: total draw × `Config.Build.PsuHeadroom` (1.2), rounded up.
+- `coolingSatisfied(view)`, `emptyBuild()`.
+
+`BuildService` (M5) turns a saved `Build` into a `BuildView` and calls these on the server; the client calls the same functions only to light up slots.
 
 ### 6.6 PartInstance (runtime item)
 ```lua
@@ -266,8 +295,11 @@ export type PartInstance = {
     pasteFresh: boolean,   -- Stage 2 refurb
     cableManaged: boolean, -- build quality, set during build
     sourceListingId: string?,
+    revealed: boolean,     -- true once opened/tested: the player now sees trueCondition
+    acquiredAt: number,    -- os.time()
 }
 ```
+The client only ever receives a **PartView** `{ uid, partId, condition, revealed }`, where `condition` is the true condition once revealed and the listed one before. Faults and an unrevealed true condition never leave the server. (`revealed` and `acquiredAt` were added in M2 while every saved inventory was still empty, so schema v1 is unchanged; the load step defaults `revealed` to false.)
 
 ### 6.7 Build
 ```lua
@@ -341,9 +373,10 @@ Transaction: `{ t: number, kind: string, amount: number, note: string }`.
 - `Boot` (entry): wires services, creates remotes, starts the loop.
 - `DataService`: profiles, session locks, migrations, autosave, BindToClose.
 - `PlotService`: assigns one of 6 plots, clones the bedroom template, owns plot attributes and access checks (only the owner can change things on a plot).
-- `CatalogService`: serves PartCatalog read-only data to the client on join.
+- (No `CatalogService`: PartCatalog is shared data the client requires directly.)
 - `WalletService` (built in M1): the single writer for cash, with ledger entries.
-- `InventoryService`: parts, boxes, trash (cash goes through `WalletService`).
+- `InventoryService` (built in M2): add, remove, get, list, reveal parts; `Changed` signal; remotes `GetInventory` and `InventoryDelta` carry PartViews only. Boxes and trash join it in M4 (cash goes through `WalletService`).
+- `Tests` (Studio only): unit tests in `src/server/Tests/Cases`, run during Play with `require(game.ServerScriptService.Server.Tests.RunUnitTest)()`. They live under ServerScriptService (not ServerStorage) so Rojo manages them and clients never get them.
 - `MarketService`: feed generation, refresh timer, buy, good-deal takeover, fault rolling.
 - `DeliveryService`: orders, timers, box spawns.
 - `BuildService`: build state, install and remove with rules check, POST and fault symptoms.

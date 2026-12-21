@@ -25,10 +25,25 @@ Status: `placeholder` (in game, temporary) · `chosen` (source picked, not in ga
 | Game icon | Experience icon | 512×512 | none | generate | not started | |
 | Thumbnails | Experience page | 1920×1080 ×3 | none | in-game screenshots + generated overlay | not started | |
 
+## Images: part icons (M2 data, shown from M3)
+Each catalog part has `iconKey = "Part_<Category>"` (`src/shared/PartCatalog.luau`), so one icon per category covers all 67 parts. The future IconConfig maps these keys to asset IDs.
+
+| iconKey | Used for | Size | Placeholder now | Source plan | Status | Final ID |
+|---|---|---|---|---|---|---|
+| Part_CPU | marketplace, inventory, shelves | 128×128 | none yet (M3 will use a coloured tile with the category initials) | one icon set / sprite sheet of all 8 | planned | |
+| Part_Motherboard | 〃 | 128×128 | 〃 | 〃 | planned | |
+| Part_RAM | 〃 | 128×128 | 〃 | 〃 | planned | |
+| Part_GPU | 〃 | 128×128 | 〃 | 〃 | planned | |
+| Part_Storage | 〃 | 128×128 | 〃 | 〃 | planned | |
+| Part_PSU | 〃 | 128×128 | 〃 | 〃 | planned | |
+| Part_Case | 〃 | 128×128 | 〃 | 〃 | planned | |
+| Part_Cooler | 〃 | 128×128 | 〃 | 〃 | planned | |
+
+Optional later: per-tier tints (via `ImageColor3`, no extra assets) and a "junk PC" icon for marketplace bundles (M3).
+
 ## Images: planned (later milestones, listed early so batches can be planned)
 | Asset | Milestone | Notes |
 |---|---|---|
-| Part category icons (CPU, GPU, RAM, motherboard, PSU, storage, cooler, case) | M2/M3 | one icon set (sprite sheet), used in marketplace and inventory |
 | In-game PC app icons (Marketplace, My Listings, Messages, Bank) + wallpaper | M3 | retro old-OS style, matches Theme.Retro |
 
 ## Audio (M1, all free Creator Store, in `src/shared/SoundConfig.luau`)

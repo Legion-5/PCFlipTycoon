@@ -15,9 +15,11 @@ local Definitions: { [string]: RemoteKind } = {
 	-- client -> server
 	GetInitialData = "Function", -- () -> InitialData?
 	UpdateSettings = "Event", -- (musicVolume, sfxVolume, uiScale)
+	GetInventory = "Function", -- () -> { PartView }?
 
 	-- server -> client
 	Toast = "Event", -- (text, kind)
+	InventoryDelta = "Event", -- (added: { PartView }, removedUids: { string })
 }
 
 local Net = {}
