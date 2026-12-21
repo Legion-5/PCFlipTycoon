@@ -16,10 +16,14 @@ local Definitions: { [string]: RemoteKind } = {
 	GetInitialData = "Function", -- () -> InitialData?
 	UpdateSettings = "Event", -- (musicVolume, sfxVolume, uiScale)
 	GetInventory = "Function", -- () -> { PartView }?
+	GetMarket = "Function", -- () -> MarketSnapshot?
+	BuyListing = "Function", -- (listingId) -> BuyResult?
+	GetLedger = "Function", -- () -> BankSnapshot?
 
 	-- server -> client
 	Toast = "Event", -- (text, kind)
 	InventoryDelta = "Event", -- (added: { PartView }, removedUids: { string })
+	MarketDelta = "Event", -- (added: { ListingView }, removed: { RemovedListing }, nextRefreshAt)
 }
 
 local Net = {}

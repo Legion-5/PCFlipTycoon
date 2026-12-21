@@ -7,4 +7,7 @@ return table.freeze({
 	MaxPlots = 6,
 	SpawnHeightOffset = 3, -- studs above the SpawnPoint part
 	FreeOwnerText = "Available",
+	-- ReplicatedStorage.Assets.Templates.<BedroomTemplate> is cloned onto every plot at server start.
+	BedroomTemplate = "Bedroom",
+	BedroomName = "Bedroom", -- name of the clone inside each plot
 })

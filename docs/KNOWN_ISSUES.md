@@ -8,6 +8,11 @@
 - **Studio MCP test tools:** simulated gamepad buttons (e.g. L3) don't register as gamepad input, so gamepad paths need a real controller. In the Device Simulator, simulated clicks land offset from the target; calibrate before clicking.
 
 ## Game / Studio settings
+- **Bought parts don't arrive yet (M3).** Purchases are charged and saved as pending orders in the profile, but boxes, the doorbell and opening come in M4, which delivers any orders already saved.
+- **The bedroom template lives in the place, not in git.** `ReplicatedStorage.Assets.Templates.Bedroom` was built through the Studio MCP. Save/publish the place (File → Save to Roblox) so the other collaborator and live servers have it. If it's missing, plots stay empty and the output warns.
+- **Marketplace feeds are per player and not saved.** A rejoin rolls a new feed. That's intended: listings are short-lived, and orders are saved.
+- **Studio MCP clicks:** `user_mouse_input` x/y are GUI coordinates (without the 58 px top-bar inset that screenshots include), and clicking by `instance_path` can miss inside the PC desktop (a ScreenGui that ignores the inset). Work out points from `AbsolutePosition` instead.
+- **Phone layout of the PC is untested in a device emulator** (the narrow "one panel at a time" KerbSide layout was built but only desktop-sized windows were checked). Gamepad navigation inside the PC is untested with a real controller.
 - **Studio API access** is now on, so saves persist in Studio playtests (your own test save is real data).
 - **Shift Lock must stay off** (`StarterPlayer.EnableMouseLockOption = false`), or Left Shift will both sprint and toggle mouse lock.
 - **Max players should be 6** (one plot each). It's a game setting (Game Settings → Places), not something our code controls. A 7th player gets no plot and a warning in the output.

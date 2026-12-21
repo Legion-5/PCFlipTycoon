@@ -577,6 +577,10 @@ Key starting values (*tune*):
 - Scammer offers are shown as normal offers with a "ship first" line. There's no scam detector to make it easy.
 - Garage unlock uses level, rating and sales count (not only cash) so pacing does not depend on a lucky week.
 - Neighbour side job is available only when stuck, so it never shows as a free money loop.
+- (M3) **Each player has their own KerbSide feed**, rolled for their level and not saved (a rejoin rolls a new one). Players never compete for the same listing; the "other buyers" who take good deals are simulated. Every feed keeps at least 5 listings at $30 or less so a new player can buy within a minute.
+- (M3) A purchase is saved as an `Order` that holds the listed parts (with their hidden truth); M4 delivers it as a box. Buying requires standing within 14 studs of your own desk.
+- (M3) The marketplace shows a "Market est." price at the listed condition, so players can spot deals; the true condition stays hidden.
+- (M3) While the PC is open the character can't move or jump (`MovementController.freeze`); the HUD stats hide, toasts stay.
 
 ---
 

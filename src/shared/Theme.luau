@@ -83,8 +83,58 @@ local Retro = table.freeze({
 	TitleBarInactive = hex("7B8494"),
 	TitleText = hex("FFFFFF"),
 	Text = hex("101010"),
+	TextDim = hex("4A4A4A"),
+	Field = hex("FBFAF6"), -- sunken white panels (lists, text areas)
+	Selection = hex("1F3A6B"), -- selected row (same as the title bar)
+	SelectionText = hex("FFFFFF"),
+	Link = hex("1F3A6B"),
+	Good = hex("2E7D4F"),
+	Bad = hex("B23A36"),
+	Taskbar = hex("C3C0B8"),
+	BootBackground = hex("000000"),
+	BootText = hex("C8C8C8"),
+	Wallpaper = hex("3A938D"), -- watermark text on the desktop
 	Font = Font.new("rbxasset://fonts/families/Inconsolata.json", Enum.FontWeight.Regular),
 	FontBold = Font.new("rbxasset://fonts/families/Inconsolata.json", Enum.FontWeight.Bold),
+	-- Stars and arrows: Inconsolata lacks these glyphs, so symbols use Builder Sans.
+	SymbolFont = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Bold),
+	-- Placeholder part icons: a coloured tile with a short code (docs/ASSETS.md).
+	Category = table.freeze({
+		CPU = hex("3E6FB0"),
+		Motherboard = hex("2E8B57"),
+		RAM = hex("7A4FB5"),
+		GPU = hex("C0392B"),
+		Storage = hex("8E6E3C"),
+		PSU = hex("D08A1E"),
+		Case = hex("4F5B6B"),
+		Cooler = hex("2A9BB5"),
+		JunkPC = hex("6B6457"),
+	} :: { [string]: Color3 }),
+	CategoryCode = table.freeze({
+		CPU = "CPU",
+		Motherboard = "MB",
+		RAM = "RAM",
+		GPU = "GPU",
+		Storage = "HDD",
+		PSU = "PSU",
+		Case = "CASE",
+		Cooler = "FAN",
+		JunkPC = "PC",
+	} :: { [string]: string }),
+	Condition = table.freeze({
+		Broken = hex("B23A36"),
+		Poor = hex("C76A1E"),
+		Fair = hex("A88A12"),
+		Good = hex("2E7D4F"),
+		Mint = hex("2A7FA8"),
+	} :: { [string]: Color3 }),
+	-- App icon tiles on the desktop.
+	AppColors = table.freeze({
+		Marketplace = hex("F2A33A"),
+		MyListings = hex("3E6FB0"),
+		Messages = hex("2E8B57"),
+		Bank = hex("7A4FB5"),
+	} :: { [string]: Color3 }),
 })
 
 return table.freeze({

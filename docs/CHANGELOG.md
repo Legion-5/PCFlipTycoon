@@ -1,5 +1,57 @@
 # Changelog
 
+## 2026-12-20 · M3 in-game PC and KerbSide marketplace (Partner, macOS)
+**Studio** (new instances only)
+- `ReplicatedStorage.Assets.Templates.Bedroom` (104 parts, GDD palette): walls with a door and window, carpet, rug, bed, wardrobe, desk with a beige CRT monitor (`Desk.Monitor.Screen` with a SurfaceGui), keyboard, lamp, old tower, chair, workbench with an open build case and a `CaseMount` attachment (M5), trash can (M4), doorbell, and an invisible `Door.DeliveryPoint` (M4). `Desk.PromptAnchor` holds the "Use PC" ProximityPrompt; `Desk.CameraPoint` is where the camera goes.
+- Nothing else in the place was changed. Plots get the bedroom at runtime (see below).
+
+**Shared**
+- `Config.Market` (feed size, refresh, seller ratings, category and condition odds, misleading and fault odds, price bands, good-deal rules, junk-PC rules, delivery times, seller names, listing blurbs) and `Config.PC` (use distance, camera and boot timings, Bank sizes).
+- `Types`: `ListedPart`, `MarketListing` (server), `ListingView` (client-safe), `RemovedListing`, `MarketSnapshot`, `BuyResult`, `BankSnapshot`; `Order` now carries its items (still schema v1: every saved `orders` list was empty).
+- `Net`: `GetMarket`, `BuyListing`, `GetLedger` (all rate-limited) and `MarketDelta`.
+- `Theme.Retro`: field, selection, category and condition colours, app tile colours, symbol font.
+
+**Server**
+- `Market/ListingGenerator` (pure, seeded `Random`): single parts by unlocked category, rarity and condition; misleading condition (one step better, likelier from low-rated sellers); hidden faults by category; price bands; good-deal take timers; junk PCs (level 4+) that are complete working machines (checked with `Compatibility`) minus one RAM or PSU.
+- `MarketService`: one 24-listing feed per player, a refresh batch every 90 s, good deals taken by "other buyers", at least 5 listings at $30 or less. `BuyListing` checks: listing in your feed, you're within 14 studs of your own desk, fewer than 10 parcels on the way, room in the inventory, cash. It then charges through `WalletService` and saves an `Order` (M4 delivers it).
+- `PlotService` clones the bedroom onto all 6 plots at start; `getBedroom`, `getPcAnchor`.
+- `WalletService`: `GetLedger` for the Bank app.
+- `DebugHook`: `market`, `marketRefresh`, `marketRebuild`, `takeSoon`, `buy`, `orders`, `clearOrders`, `setXp`.
+- Tests: `ListingGenerator_Test` (12 cases). 65 tests in total.
+
+**Client**
+- `PCController`: the prompt shows only on your own plot. Using it freezes movement, tweens the camera to the monitor and opens the desktop. Shut down, Back (Backspace / gamepad B), walking away, dying or respawning closes it and restores everything.
+- `MovementController.freeze(reason)`: stops walking, jumping and sprint. With the Input Action System on there is no PlayerModule to disable, so it goes through the Humanoid.
+- `DesktopController`: BIOS boot on the first open each session (then a quick fade), desktop icons, draggable windows (mouse and touch) that shrink to fit small screens, focus and z-order, a taskbar with window buttons, cash and clock, and confirm dialogs. Back closes the top pop-up, then the top window, then the PC.
+- `UI/Retro`: the retro kit (bevels, buttons with hover/press/selection states, fields, category tiles, star rating).
+- Apps: **KerbSide** (tabs incl. locked ones, sort, feed with condition / seller ★ / age / price, detail panel with specs or a junk PC's contents and missing part, market estimate, Buy with confirm; wide = side by side, narrow = one at a time), **Bank** (balance, lifetime earned, balance graph, history), and **My Listings** and **Messages** as placeholders until M7.
+- `MarketController`: client feed cache, validates everything from the server.
+- HUD stats and the menu rail hide while the PC is open; toasts stay visible.
+
+**Self-test (Studio MCP playtest, 1 client, real DataStores)**
+- Unit tests: 65 run, 65 passed (before and after the UI work).
+- Six plots got bedrooms; the Use PC prompt was enabled only on my plot (Plot1).
+- E at the desk: camera moved to the monitor, BIOS boot, desktop. WalkSpeed 0 while open.
+- KerbSide: 24 level-1 listings; selected an Ostrava Harbor 4 ($23), confirmed. Cash went from $150 to $127, a Pending order with 1 item and a Small box was saved, a replacement listing appeared, and a success toast showed.
+- Server checks: buying 40 studs from the desk → "Use the PC in your own bedroom to buy."; unknown id → "That listing is gone."; wrong argument types or counts → dropped. (Teleporting away also auto-closed the PC.)
+- Bank showed $127 and the purchase line. Backspace closed Bank, a second Backspace closed the PC. Camera, walk speed 16, jump, HUD and touch controls all came back.
+- At level 4 (debug): 5 junk PCs in the feed. The Junk PCs tab filtered them; the detail showed the contents and the missing part.
+- Forced a good-deal takeover on the selected listing: "Gone: someone else bought that." and a new listing filled the slot. Forced refresh: the feed stayed at 24 and the countdown reset. Sort cycled; dragging the title bar moved and clamped the window.
+- Output: no errors or warnings from our scripts.
+- Afterwards my test save was put back: XP 0, no orders, $150 (a Debug ledger entry covers the refund).
+
+**How to playtest M3**
+1. Rojo connected (`start-rojo.command` / `start-rojo.bat`), then Play.
+2. Walk into the bedroom (the door faces the street) to the desk on the back wall and press **E** ("Use PC"). Gamepad: X. Mobile: tap the prompt.
+3. Expect: the camera glides to the monitor, a short BIOS screen with a hard-drive sound and a startup chime, then the teal KerbOS desktop. Your HUD stats hide, and you can't walk.
+4. Open **KerbSide**. Try the tabs (GPUs, Cases, Coolers and Junk PCs are greyed until you level up and show "Reach level N"), cycle **Sort**, click a listing, and read the details.
+5. Press **Buy**, then **Buy** in the dialog. Expect: cash goes down (taskbar and later the HUD), a toast "Bought … arrives in about N s", and the listing is replaced. (The parcel itself arrives in M4; the order is saved now.)
+6. Open **Bank**: your balance and the purchase appear. Drag a window by its title bar; click a taskbar button to bring a window forward.
+7. Press **Backspace** (gamepad B) to close windows one by one and then the PC, or use **Shut down**. Walking away also closes it.
+8. Wait about 90 s with KerbSide open: a few listings disappear and new ones slide in ("New listings in …" counts down).
+9. Phone check (Device Emulator, e.g. iPhone landscape): windows fill the screen, KerbSide shows the list and the details one at a time with a "< Back to listings" button, and the window close button is big.
+10. Optional (Server command bar during Play): `game.ServerScriptService.Server.DebugHook:Invoke("setXp", game.Players:GetPlayers()[1].UserId, 240)` jumps to level 4 to see junk PCs; set it back to 0 afterwards.
+
 ## 2026-12-20 · M2 part catalog and inventory
 **Shared** (`src/shared`)
 - `PartCatalog`: 67 parts (14 CPUs, 11 boards, 9 RAM, 8 GPUs, 7 storage, 7 PSUs, 6 cases, 5 coolers), tiers 1–4, all fictional (GPU names are now Zephra Breeze/Gale/Tempest/Cyclone and Brightline Glow/Flare/Blaze/Nova). `get`, `all`, `byCategory`, `isUnlocked`, `displayName`.

@@ -30,7 +30,7 @@ Each catalog part has `iconKey = "Part_<Category>"` (`src/shared/PartCatalog.lua
 
 | iconKey | Used for | Size | Placeholder now | Source plan | Status | Final ID |
 |---|---|---|---|---|---|---|
-| Part_CPU | marketplace, inventory, shelves | 128×128 | none yet (M3 will use a coloured tile with the category initials) | one icon set / sprite sheet of all 8 | planned | |
+| Part_CPU | marketplace, inventory, shelves | 128×128 | coloured tile with a short code ("CPU"), colours in `Theme.Retro.Category` | one icon set / sprite sheet of all 8 | planned | |
 | Part_Motherboard | 〃 | 128×128 | 〃 | 〃 | planned | |
 | Part_RAM | 〃 | 128×128 | 〃 | 〃 | planned | |
 | Part_GPU | 〃 | 128×128 | 〃 | 〃 | planned | |
@@ -39,12 +39,16 @@ Each catalog part has `iconKey = "Part_<Category>"` (`src/shared/PartCatalog.lua
 | Part_Case | 〃 | 128×128 | 〃 | 〃 | planned | |
 | Part_Cooler | 〃 | 128×128 | 〃 | 〃 | planned | |
 
-Optional later: per-tier tints (via `ImageColor3`, no extra assets) and a "junk PC" icon for marketplace bundles (M3).
+| JunkPC | marketplace junk-PC listings | 128×128 | grey tile "PC" | same icon set | placeholder | |
+
+Optional later: per-tier tints (via `ImageColor3`, no extra assets).
 
 ## Images: planned (later milestones, listed early so batches can be planned)
 | Asset | Milestone | Notes |
 |---|---|---|
-| In-game PC app icons (Marketplace, My Listings, Messages, Bank) + wallpaper | M3 | retro old-OS style, matches Theme.Retro |
+| In-game PC app icons (KerbSide, My Listings, Messages, Bank) | M3 (placeholder in) | 72×72 tiles with "KS / SELL / MSG / BANK" text, colours `Theme.Retro.AppColors`; want one retro icon set |
+| KerbOS wallpaper / logo | M3 (placeholder in) | big faint "KerbOS" text on teal; a small pixel logo would do |
+| Monitor idle screen | M3 (placeholder in) | SurfaceGui text "KerbOS / press any key" on the desk CRT |
 
 ## Audio (M1, all free Creator Store, in `src/shared/SoundConfig.luau`)
 Every sound is currently a free Creator Store sound. Community uploads (marked in SoundConfig) need the owner's listen-check before release. No generation planned unless a sound can't be found for free.
@@ -56,7 +60,7 @@ Every sound is currently a free Creator Store sound. Community uploads (marked i
 | UI.Toast / Error | final (ProSoundEffects) | |
 | UI.Success / LevelUp | placeholder (community) | check |
 | UI.Cash | final (ProSoundEffects) | |
-| PC.* | chosen | used from M3/M6; Fan, HardDrive, ShortCircuit are community |
+| PC.* | chosen | M3 uses PowerButton (open/close PC), HardDrive and Startup (first boot); the rest from M6. Fan, HardDrive and ShortCircuit are community uploads |
 | Delivery.* | chosen | used from M4; TapeRip is community |
 | Build.* | chosen | used from M5 |
 | Phone.Vibrate | chosen (community) | used from M9 |

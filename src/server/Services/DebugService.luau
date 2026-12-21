@@ -15,6 +15,8 @@ local DataService = require(script.Parent.DataService)
 local WalletService = require(script.Parent.WalletService)
 local PlotService = require(script.Parent.PlotService)
 local InventoryService = require(script.Parent.InventoryService)
+local MarketService = require(script.Parent.MarketService)
+local PlayerStateService = require(script.Parent.PlayerStateService)
 local NetServer = require(script.Parent.Parent.Util.NetServer)
 
 local DebugService = {}
@@ -73,6 +75,53 @@ local commands: { [string]: Command } = {
 	end,
 	revealPart = function(player: Player, uid: string): any
 		return InventoryService.reveal(player, uid)
+	end,
+	-- Marketplace (M3) -------------------------------------------------------
+	-- Full feed including hidden fields (true condition, faults, takeAt).
+	market = function(player: Player): { any }
+		return MarketService.debugFeed(player)
+	end,
+	-- Makes "another buyer" take this listing in `seconds`.
+	takeSoon = function(player: Player, listingId: string, seconds: number): boolean
+		for _, listing in MarketService.debugFeed(player) do
+			if listing.id == listingId then
+				listing.takeAt = os.time() + seconds
+				return true
+			end
+		end
+		return false
+	end,
+	marketRefresh = function(player: Player): boolean
+		return MarketService.debugRefreshNow(player)
+	end,
+	marketRebuild = function(player: Player): boolean
+		return MarketService.debugRebuild(player)
+	end,
+	-- Buys without the distance check's client round trip (still runs every server check).
+	buy = function(player: Player, listingId: string): any
+		return MarketService.debugBuy(player, listingId)
+	end,
+	orders = function(player: Player): { any }
+		local data = DataService.getData(player)
+		return if data then data.orders else {}
+	end,
+	clearOrders = function(player: Player): boolean
+		local data = DataService.getData(player)
+		if data then
+			table.clear(data.orders)
+		end
+		return data ~= nil
+	end,
+	-- Sets XP directly (to test level-gated listings), then rebuilds the feed.
+	setXp = function(player: Player, xp: number): boolean
+		local data = DataService.getData(player)
+		if not data then
+			return false
+		end
+		data.xp = math.max(0, math.floor(xp))
+		PlayerStateService.refresh(player)
+		MarketService.debugRebuild(player)
+		return true
 	end,
 	-- Full server-side records (including hidden fields), for tests.
 	inventory = function(player: Player): { any }

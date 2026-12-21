@@ -10,6 +10,7 @@ local Config = require(Shared.Config)
 local Types = require(Shared.Types)
 local Signal = require(Shared.Util.Signal)
 
+local NetServer = require(script.Parent.Parent.Util.NetServer)
 local DataService = require(script.Parent.DataService)
 
 local WalletService = {}
@@ -42,6 +43,20 @@ end
 function WalletService.init()
 	DataService.ProfileLoaded:Connect(function(player: Player, data: Types.ProfileData)
 		player:SetAttribute("Cash", data.cash)
+	end)
+
+	-- Bank app: balance and the most recent ledger entries (oldest first).
+	NetServer.onInvoke("GetLedger", NetServer.noArgs, function(player: Player): Types.BankSnapshot?
+		local data = DataService.getData(player)
+		if not data then
+			return nil
+		end
+		local rows = {}
+		local first = math.max(1, #data.ledger - Config.PC.BankLedgerRows + 1)
+		for i = first, #data.ledger do
+			table.insert(rows, table.clone(data.ledger[i]))
+		end
+		return { cash = data.cash, lifetimeEarned = data.lifetimeEarned, ledger = rows, serverNow = os.time() }
 	end)
 end
 

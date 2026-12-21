@@ -89,12 +89,87 @@ export type Build = {
 	cleaned: boolean,
 }
 
+-- One part inside a marketplace listing or an order, with the hidden truth.
+-- Server only: the client sees ListingView.
+export type ListedPart = {
+	partId: string,
+	condition: Condition, -- what the listing says
+	trueCondition: Condition,
+	faults: { Fault },
+}
+
+export type ListingKind = "Part" | "JunkPC"
+-- A part category, or "JunkPC" for whole machines.
+export type ListingCategory = Category | "JunkPC"
+
+-- A KerbSide listing in a player's feed (server only, not saved).
+export type MarketListing = {
+	id: string,
+	kind: ListingKind,
+	category: ListingCategory,
+	title: string,
+	items: { ListedPart }, -- one for a Part listing; the machine's parts for a JunkPC
+	missing: Category?, -- JunkPC: the deliberately missing part
+	condition: Condition, -- shown condition
+	price: number,
+	marketValue: number, -- at the shown condition
+	sellerName: string,
+	sellerRating: number,
+	blurb: string,
+	postedAt: number, -- os.time()
+	takeAt: number?, -- good deals: when "another buyer" takes it
+}
+
+-- What the client may see of a listing (no true condition, no faults, no takeAt).
+export type ListingView = {
+	id: string,
+	kind: ListingKind,
+	category: ListingCategory,
+	title: string,
+	partIds: { string },
+	missing: string?,
+	condition: Condition,
+	price: number,
+	marketValue: number,
+	sellerName: string,
+	sellerRating: number,
+	blurb: string,
+	postedAt: number,
+}
+
+export type RemovedReason = "Taken" | "Expired" | "Bought"
+export type RemovedListing = { id: string, reason: RemovedReason }
+
+export type MarketSnapshot = {
+	listings: { ListingView },
+	nextRefreshAt: number,
+	serverNow: number,
+}
+
+export type BuyResult = {
+	ok: boolean,
+	message: string,
+	arriveIn: number?, -- seconds until delivery
+}
+
+export type BankSnapshot = {
+	cash: number,
+	lifetimeEarned: number,
+	ledger: { Transaction }, -- oldest first
+	serverNow: number,
+}
+
+-- A purchase on its way (saved). M4 turns it into a box at the door.
 export type Order = {
 	id: string,
 	listingId: string,
+	title: string,
+	items: { ListedPart },
+	price: number,
+	orderedAt: number,
 	arriveAt: number,
-	status: string,
-	boxType: string,
+	status: string, -- "Pending" | "Delivered" | "Opened"
+	boxType: string, -- "Small" | "Medium" | "Large"
 }
 
 export type PlayerListing = {

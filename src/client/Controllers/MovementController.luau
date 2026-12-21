@@ -10,6 +10,11 @@
 --   Server: player:SetAttribute(Config.Movement.ServerBlockAttribute, true)
 -- Call blockSprint before taking over the camera, so the FOV tween back to
 -- normal starts first and your own camera tween overrides it.
+--
+-- Freezing (in-game PC, later build mode): MovementController.freeze(reason)
+-- stops walking and jumping until the returned function is called. It also
+-- blocks sprint. (With the Input Action System enabled there is no
+-- PlayerModule to disable, so movement is stopped through the Humanoid.)
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -41,6 +46,8 @@ local toggleAction: InputAction
 local humanoid: Humanoid? = nil
 local characterTrove = Trove.new()
 local blockers: { [string]: number } = {}
+local freezers: { [string]: number } = {}
+local savedJump: number? = nil
 local toggleOn = false
 local sprinting = false
 local idleToken = 0
@@ -89,6 +96,17 @@ local function renderTouchButton()
 	touchStroke.Color = if sprinting then Theme.Colors.Accent else Theme.Colors.Line
 end
 
+local function isFrozen(): boolean
+	return next(freezers) ~= nil
+end
+
+local function targetSpeed(sprint: boolean): number
+	if isFrozen() then
+		return 0
+	end
+	return if sprint then Movement.SprintSpeed else Movement.WalkSpeed
+end
+
 -- Works out whether we should be sprinting now and tweens to it.
 local function apply()
 	local allowed = MovementController.canSprint()
@@ -126,6 +144,56 @@ function MovementController.blockSprint(reason: string): () -> ()
 		local count = (blockers[reason] or 1) - 1
 		blockers[reason] = if count > 0 then count else nil
 		apply()
+	end
+end
+
+-- Sets walk speed and jump for the current freeze state.
+local function applyFreeze()
+	local h = humanoid
+	if not h then
+		return
+	end
+	if isFrozen() then
+		-- A zero-length tween replaces any running speed tween.
+		TweenUtil.play(h, TweenInfo.new(0), { WalkSpeed = 0 })
+		if savedJump == nil then
+			savedJump = if h.UseJumpPower then h.JumpPower else h.JumpHeight
+		end
+		if h.UseJumpPower then
+			h.JumpPower = 0
+		else
+			h.JumpHeight = 0
+		end
+	else
+		TweenUtil.play(h, speedInfo(), { WalkSpeed = targetSpeed(sprinting) })
+		local jump = savedJump
+		if jump ~= nil then
+			savedJump = nil
+			if h.UseJumpPower then
+				h.JumpPower = jump
+			else
+				h.JumpHeight = jump
+			end
+		end
+	end
+end
+
+-- Stops walking, jumping and sprinting until the returned function is called.
+-- Several systems can freeze at once.
+function MovementController.freeze(reason: string): () -> ()
+	freezers[reason] = (freezers[reason] or 0) + 1
+	local unblock = MovementController.blockSprint("Freeze:" .. reason)
+	applyFreeze()
+	local released = false
+	return function()
+		if released then
+			return
+		end
+		released = true
+		local count = (freezers[reason] or 1) - 1
+		freezers[reason] = if count > 0 then count else nil
+		unblock()
+		applyFreeze()
 	end
 end
 
@@ -170,7 +238,11 @@ local function onCharacterAdded(character: Model)
 		return
 	end
 	humanoid = h
+	savedJump = nil
 	h.WalkSpeed = Movement.WalkSpeed
+	if isFrozen() then
+		applyFreeze()
+	end
 	local camera = Workspace.CurrentCamera
 	if camera then
 		camera.FieldOfView = Movement.BaseFieldOfView

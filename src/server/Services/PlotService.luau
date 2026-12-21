@@ -6,6 +6,9 @@
 --   attribute OwnerUserId (number, 0 = free; set here at runtime)
 --   SpawnPoint (BasePart)     where the owner spawns
 --   a TextLabel named "Owner"  on the plot sign
+-- At server start every plot also gets a clone of the bedroom template
+-- (ReplicatedStorage.Assets.Templates.Bedroom), so empty plots look lived-in
+-- and the owner's room is ready the moment they join.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -91,6 +94,24 @@ local function onPlayerAdded(player: Player)
 	end
 end
 
+-- Clones the bedroom template onto a plot (once).
+local function furnish(plot: Model)
+	if plot:FindFirstChild(Config.Plots.BedroomName) then
+		return
+	end
+	local assets = ReplicatedStorage:FindFirstChild("Assets")
+	local templates = assets and assets:FindFirstChild("Templates")
+	local template = templates and templates:FindFirstChild(Config.Plots.BedroomTemplate)
+	if not template or not template:IsA("Model") then
+		warn(`[PlotService] bedroom template Assets.Templates.{Config.Plots.BedroomTemplate} is missing`)
+		return
+	end
+	local bedroom = template:Clone()
+	bedroom.Name = Config.Plots.BedroomName
+	bedroom:PivotTo(plot:GetPivot())
+	bedroom.Parent = plot
+end
+
 function PlotService.init()
 	local folder = Workspace:FindFirstChild(Config.Plots.FolderName)
 	if not folder then
@@ -111,6 +132,7 @@ function PlotService.init()
 	for _, plot in plots do
 		plot:SetAttribute("OwnerUserId", 0)
 		setSign(plot, Config.Plots.FreeOwnerText)
+		furnish(plot)
 	end
 end
 
@@ -124,6 +146,22 @@ end
 
 function PlotService.getPlot(player: Player): Model?
 	return owned[player]
+end
+
+-- The player's bedroom model, if they have a plot.
+function PlotService.getBedroom(player: Player): Model?
+	local plot = owned[player]
+	local bedroom = plot and plot:FindFirstChild(Config.Plots.BedroomName)
+	return if bedroom and bedroom:IsA("Model") then bedroom else nil
+end
+
+-- The part the "Use PC" prompt sits on, in the player's own bedroom. Used for
+-- "is the player at their PC?" distance checks.
+function PlotService.getPcAnchor(player: Player): BasePart?
+	local bedroom = PlotService.getBedroom(player)
+	local desk = bedroom and bedroom:FindFirstChild("Desk")
+	local anchor = desk and desk:FindFirstChild("PromptAnchor")
+	return if anchor and anchor:IsA("BasePart") then anchor else nil
 end
 
 -- The plot an instance belongs to, if any.

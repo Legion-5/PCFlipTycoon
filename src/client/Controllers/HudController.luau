@@ -32,6 +32,7 @@ local ratingLabel: TextLabel
 local displayedCash = 0
 local stopCashTween: (() -> ())? = nil
 local onSettingsPressed: () -> () = function() end
+local worldGroups: { GuiObject } = {} -- hidden while the in-game PC is open
 
 local function pill(name: string, layoutOrder: number): Frame
 	return Components.make("Frame", {
@@ -151,6 +152,7 @@ function HudController.init()
 		Parent = hud,
 	}, { Components.list(Enum.FillDirection.Horizontal, Theme.Spacing.M) })
 	UIController.scaled(left)
+	table.insert(worldGroups, left)
 
 	cashPill = pill("Cash", 1)
 	cashPill.Parent = left
@@ -232,6 +234,7 @@ function HudController.init()
 		Parent = hud,
 	}, { Components.list(Enum.FillDirection.Vertical, Theme.Spacing.S) })
 	UIController.scaled(rail)
+	table.insert(worldGroups, rail)
 	local gear = Components.button({
 		name = "Settings",
 		text = "⚙",
@@ -260,6 +263,14 @@ function HudController.start()
 	end)
 	player:GetAttributeChangedSignal("XP"):Connect(refreshLevel)
 	player:GetAttributeChangedSignal("Rating"):Connect(refreshRating)
+end
+
+-- Hides the stats and the menu rail (the in-game PC shows its own cash in the
+-- taskbar). Toasts stay visible.
+function HudController.setWorldHudVisible(visible: boolean)
+	for _, group in worldGroups do
+		group.Visible = visible
+	end
 end
 
 function HudController.setSettingsHandler(handler: () -> ())

@@ -16,6 +16,8 @@ local Config = {
 	Valuation = require(script.Valuation),
 	Build = require(script.Build),
 	Inventory = require(script.Inventory),
+	Market = require(script.Market),
+	PC = require(script.PC),
 }
 
 return Config
