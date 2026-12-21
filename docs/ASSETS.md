@@ -50,6 +50,11 @@ Optional later: per-tier tints (via `ImageColor3`, no extra assets).
 | KerbOS wallpaper / logo | M3 (placeholder in) | big faint "KerbOS" text on teal; a small pixel logo would do |
 | Monitor idle screen | M3 (placeholder in) | SurfaceGui text "KerbOS / press any key" on the desk CRT |
 
+## Interaction prompts
+| Asset | Used for | Placeholder now | Source plan | Status |
+|---|---|---|---|---|
+| Key cap / touch "tap" icon | prompt cards (`PromptController`) | amber rounded square with the key letter, "TAP" on touch; gamepad uses Roblox's own button images | icon set (a hand/tap glyph) | placeholder |
+
 ## Animation and 3D (M4)
 | Asset | Used for | Placeholder now | Source plan | Status |
 |---|---|---|---|---|

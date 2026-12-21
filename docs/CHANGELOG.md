@@ -43,6 +43,8 @@
 
 **HUD fix (owner request):** the floating "+$2" / "-$14" was parented inside the cash pill, whose horizontal list layout counted its fixed 160-unit width and stretched the pill while it showed. Floats now live in their own `CashFloats` layer (same position and scale as the top-left group, no layout) and size to their text. Checked: the pill stayed 96–98 px wide while a "+$2" float (26 px) showed.
 
+**Custom interaction prompts (owner request):** new client `PromptController`. Every ProximityPrompt in the world now uses `Style = Custom` and shows our own card in the HUD style: a dark pill with an amber key cap (keyboard key, the gamepad button image, or "TAP" on touch), the action in bold and the object name below. It pops in and fades out, flashes when used, and fills with a progress bar on hold prompts. Several prompts on one object stack in one list with the E action on top (a bench box shows "Open box" above "Pick up"). Clicking or tapping a card uses it. Checked: card on a door box, stacked cards on a bench box in the right order, and a mouse click on the "Open box" card opened the box. No errors.
+
 **How to playtest M4**
 1. Rojo connected, Play. You start with 4 boxes inside your door (from your earlier test buys).
 2. Walk to a box and press **E** (gamepad X) to pick it up. You walk slower and can't sprint.
