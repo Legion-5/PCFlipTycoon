@@ -52,6 +52,10 @@ local function refreshPrompt(prompt: ProximityPrompt)
 		return
 	end
 	local show = isMine(prompt)
+	-- e.g. the bench's Build prompt: not while your hands are full.
+	if prompt:GetAttribute("HideWhileCarrying") == true and player:GetAttribute("Carrying") == true then
+		show = false
+	end
 	if prompt.Name == PLACE_PROMPT then
 		-- Only while carrying, and only when the bench is free (the server marks
 		-- the anchor Busy); otherwise it would steal E from the box's own prompt.
@@ -239,7 +243,12 @@ local function onEvent(kind: unknown, box: unknown, info: unknown)
 		end
 		local title = if type(details.title) == "string" then details.title else "the box"
 		local count = #parts
-		ToastController.show(if count == 1 then `Unboxed {title}.` else `Unboxed {title}: {count} parts.`, "Success")
+		local onBench = if type(details.onBench) == "number" then details.onBench else 0
+		if onBench > 0 then
+			ToastController.show(`{title} is on your workbench. Press B there to finish it.`, "Success")
+		else
+			ToastController.show(if count == 1 then `Unboxed {title}.` else `Unboxed {title}: {count} parts.`, "Success")
+		end
 		SoundController.playUi("Success")
 	elseif kind == "Trashed" then
 		SoundController.play("Delivery", "Trash")

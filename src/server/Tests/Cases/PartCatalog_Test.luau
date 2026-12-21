@@ -135,23 +135,23 @@ return function(t: RunUnitTest.Context)
 		end
 	end)
 
-	-- GDD 6.2: AX1 is Quorin/Ostrava with DDR2 or DDR3; BR2 is Halvex/Brackline
+	-- GDD 6.2: AX1 is Toastwell/Rainbow Republic with DDR2 or DDR3; BR2 is Threadbare/Dragonish
 	-- with DDR3 or DDR4; CR3 (tier 4) uses DDR4.
 	t.test("sockets follow the brand and RAM rules", function()
 		local ramBySocket = { ["SKT-AX1"] = { DDR2 = true, DDR3 = true }, ["SKT-BR2"] = { DDR3 = true, DDR4 = true }, ["SKT-CR3"] = { DDR4 = true } }
 		for _, def in byCat("Motherboard") do
 			expect.truthy(ramBySocket[def.socket :: string][def.ramType :: string])
 			if def.socket == "SKT-AX1" then
-				expect.equal(def.brand, "Ostrava")
+				expect.equal(def.brand, "Rainbow Republic")
 			elseif def.socket == "SKT-BR2" then
-				expect.equal(def.brand, "Brackline")
+				expect.equal(def.brand, "Dragonish")
 			end
 		end
 		for _, def in byCat("CPU") do
 			if def.socket == "SKT-AX1" then
-				expect.equal(def.brand, "Quorin")
+				expect.equal(def.brand, "Toastwell")
 			elseif def.socket == "SKT-BR2" then
-				expect.equal(def.brand, "Halvex")
+				expect.equal(def.brand, "Threadbare")
 			elseif def.socket == "SKT-CR3" then
 				expect.equal(def.tier, 4)
 			end

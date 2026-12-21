@@ -27,7 +27,7 @@ Last updated: 2026-12-20 by Partner (macOS)
 | M2 | Part catalog and inventory | ✅ Done | 67 parts, valuation, compatibility rules |
 | M3 | In-game PC and KerbSide marketplace | ✅ Done | Bedroom, KerbOS desktop, marketplace, Bank |
 | M4 | Delivery and boxes | ✅ Done | Doorbell, carry, open at the bench, trash |
-| M5 | Building and compatibility | ⬜ **Next** | Effort high |
+| M5 | Building and compatibility | 🟨 In progress | 5.1 brands + 5.2 build core done; 5.3 parts, 5.4 multi-step next |
 | M6 | Testing / POST | ⬜ | |
 | M7 | Listings, offers and negotiation | ⬜ | |
 | M8 | Progression and onboarding | ⬜ | |
@@ -43,6 +43,8 @@ Status: ⬜ not started · 🟨 in progress · ✅ done (owner playtest passed) 
 
 Newest first. One line each; details are in `docs/CHANGELOG.md`. Keep about the last 10.
 
+- 2026-12-20 · M5.2 build mode: sit at the bench, install/remove parts, close panel, junk PCs onto the bench
+- 2026-12-20 · M5.1 parody brand names (Toastwell, Threadbare, Restock Never, ...)
 - 2026-12-20 · Custom interaction prompt cards (HUD style, stacked, tap to use)
 - 2026-12-20 · Fix: cash "+$" float no longer stretches the cash display
 - 2026-12-20 · Fix: "Put box down" hidden while the bench is busy (box couldn't be trashed)

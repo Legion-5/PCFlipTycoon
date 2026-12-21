@@ -1,5 +1,65 @@
 # Changelog
 
+## 2026-12-20 · M5 phases 5.1 (brands) and 5.2 (build core) (Partner, macOS)
+Stopped after 5.2 at the owner's request; 5.3 (detailed part models) and 5.4 (multi-step installs) are next.
+
+**5.1 Brands (approved by the owner):** Quorin → Toastwell, Halvex → Threadbare, Zephra → Restock Never, Brightline → Driverfire, Ostrava → Rainbow Republic, Brackline → Dragonish, Dynamo → Pirate Memory, Kettra → DownloadMore, Stackr → Clickodeath, Voltic → Boomtronic, Tower Works → Glass Oven, Frostline → Hot Air Inc. Data only (`PartCatalog`, tests, GDD 6.2, KerbOS boot text). Part ids keep the old words, because they are save keys.
+
+**Studio** (bedroom template)
+- `Bench.Stool` is now a **Seat** facing the bench, with `CanTouch` off, so only the server seats you.
+- New `Bench.BuildAnchor` with the **Build** prompt (keyboard **B**, gamepad **L1**). It's owner-only and hidden while you carry a box.
+- Removed the decorative `Bench.BuildCase`: real cases come from your inventory now.
+
+**Shared**
+- `BuildSteps` (pure): the Compatibility view of a build, the step checklist (done / next / locked / optional / skipped), RAM and drive slot indexes, removal rules.
+- `BuildLayout`: case and board sizes by form factor, brand colours, and where each part sits in the case. `caseFrame` turns the case so its open side faces the build camera.
+- `PartVisuals`: placeholder 3D parts built from data (a board with socket, RAM and PCIe slots; a CPU; stock or tower coolers; RAM with heat spreaders; GPUs with 1–3 fans and a brand stripe; HDD / SSD; PSU; a case with a glass side panel). Phase 5.3 replaces the shapes.
+- `Types.Build` is reshaped: installed parts live in the build, in install order. No migration was needed, because every saved `builds` list was empty. Also new: `BuildSnapshot`, `BuildResult`, remotes `BuildAction` (rate-limited), `ExitBuild` and `BuildState`. Build camera and snap settings are in `Config.Build`.
+
+**Server**
+- `BuildService`:
+  - The Build prompt seats you on the stool and starts build mode. It's refused while carrying a box or if someone else is on the stool.
+  - **install / remove / closePanel / openPanel** each check that you're in build mode and still on your own stool, own the part, and pass `Compatibility`.
+  - Installed parts leave the inventory and are saved in the build. Removed parts go back with their condition and hidden faults.
+  - It draws the PC on the bench for everyone. The build comes back after a rejoin.
+  - Leaving the stool by any route ends build mode.
+- `InventoryService.restore` keeps a part's uid and hidden data.
+- **Junk PCs:** opening a large (junk-PC) box on an empty bench puts the whole machine on the bench with only its missing part left to add. The toast says "… is on your workbench. Press B there to finish it."
+- `DebugHook`: `buildAction`, `buildClear`, `buildState`, `giveJunk`.
+- Tests: `BuildSteps_Test` (6 cases), 71 in total.
+
+**Client**
+- `BuildController`:
+  - **Camera:** freezes movement and tweens the camera to the far end of the bench, so you can see yourself sitting on the stool next to the open case.
+  - **Header:** Workbench, cash and **Done**.
+  - **Step checklist** (left): ✓ done, › next, • locked. Each installed part has an **X** remove button, red when it can come out, and there's a Close/Open side panel button.
+  - **Parts tray** (bottom): your inventory as cards, outlined green if they fit.
+  - **Message strip:** a green "fits" with an **Install** button, or a red reason such as "Install a motherboard first." or "The board already has a CPU."
+  - **Slot glow:** the slot glows green or red in 3D, with an **Install here** button on a green slot.
+  - **Snap:** parts drop in with sparks and a click.
+  - **Leaving:** Done or Backspace / gamepad B stands you up and puts everything back.
+- `DeliveryController`: hides prompts marked `HideWhileCarrying`, and shows the junk-PC "on your workbench" toast.
+
+**Self-test (Studio MCP playtest, your save)**
+- Unit tests 71/71, before and after the UI work.
+- **B** at the bench: seated on the stool (`SeatPart = Stool`, `Sit = true`), build UI open, walk speed 0.
+- Clicked the case card → green ghost slot and "fits … Install". Clicked **Install**: the case appeared on the bench.
+- Debug installs of the rest: "Install a motherboard first." for early RAM, "The board already has a CPU." for a second CPU. Full PC: board, CPU (stock cooler step skipped), 2 × DDR3, GPU, SSD, PSU.
+- Clicked **Close side panel**: the glass panel appeared, "The PC is built!", and remove buttons greyed until reopened.
+- **Done** and **Backspace**: stood up; walk 16, jump, camera, HUD and prompts restored.
+- Stopped and replayed: the build came back on the bench (8 parts).
+- `giveJunk` → large box → bench → open: case, board, CPU, HDD and PSU on the bench, RAM missing. Installed a DDR3 stick into the gap.
+- Output: no errors or warnings from our scripts.
+- **Your save now:** the PC you built during the test was taken apart back into your inventory for the junk-PC test. The bench holds the junk PC (Flow case, Nano N1, Tri T-300, HDD, PSU) plus the DownloadMore DDR3 stick I added; its panel is open.
+
+**How to playtest 5.2**
+1. Rojo connected, Play. Walk to the workbench (right side of the room) and press **B** (gamepad L1). You sit on the stool and the camera moves to look into the case.
+2. Click a part card in the tray. A green outline and glowing slot mean it fits: press **Install** (or the "Install here" button on the slot). Red shows why it doesn't fit.
+3. Work through the list: case, motherboard, CPU, cooler (skipped for stock-cooled CPUs), RAM, graphics card (optional), storage, power supply. Then **Close side panel**.
+4. Open the panel again and press a red **X** to take a part out; it goes back to the tray.
+5. **Done** or **Backspace** to stand up. Rejoin: the build is still on the bench.
+6. Junk PCs: `game.ServerScriptService.Server.DebugHook:Invoke("buildClear", game.Players:GetPlayers()[1].UserId)` to empty the bench, then `...:Invoke("giveJunk", ...)`. Carry the big box to the bench, open it, and the machine appears on the bench with one part missing.
+
 ## 2026-12-20 · M4 delivery and boxes (Partner, macOS)
 **Studio** (new instances only)
 - `ReplicatedStorage.Assets.Boxes`: `Small`, `Medium` and `Large` cardboard boxes (body, two hinged flaps with `Hinge` attachments, tape, a "KerbSide" shipping label).

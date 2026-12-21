@@ -54,7 +54,7 @@ local CASCADE = 28
 local BOOT_LINES = {
 	"KERB BIOS v2.1  (c) Kerb Systems",
 	"Memory test ............ 524288K OK",
-	"Detecting drives ....... Stackr 80GB",
+	"Detecting drives ....... Clickodeath 80GB",
 	"Starting KerbOS ...",
 }
 

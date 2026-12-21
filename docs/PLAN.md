@@ -4,6 +4,8 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done · ⏸ blocked
 
 The design is in `docs/GDD.md`. Milestones follow the order in CLAUDE.md. After each milestone: self-playtest via Studio MCP, fix issues, update CHANGELOG / KNOWN_ISSUES / this file, commit and push, then **stop for the owner's playtest report**.
 
+**Launch scope (decided 2026-12-20, partner request):** this file holds only the core game needed for launch: the full Stage 1 bedroom loop (buy → deliver → build → test → list → sell), progression and onboarding, art, polish, balance and monetisation. Everything that can ship later as a content update (phone, garage, suppliers, extra build depth and extra animations) lives in `docs/UPDATES.md`. Milestone numbers are kept so old references still work; the launch order is M5 → M6 → M7 → M8 → M11 → M12 → M14 → M13.
+
 ---
 
 ## Handoff (2026-12-20, Partner → Legion)
@@ -63,15 +65,20 @@ The design is in `docs/GDD.md`. Milestones follow the order in CLAUDE.md. After 
 Orders and timers, doorbell, box spawn at the door (3 sizes), pick-up with carry pose, open at the bench (tape rip, flaps, pop), trash for $2. Pending orders survive rejoin (box spawns on return).
 **Result:** all built (see CHANGELOG). Not yet: a real carry animation (arms stay at the sides; needs an uploaded animation, listed in ASSETS.md) and an inventory screen (M5's part tray shows unboxed parts).
 
-## M5 · Building and compatibility — ⬜
+## M5 · Building and compatibility — 🟨 5.1 and 5.2 built and self-tested 2026-12-20; paused for owner changes before 5.3
 Build mode camera, part tray, slot highlights, install with snap tween and sound, red/green reasons, step order, remove parts, close panel. Build state saved.
+
+**Phases (approved 2026-12-20):**
+- ✅ **5.1 Brands:** parody names swapped (see GDD 6.2).
+- ✅ **5.2 Build core:** Build prompt (B / L1) seats you on the bench stool; camera, step checklist, parts tray, green/red slots with reasons, install / remove / close panel, server-checked and saved; junk PCs unbox onto an empty bench. Placeholder part shapes (`PartVisuals`).
+- ⬜ **5.3 Real-looking parts:** detailed models per category and tier under `Assets.Parts`, brand variation from data; `PartVisuals.build` switches to them.
+- ⬜ **5.4 Multi-step installs:** lever / paste / screws / cables per part, removal in reverse, optional cable tidying (+5 %).
 
 **Detailed, hands-on building with real-looking parts** (added 2026-12-20, partner request):
 - **Every part looks like the real thing**, not a box: built from Parts and unions under `ReplicatedStorage.Assets.Parts` (one model per `modelName`, with named attachments for its slot). Motherboard with sockets, RAM slots, PCIe slot, SATA ports and VRM heatsinks; CPU with pin grid and heat spreader; tower and stock coolers with fins and fans; RAM sticks with chips and a notch; GPUs with shrouds, fans and a backplate; HDDs and SSDs; PSUs with fan grille and cable bundle; cases with a glass or steel side panel, drive cages and fans.
 - **Each part is unique:** colours, labels (SurfaceGui text with the brand and model), fan count, heatsink shape and size vary by brand and tier, so a tier-4 GPU looks clearly better than a tier-1 one. Tier and brand variations come from data in `PartCatalog`, not separate code.
-- **Multi-step installs** (each step a click or tap with its own tween and sound): place the motherboard on its standoffs and screw it in; lift the CPU socket lever, drop the CPU in (pin-1 triangle lines up), lower the lever; apply thermal paste, then seat and screw the cooler and plug in its fan cable; open the RAM clips and push the sticks in until they click; remove the slot cover, insert the GPU, screw it in; slide in and screw the drive, connect SATA data and power; mount the PSU, then plug in the 24-pin, CPU 8-pin and GPU power cables; close the side panel with its thumbscrews. Removal reverses the steps.
-- **Mobile and controller friendly:** every step is a big highlighted hotspot (≥ 44 px) and the step list shows what's next; gamepad cycles hotspots with the D-pad.
-- Cable management (GDD 5.1 build bonus) becomes a quick optional step: route and tie the cables for the +5 % value bonus.
+- **Installs at launch:** one click or tap per part, which snaps the real-looking model into its slot (attachments line up). Build the slots and models so the multi-step installs in `docs/UPDATES.md` (U4) can be added later without rework.
+- **Mobile and controller friendly:** every slot is a big highlighted hotspot (≥ 44 px) and the checklist shows what's next; gamepad cycles hotspots with the D-pad.
 - Effort: Opus **high** (rules plus a lot of geometry). No ForgeGUI 3D models unless the owner approves specific ones; Parts and unions only.
 
 **Brand names: satirical parodies of real companies** (added 2026-12-20, partner request). Rename the brands in `PartCatalog` and GDD 6.2 to funny parodies that players recognise, while staying clearly fictional as CLAUDE.md requires. Rules, to keep clear of Roblox IP takedowns and trademark trouble:
@@ -88,26 +95,9 @@ My Listings with the asking-price slider and market tick, listing slots and expi
 
 ## M8 · Progression and onboarding — ⬜
 XP, levels, category and tier unlocks, rating stars, the 7-step skippable tutorial with beams and highlights, objective tracker, "While you were away" window, neighbour side job (softlock guard).
+At launch, levels unlock categories and tiers only. Story unlocks (garage, supplier) come with their updates; the objective tracker's last goal can tease "More coming soon".
 
-## M8.5 · Phone — ⬜
-Added 2026-12-20 (partner request). Comes before M9 because the garage unlock (Aunt Rosa's message) and the Stage 3 supplier email arrive on the phone.
-- **Phone in the HUD:** a phone button on the left rail (and a keybind / gamepad button through the Input Action System). The phone slides up from the bottom right as a modern-style handset (Theme HUD style, not retro). Back closes it.
-- **Vibrate and ring:** `Phone.Vibrate` sound and a shake tween with a badge count when something new arrives; a notification banner slides down from the phone's top edge even while it's closed.
-- **Apps:**
-  - **Messages:** story contacts (Aunt Rosa, suppliers, the neighbour) with chat threads; buyer offers also notify here and open the PC's Messages app or let the player Accept / Decline on the go (server-validated, same rules as M7).
-  - **Notifications:** delivery arrived, offer received, listing expired, level up, good deal ending soon on a saved listing.
-  - **Orders:** pending deliveries with countdowns (from M4 orders).
-  - **Wallet:** balance and the last few transactions (read-only, from the Bank data).
-  - **Settings:** opens the existing settings panel.
-- **Data:** a server `PhoneService` owns messages and notifications, saved in the profile (capped list, schema migration), sent to the client as views; story messages are data in a `Config.Phone` / `PhoneScript` module so M9 and M10 only add entries.
-- Works with mouse, touch (≥ 44 px targets) and gamepad (selection navigation).
-- Effort: Opus **medium**.
-
-## M9 · Garage (Stage 2) — ⬜
-Unlock event (phone message, fly-through, plot expands), 2 → 4 benches, shelving with capacity and matching shelf UI, hand cart, refurb station (scrub, paste, capacitor), junk lots and mystery bundles, part-tester bench, upgrades (delivery speed, listing slots, price-history insight). Schema v2 migration.
-
-## M10 · Suppliers (Stage 3) — ⬜
-Supplier email, contract builder UI, pallet deliveries to the garage, pause on low cash, cancellation penalty, storefront "Coming soon" teaser. Schema v3 migration.
+_M8.5 Phone, M9 Garage and M10 Suppliers moved to `docs/UPDATES.md` (U1–U3)._
 
 ## M11 · Art and audio pass (ForgeGUI) — ⬜
 Added to CLAUDE.md on 2026-12-20. Work from `docs/ASSETS.md` only. Order of preference per asset: our ForgeGUI library → free Creator Store → ForgeGUI public library → new generation. Lock one style with a single test asset and get the owner's OK first. Before every paid call, tell the owner what, how many and the estimated credits, and wait. Batch generations (sprite sheets / icon sets). Upload under the group; record IDs in ASSETS.md and Config (SoundConfig, an IconConfig), never in scripts. No 3D models unless the owner approves a specific one.
@@ -119,13 +109,13 @@ Tween everything, hover and press states, particles, sounds for every action, mo
 - Using the PC: sit on the desk chair and type while the desktop is open; stand up on exit.
 - Carrying a box (M4): two-handed carry pose, slower walk; set the box down at the bench.
 - Opening a box: tear-open motion at the bench.
-- Building (M5): reach and push for installing a part, pull for removing one; screwdriver motion when closing the panel.
-- Power On (M6): press the power button; small celebration on a good benchmark, head-scratch on a fault.
-- Trash, cash received, level up: short one-shot reactions.
+- Building (M5): reach and push for installing a part, pull for removing one.
+- Power On (M6): press the power button.
+Extra reactions (celebrations, head-scratch, cash and level-up moments, screwdriver work) are update U5 in `docs/UPDATES.md`.
 Use the R15 Animator with animation assets listed in `docs/ASSETS.md` (free Creator Store or uploaded under the group; IDs in an `AnimationConfig`, never in scripts). Roblox's `generate_animation` tool in Studio can make placeholders. Follow current Roblox best practice (Animation Graphs, the Avatar Joint Upgrade) and check it before starting. Earlier milestones may add simple versions (e.g. the M4 carry pose); this pass makes them consistent and polished.
 
 ## M13 · Balance simulation — ⬜
-`tools/` or a server-only test module that simulates a typical player using the real `Config` and `Valuation` and prints a timeline. Tune Config until: first purchase < 60 s, first sale ≈ 5 min, garage 25–35 min, supplier 60–90 min, no softlock. Also simulate a player who owns the M14 passes (2x Cash, Express Delivery, extra slots) and check that free players are not left far behind.
+`tools/` or a server-only test module that simulates a typical player using the real `Config` and `Valuation` and prints a timeline. Tune Config until: first purchase < 60 s, first sale ≈ 5 min, a satisfying level curve through the Stage 1 content, no softlock. (Garage 25–35 min and supplier 60–90 min targets apply when U2 and U3 ship.) Also simulate a player who owns the M14 passes (2x Cash, Express Delivery, extra slots) and check that free players are not left far behind.
 
 ## M14 · Monetisation (game passes and developer products) — ⬜
 Added 2026-12-20 (partner request, confirmed by Legion; replaces the earlier "no monetisation in Stages 1–3" decision, see Questions answer 7). Prices are in Robux:
@@ -133,7 +123,7 @@ Added 2026-12-20 (partner request, confirmed by Legion; replaces the earlier "no
 | Item | Type | Price | Effect |
 |---|---|---|---|
 | 2x Cash | Game pass | 149 | Doubles all sale income (applied in `WalletService`, not to refunds or debug grants) |
-| Express Delivery | Game pass | 49 | Deliveries arrive 50 % faster (stacks with the Stage 2 delivery upgrade) |
+| Express Delivery | Game pass | 49 | Deliveries arrive 50 % faster (stacks with the garage delivery upgrade once U2 ships) |
 | VIP Seller | Game pass | 199 | +10 % on NPC offer prices and a gold name tag |
 | Extra Listing Slot | Developer product (repeatable) | 15 each | +1 saved listing slot per purchase, capped at 10 bought slots |
 

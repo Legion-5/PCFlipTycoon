@@ -1,0 +1,788 @@
+--!strict
+-- Build mode at the workbench (GDD 5.4, 8: screens 20–22). The server seats
+-- the player on the bench stool and sends "Enter"; this controller then:
+--   - freezes movement and moves the camera to look into the case,
+--   - shows the step checklist (left), the parts tray (bottom) and a message
+--     strip with the Install / Close panel button,
+--   - lights up the slot for the selected part in 3D: green if it fits (tap
+--     the slot or Install), red with the reason if it doesn't,
+--   - animates parts snapping in, and lets installed parts be removed.
+-- Every action goes to the server (BuildAction); the client only uses the
+-- shared rules to light things up. Done / Back (Backspace, gamepad B) leaves.
+
+local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Theme = require(Shared.Theme)
+local Types = require(Shared.Types)
+local Net = require(Shared.Net)
+local PartCatalog = require(Shared.PartCatalog)
+local Compatibility = require(Shared.Compatibility)
+local BuildSteps = require(Shared.BuildSteps)
+local BuildLayout = require(Shared.BuildLayout)
+local Format = require(Shared.Util.Format)
+local Trove = require(Shared.Util.Trove)
+local TweenUtil = require(Shared.Util.TweenUtil)
+
+local Components = require(script.Parent.Parent.UI.Components)
+local UIController = require(script.Parent.UIController)
+local InputController = require(script.Parent.InputController)
+local SoundController = require(script.Parent.SoundController)
+local MovementController = require(script.Parent.MovementController)
+local HudController = require(script.Parent.HudController)
+local InventoryController = require(script.Parent.InventoryController)
+
+type PartView = Types.PartView
+
+local BuildController = {}
+
+local B = Config.Build
+local Colors = Theme.Colors
+local make = Components.make
+local player = Players.LocalPlayer
+
+local STEPS_W = 320
+local ROW_H = 44
+local TRAY_H = 158
+local CARD_W = 128
+local CARD_H = 128
+local STRIP_H = 60
+
+-- State
+local active = false
+local parts: { PartView } = {}
+local panelClosed = false
+local selectedUid: string? = nil
+local busy = false
+local sessionTrove = Trove.new()
+local savedCamera: CFrame? = nil
+local savedFov = 70
+local unfreeze: (() -> ())? = nil
+local popBack: (() -> ())? = nil
+
+-- UI
+local screen: ScreenGui
+local header: Frame
+local cashText: TextLabel
+local stepsList: ScrollingFrame
+local tray: ScrollingFrame
+local trayEmpty: TextLabel
+local strip: Frame
+local stripText: TextLabel
+local stripButton: TextButton
+local stripAction: (() -> ())? = nil
+
+-- 3D slot highlight (local only)
+local ghost: Part? = nil
+local ghostButton: BillboardGui? = nil
+
+-- Helpers ---------------------------------------------------------------------
+
+local function installed(): { BuildSteps.Installed }
+	local out = {}
+	for _, view in parts do
+		table.insert(out, { uid = view.uid, partId = view.partId })
+	end
+	return out
+end
+
+local function buildView(): Compatibility.BuildView
+	return BuildSteps.view(installed(), panelClosed)
+end
+
+local function bench(): Model?
+	local plotIndex = player:GetAttribute("PlotIndex")
+	local plots = Workspace:FindFirstChild(Config.Plots.FolderName)
+	local plot = plots and plots:FindFirstChild(Config.Plots.ModelPrefix .. tostring(plotIndex))
+	local bedroom = plot and plot:FindFirstChild(Config.Plots.BedroomName)
+	local found = bedroom and bedroom:FindFirstChild("Bench")
+	return if found and found:IsA("Model") then found else nil
+end
+
+local function mountCFrame(): CFrame?
+	local b = bench()
+	local top = b and b:FindFirstChild("Top")
+	local mount = top and top:FindFirstChild("CaseMount")
+	return if mount and mount:IsA("Attachment") then mount.WorldCFrame else nil
+end
+
+local function cleanSnapshot(raw: any): ({ PartView }, boolean)
+	local out: { PartView } = {}
+	if type(raw) == "table" and type(raw.parts) == "table" then
+		for _, p in raw.parts do
+			if type(p) == "table" and type(p.uid) == "string" and type(p.partId) == "string" and PartCatalog.get(p.partId) then
+				table.insert(out, { uid = p.uid, partId = p.partId, condition = p.condition, revealed = p.revealed == true })
+			end
+		end
+	end
+	return out, type(raw) == "table" and raw.panelClosed == true
+end
+
+-- Message strip ----------------------------------------------------------------
+
+type Tone = "Info" | "Good" | "Bad"
+
+local function setStrip(text: string, tone: Tone, buttonText: string?, action: (() -> ())?)
+	stripText.Text = text
+	local color = if tone == "Good" then Colors.Success elseif tone == "Bad" then Colors.Danger else Colors.InkSoft
+	TweenUtil.play(strip, Theme.Motion.Fast, { BackgroundColor3 = color })
+	stripAction = action
+	stripButton.Visible = buttonText ~= nil
+	if buttonText then
+		stripButton.Text = buttonText
+	end
+	stripText.Size = if buttonText then UDim2.new(1, -200, 1, 0) else UDim2.new(1, -24, 1, 0)
+end
+
+-- 3D slot highlight ----------------------------------------------------------------
+
+local function clearGhost()
+	if ghost then
+		ghost:Destroy()
+		ghost = nil
+	end
+	if ghostButton then
+		ghostButton:Destroy()
+		ghostButton = nil
+	end
+end
+
+local GHOST_SIZE: { [string]: Vector3 } = {
+	Motherboard = Vector3.new(0.1, 2.4, 2.2),
+	CPU = Vector3.new(0.15, 0.5, 0.5),
+	Cooler = Vector3.new(0.5, 0.9, 0.7),
+	RAM = Vector3.new(0.15, 1.0, 0.12),
+	GPU = Vector3.new(0.4, 0.6, 2.4),
+	Storage = Vector3.new(0.6, 0.2, 0.9),
+	PSU = Vector3.new(0.9, 0.6, 0.95),
+}
+
+local function showGhost(def: Types.PartDef, fits: boolean, onTap: () -> ())
+	clearGhost()
+	local mount = mountCFrame()
+	if not mount then
+		return
+	end
+	local view = buildView()
+	local index = 1
+	for _, view2 in parts do
+		local d = PartCatalog.get(view2.partId)
+		if d and d.category == def.category then
+			index += 1
+		end
+	end
+	local size = if def.category == "Case"
+		then BuildLayout.caseSize(def)
+		elseif def.category == "Motherboard" then Vector3.new(0.1, BuildLayout.boardSize(def).X, BuildLayout.boardSize(def).Y)
+		elseif def.category == "GPU" then Vector3.new(0.4, 0.6, (def.lengthMm or 200) / 100)
+		else GHOST_SIZE[def.category] or Vector3.new(0.5, 0.5, 0.5)
+	local part = Instance.new("Part")
+	part.Name = "BuildSlotGhost"
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.CastShadow = false
+	part.Material = Enum.Material.Neon
+	part.Color = if fits then Colors.Success else Colors.Danger
+	part.Transparency = 0.55
+	part.Size = size
+	part.CFrame = BuildLayout.caseFrame(mount) * BuildLayout.slotCFrame(def.category, index, view.case or (if def.category == "Case" then def else nil), view.motherboard or (if def.category == "Motherboard" then def else nil), def)
+	part.Parent = Workspace
+	ghost = part
+	TweenUtil.play(part, TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Transparency = 0.8 })
+
+	if fits then
+		local billboard: BillboardGui = make("BillboardGui", {
+			Name = "InstallHere",
+			Adornee = part,
+			Size = UDim2.fromOffset(150, 52),
+			AlwaysOnTop = true,
+			LightInfluence = 0,
+			Active = true,
+			Parent = screen,
+		})
+		Components.button({
+			name = "Install",
+			text = "Install here",
+			size = UDim2.fromScale(1, 1),
+			style = "Primary",
+			onActivated = onTap,
+		}).Parent = billboard
+		ghostButton = billboard
+	end
+end
+
+-- Server calls ------------------------------------------------------------------
+
+local render: () -> ()
+
+local function call(action: string, uid: string?)
+	if busy then
+		return
+	end
+	busy = true
+	local ok, res = pcall(function(): any
+		return Net.func("BuildAction"):InvokeServer(action, uid)
+	end)
+	busy = false
+	if not active then
+		return
+	end
+	if not ok or type(res) ~= "table" then
+		setStrip("Couldn't reach the server. Try again.", "Bad")
+		SoundController.playUi("Error")
+		return
+	end
+	if res.snapshot then
+		parts, panelClosed = cleanSnapshot(res.snapshot)
+	end
+	local message = if type(res.message) == "string" then res.message else ""
+	if res.ok then
+		if action == "install" then
+			selectedUid = nil
+		end
+		render()
+		setStrip(message, "Good")
+		if action == "closePanel" then
+			SoundController.playUi("Success")
+		end
+	else
+		SoundController.playUi("Error")
+		render()
+		setStrip(message, "Bad")
+	end
+end
+
+-- Steps panel -------------------------------------------------------------------
+
+local STATE_MARK: { [string]: string } = { done = "✓", next = "›", locked = "•", optional = "+", skipped = "✓" }
+
+local function stepRow(step: BuildSteps.Step, order: number): Frame
+	local row: Frame = make("Frame", {
+		Name = step.key,
+		BackgroundColor3 = if step.state == "next" then Colors.InkHover else Colors.InkSoft,
+		BackgroundTransparency = if step.state == "locked" then 0.5 else 0,
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		LayoutOrder = order,
+	}, {
+		Components.corner(Theme.Radius.Medium),
+		Components.padding(Theme.Spacing.S),
+		Components.list(Enum.FillDirection.Vertical, 2, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Top),
+	})
+	local done = step.state == "done" or step.state == "skipped"
+	local title = Components.label({
+		text = `{STATE_MARK[step.state] or ""}  {step.label}`,
+		size = UDim2.new(1, 0, 0, 26),
+		font = Theme.Fonts.Bold,
+		textSize = Theme.TextSize.Body,
+		color = if done then Colors.Success elseif step.state == "locked" then Colors.TextDim else Colors.Text,
+		layoutOrder = 0,
+	})
+	title.Parent = row
+	if step.hint then
+		Components.label({ text = step.hint, size = UDim2.new(1, 0, 0, 20), textSize = Theme.TextSize.Small, color = Colors.TextDim, layoutOrder = 1 }).Parent = row
+	end
+	local list = installed()
+	for i, uid in step.uids do
+		local view: PartView? = nil
+		for _, p in parts do
+			if p.uid == uid then
+				view = p
+			end
+		end
+		local def = view and PartCatalog.get(view.partId)
+		local line: Frame = make("Frame", {
+			Name = "Part",
+			BackgroundTransparency = 1,
+			Size = UDim2.new(1, 0, 0, ROW_H),
+			LayoutOrder = 1 + i,
+			Parent = row,
+		})
+		Components.label({
+			text = if def then `{PartCatalog.displayName(def)} · {view and view.condition or ""}` else "?",
+			size = UDim2.new(1, -(ROW_H + 8), 1, 0),
+			textSize = Theme.TextSize.Small,
+			color = Colors.Text,
+		}).Parent = line
+		local canRemove = BuildSteps.canRemove(list, panelClosed, uid)
+		local remove = Components.button({
+			name = "Remove",
+			text = "X",
+			size = UDim2.fromOffset(ROW_H, ROW_H),
+			position = UDim2.new(1, 0, 0.5, 0),
+			anchor = Vector2.new(1, 0.5),
+			style = if canRemove then "Danger" else "Ghost",
+			textSize = Theme.TextSize.Body,
+			onActivated = function()
+				local ok, reason = BuildSteps.canRemove(installed(), panelClosed, uid)
+				if ok then
+					call("remove", uid)
+				else
+					SoundController.playUi("Error")
+					setStrip(reason or "That can't come out yet.", "Bad")
+				end
+			end,
+		})
+		remove.Parent = line
+	end
+	return row
+end
+
+local function renderSteps()
+	for _, child in stepsList:GetChildren() do
+		if child:IsA("Frame") or child:IsA("TextButton") then
+			child:Destroy()
+		end
+	end
+	local steps = BuildSteps.steps(installed(), panelClosed)
+	for i, step in steps do
+		if step.key ~= "Panel" then
+			stepRow(step, i).Parent = stepsList
+		end
+	end
+	-- Panel button at the end of the list.
+	local view = buildView()
+	local canClose = Compatibility.canClosePanel(view)
+	local panelButton = Components.button({
+		name = "Panel",
+		text = if panelClosed then "Open side panel" else "Close side panel",
+		size = UDim2.new(1, 0, 0, Theme.TouchTarget),
+		style = if panelClosed then "Secondary" elseif canClose then "Primary" else "Ghost",
+		textSize = Theme.TextSize.Body,
+		layoutOrder = 100,
+		onActivated = function()
+			if panelClosed then
+				call("openPanel")
+			else
+				local ok, reason = Compatibility.canClosePanel(buildView())
+				if ok then
+					call("closePanel")
+				else
+					SoundController.playUi("Error")
+					setStrip(reason or "Not finished yet.", "Bad")
+				end
+			end
+		end,
+	})
+	panelButton.Parent = stepsList
+end
+
+-- Tray --------------------------------------------------------------------------------
+
+local selectPart: (uid: string) -> ()
+
+local function trayCard(view: PartView, order: number): TextButton
+	local def = PartCatalog.get(view.partId) :: Types.PartDef
+	local selected = view.uid == selectedUid
+	local fits = Compatibility.canInstall(buildView(), def)
+	local card: TextButton = make("TextButton", {
+		Name = view.uid,
+		Text = "",
+		AutoButtonColor = false,
+		BackgroundColor3 = if selected then Colors.InkHover else Colors.InkSoft,
+		Size = UDim2.fromOffset(CARD_W, CARD_H),
+		LayoutOrder = order,
+		Selectable = true,
+	}, { Components.corner(Theme.Radius.Medium) })
+	local stroke = Components.stroke(if selected then Colors.Accent elseif fits then Colors.Success else Colors.Line, if selected then 3 else 1.5)
+	stroke.Parent = card
+	local tile: Frame = make("Frame", {
+		Name = "Icon",
+		BackgroundColor3 = Theme.Retro.Category[def.category] or Colors.InkHover,
+		Size = UDim2.new(1, -16, 0, 50),
+		Position = UDim2.fromOffset(8, 8),
+		Parent = card,
+	}, { Components.corner(Theme.Radius.Small) })
+	Components.label({
+		text = Theme.Retro.CategoryCode[def.category] or "?",
+		size = UDim2.fromScale(1, 1),
+		font = Theme.Fonts.Heavy,
+		textSize = Theme.TextSize.Label,
+		alignX = Enum.TextXAlignment.Center,
+	}).Parent = tile
+	local name = Components.label({
+		text = PartCatalog.displayName(def),
+		size = UDim2.new(1, -12, 0, 38),
+		position = UDim2.fromOffset(6, 60),
+		textSize = 15,
+		font = Theme.Fonts.Medium,
+	})
+	name.TextWrapped = true
+	name.TextYAlignment = Enum.TextYAlignment.Top
+	name.TextTruncate = Enum.TextTruncate.AtEnd
+	name.Parent = card
+	Components.label({
+		text = view.condition,
+		size = UDim2.new(1, -12, 0, 20),
+		position = UDim2.new(0, 6, 1, -24),
+		textSize = Theme.TextSize.Small,
+		color = Theme.Retro.Condition[view.condition] or Colors.TextDim,
+		font = Theme.Fonts.Bold,
+	}).Parent = card
+	card.Activated:Connect(function()
+		SoundController.playUi("Click")
+		selectPart(view.uid)
+	end)
+	return card
+end
+
+local function renderTray()
+	for _, child in tray:GetChildren() do
+		if child:IsA("GuiButton") then
+			child:Destroy()
+		end
+	end
+	local list = InventoryController.list()
+	trayEmpty.Visible = #list == 0
+	for i, view in list do
+		trayCard(view, i).Parent = tray
+	end
+	if selectedUid and not InventoryController.get(selectedUid) then
+		selectedUid = nil
+	end
+end
+
+selectPart = function(uid: string)
+	selectedUid = uid
+	local view = InventoryController.get(uid)
+	local def = view and PartCatalog.get(view.partId)
+	renderTray()
+	if not def then
+		clearGhost()
+		return
+	end
+	local ok, reason = Compatibility.canInstall(buildView(), def)
+	local function doInstall()
+		call("install", uid)
+	end
+	showGhost(def, ok, doInstall)
+	if ok then
+		setStrip(`{PartCatalog.displayName(def)} fits. Tap the glowing slot or Install.`, "Good", "Install", doInstall)
+	else
+		setStrip(reason or "That part doesn't fit.", "Bad")
+	end
+end
+
+render = function()
+	if not active then
+		return
+	end
+	clearGhost()
+	renderSteps()
+	renderTray()
+	if selectedUid then
+		selectPart(selectedUid)
+	end
+end
+
+-- Snap animation for a part the server just placed.
+local function animateInstalled(uid: string)
+	task.spawn(function()
+		local b = bench()
+		local holder = b and b:WaitForChild("BuildModel", 2)
+		local model = holder and holder:WaitForChild(uid, 2)
+		if not model or not model:IsA("Model") then
+			return
+		end
+		local target = model:GetPivot()
+		local lift = (mountCFrame() or target).UpVector * B.SnapLift
+		model:PivotTo(target + lift)
+		TweenUtil.number(0, 1, TweenInfo.new(B.SnapSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In), function(alpha: number)
+			if model.Parent then
+				model:PivotTo(target + lift * (1 - alpha))
+			end
+		end)
+		task.delay(B.SnapSeconds, function()
+			local body = model.PrimaryPart
+			if body then
+				SoundController.playAt("Build", "PartSnap", body)
+				local attachment = Instance.new("Attachment")
+				attachment.Parent = body
+				local sparks = Instance.new("ParticleEmitter")
+				sparks.Color = ColorSequence.new(Colors.Accent)
+				sparks.LightEmission = 1
+				sparks.Size = NumberSequence.new(0.08, 0)
+				sparks.Speed = NumberRange.new(3, 6)
+				sparks.SpreadAngle = Vector2.new(180, 180)
+				sparks.Lifetime = NumberRange.new(0.2, 0.4)
+				sparks.Rate = 0
+				sparks.Parent = attachment
+				sparks:Emit(14)
+				task.delay(1, function()
+					attachment:Destroy()
+				end)
+			end
+		end)
+	end)
+end
+
+-- Enter / exit --------------------------------------------------------------------
+
+local function close()
+	if not active then
+		return
+	end
+	active = false
+	sessionTrove:Clean()
+	clearGhost()
+	if popBack then
+		popBack()
+		popBack = nil
+	end
+	if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(screen) then
+		GuiService.SelectedObject = nil
+	end
+	screen.Enabled = false
+	ProximityPromptService.Enabled = true
+	HudController.setWorldHudVisible(true)
+	local camera = Workspace.CurrentCamera
+	local back = savedCamera
+	local function finish()
+		if camera then
+			camera.CameraType = Enum.CameraType.Custom
+			camera.FieldOfView = savedFov
+		end
+		if unfreeze then
+			unfreeze()
+			unfreeze = nil
+		end
+	end
+	if camera and back then
+		local tween = TweenUtil.play(camera, TweenInfo.new(B.CameraTweenSeconds, Enum.EasingStyle.Quint, Enum.EasingDirection.InOut), { CFrame = back })
+		tween.Completed:Once(finish)
+	else
+		finish()
+	end
+end
+
+local function requestExit()
+	Net.event("ExitBuild"):FireServer()
+	close()
+end
+
+local function open(snapshot: any)
+	if active then
+		return
+	end
+	active = true
+	parts, panelClosed = cleanSnapshot(snapshot)
+	selectedUid = nil
+
+	unfreeze = MovementController.freeze("Build")
+	ProximityPromptService.Enabled = false
+	HudController.setWorldHudVisible(false)
+	popBack = InputController.pushMenu(requestExit)
+
+	local camera = Workspace.CurrentCamera
+	local mount = mountCFrame()
+	if camera and mount then
+		savedCamera = camera.CFrame
+		savedFov = camera.FieldOfView
+		camera.CameraType = Enum.CameraType.Scriptable
+		local position = (mount * CFrame.new(B.CameraOffset)).Position
+		local look = (mount * CFrame.new(B.CameraLookOffset)).Position
+		TweenUtil.play(camera, TweenInfo.new(B.CameraTweenSeconds, Enum.EasingStyle.Quint, Enum.EasingDirection.InOut), {
+			CFrame = CFrame.lookAt(position, look),
+			FieldOfView = Config.Movement.BaseFieldOfView,
+		})
+	end
+
+	local function refreshCash()
+		local cash = player:GetAttribute("Cash")
+		cashText.Text = Format.money(if type(cash) == "number" then cash else 0)
+	end
+	refreshCash()
+	sessionTrove:Connect(player:GetAttributeChangedSignal("Cash"), refreshCash)
+	sessionTrove:Add(InventoryController.Changed:Connect(function()
+		if active then
+			render()
+		end
+	end))
+
+	screen.Enabled = true
+	render()
+	setStrip("Pick a part from the tray. Green slots fit.", "Info")
+	SoundController.playUi("Open")
+	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+		local first: GuiObject? = nil
+		for _, child in tray:GetChildren() do
+			if child:IsA("GuiButton") and (not first or child.LayoutOrder < (first :: GuiObject).LayoutOrder) then
+				first = child
+			end
+		end
+		GuiService.SelectedObject = first
+	end
+end
+
+local function onState(kind: unknown, snapshot: unknown, info: unknown)
+	if kind == "Enter" then
+		open(snapshot)
+	elseif kind == "Exit" then
+		close()
+	elseif kind == "Changed" then
+		if active then
+			parts, panelClosed = cleanSnapshot(snapshot)
+			render()
+		end
+		local details: { [string]: any } = if type(info) == "table" then info :: any else {}
+		if type(details.installed) == "string" then
+			animateInstalled(details.installed)
+		elseif type(details.removed) == "string" then
+			local b = bench()
+			local top = b and b:FindFirstChild("Top")
+			if top and top:IsA("BasePart") then
+				SoundController.playAt("Build", "PartRemove", top)
+			end
+		end
+	end
+end
+
+-- UI construction ---------------------------------------------------------------------
+
+function BuildController.init()
+	-- Under the HUD (10) so toasts show on top; the HUD stats are hidden in build mode.
+	screen = UIController.newScreen("PCFlipBuild", 9)
+	screen.Enabled = false
+
+	-- Header: title, cash, Done
+	header = make("Frame", {
+		Name = "Header",
+		BackgroundColor3 = Colors.Ink,
+		BackgroundTransparency = Theme.PanelTransparency,
+		Size = UDim2.fromOffset(STEPS_W, Theme.TouchTarget),
+		Position = UDim2.fromOffset(16, 12),
+		Parent = screen,
+	}, { Components.corner(Theme.Radius.Pill), Components.stroke() })
+	UIController.scaled(header)
+	Components.label({
+		text = "Workbench",
+		size = UDim2.new(0, 130, 1, 0),
+		position = UDim2.fromOffset(18, 0),
+		font = Theme.Fonts.Heavy,
+		textSize = Theme.TextSize.Label,
+	}).Parent = header
+	cashText = Components.label({
+		name = "Cash",
+		text = "$0",
+		size = UDim2.new(0, 80, 1, 0),
+		position = UDim2.fromOffset(140, 0),
+		font = Theme.Fonts.Bold,
+		color = Colors.Accent,
+	})
+	cashText.Parent = header
+	Components.button({
+		name = "Done",
+		text = "Done",
+		size = UDim2.fromOffset(90, Theme.TouchTarget - 10),
+		position = UDim2.new(1, -5, 0.5, 0),
+		anchor = Vector2.new(1, 0.5),
+		style = "Primary",
+		onActivated = requestExit,
+	}).Parent = header
+
+	-- Steps panel (left)
+	local stepsPanel = Components.panel({
+		Name = "Steps",
+		Size = UDim2.new(0, STEPS_W, 1, -(12 + Theme.TouchTarget + 12 + TRAY_H + 24)),
+		Position = UDim2.fromOffset(16, 12 + Theme.TouchTarget + 12),
+		Parent = screen,
+	})
+	UIController.scaled(stepsPanel)
+	stepsList = make("ScrollingFrame", {
+		Name = "List",
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Size = UDim2.new(1, -16, 1, -16),
+		Position = UDim2.fromOffset(8, 8),
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollBarThickness = 6,
+		ScrollBarImageColor3 = Colors.Line,
+		Selectable = false,
+		Parent = stepsPanel,
+	}, { Components.list(Enum.FillDirection.Vertical, Theme.Spacing.S, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Top) })
+
+	-- Tray (bottom)
+	local trayPanel = Components.panel({
+		Name = "Tray",
+		Size = UDim2.new(0, 900, 0, TRAY_H),
+		Position = UDim2.new(0.5, 0, 1, -12),
+		AnchorPoint = Vector2.new(0.5, 1),
+		Parent = screen,
+	})
+	UIController.scaled(trayPanel)
+	tray = make("ScrollingFrame", {
+		Name = "Cards",
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Size = UDim2.new(1, -20, 1, -16),
+		Position = UDim2.fromOffset(10, 8),
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.X,
+		ScrollingDirection = Enum.ScrollingDirection.X,
+		ScrollBarThickness = 6,
+		ScrollBarImageColor3 = Colors.Line,
+		Selectable = false,
+		Parent = trayPanel,
+	}, { Components.list(Enum.FillDirection.Horizontal, Theme.Spacing.S, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Top) })
+	trayEmpty = Components.label({
+		text = "No loose parts. Buy some on KerbSide, then open the boxes here.",
+		size = UDim2.new(1, -40, 1, 0),
+		position = UDim2.fromOffset(20, 0),
+		color = Colors.TextDim,
+		alignX = Enum.TextXAlignment.Center,
+	})
+	trayEmpty.Parent = trayPanel
+
+	-- Message strip (above the tray)
+	strip = make("Frame", {
+		Name = "Strip",
+		BackgroundColor3 = Colors.InkSoft,
+		Size = UDim2.fromOffset(720, STRIP_H),
+		Position = UDim2.new(0.5, 0, 1, -(12 + TRAY_H + 10)),
+		AnchorPoint = Vector2.new(0.5, 1),
+		Parent = screen,
+	}, { Components.corner(Theme.Radius.Pill), Components.stroke() })
+	UIController.scaled(strip)
+	stripText = Components.label({
+		name = "Text",
+		text = "",
+		size = UDim2.new(1, -24, 1, 0),
+		position = UDim2.fromOffset(22, 0),
+		font = Theme.Fonts.Bold,
+		textSize = Theme.TextSize.Body,
+	})
+	stripText.Parent = strip
+	stripButton = Components.button({
+		name = "Action",
+		text = "Install",
+		size = UDim2.fromOffset(160, STRIP_H - 8),
+		position = UDim2.new(1, -4, 0.5, 0),
+		anchor = Vector2.new(1, 0.5),
+		style = "Primary",
+		onActivated = function()
+			if stripAction then
+				stripAction()
+			end
+		end,
+	})
+	stripButton.Visible = false
+	stripButton.Parent = strip
+
+	Net.event("BuildState").OnClientEvent:Connect(onState)
+end
+
+-- True while build mode is open (other controllers can check this).
+function BuildController.isActive(): boolean
+	return active
+end
+
+return BuildController

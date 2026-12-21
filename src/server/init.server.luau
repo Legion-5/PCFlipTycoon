@@ -16,6 +16,7 @@ local SettingsService = require(Services.SettingsService)
 local PlotService = require(Services.PlotService)
 local InventoryService = require(Services.InventoryService)
 local MarketService = require(Services.MarketService)
+local BuildService = require(Services.BuildService)
 local DeliveryService = require(Services.DeliveryService)
 local DebugService = require(Services.DebugService)
 
@@ -30,6 +31,7 @@ local ORDER: { Service } = {
 	PlotService :: any,
 	InventoryService :: any,
 	MarketService :: any,
+	BuildService :: any,
 	DeliveryService :: any,
 	DebugService :: any,
 }

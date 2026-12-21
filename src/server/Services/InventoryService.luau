@@ -97,6 +97,18 @@ function InventoryService.add(player: Player, partId: string, condition: Types.C
 	return part
 end
 
+-- Puts an existing part instance back (e.g. taken out of a build), keeping
+-- its uid, condition and hidden faults. Returns false if the inventory is full.
+function InventoryService.restore(player: Player, part: PartInstance): boolean
+	local data = DataService.getData(player)
+	if not data or data.inventory[part.uid] or InventoryService.count(player) >= Config.Inventory.MaxItems then
+		return false
+	end
+	data.inventory[part.uid] = part
+	notify(player, { part }, {})
+	return true
+end
+
 -- Takes a part out of the inventory (sold, installed, trashed). Returns it, or
 -- nil if the player doesn't own it.
 function InventoryService.remove(player: Player, uid: string): PartInstance?

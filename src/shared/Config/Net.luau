@@ -12,6 +12,8 @@ local RateLimits: { [string]: Limit } = {
 	GetMarket = { Capacity = 6, RefillPerSecond = 0.5 }, -- once per PC open
 	BuyListing = { Capacity = 4, RefillPerSecond = 1 },
 	GetLedger = { Capacity = 6, RefillPerSecond = 0.5 }, -- Bank app open / refresh
+	BuildAction = { Capacity = 6, RefillPerSecond = 3 }, -- install / remove clicks
+	ExitBuild = { Capacity = 3, RefillPerSecond = 1 },
 }
 
 return table.freeze({

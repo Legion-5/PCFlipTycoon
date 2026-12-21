@@ -27,6 +27,7 @@ local DataService = require(script.Parent.DataService)
 local PlotService = require(script.Parent.PlotService)
 local InventoryService = require(script.Parent.InventoryService)
 local WalletService = require(script.Parent.WalletService)
+local BuildService = require(script.Parent.BuildService)
 
 type Order = Types.Order
 type BoxState = Types.BoxState
@@ -367,6 +368,7 @@ onOpen = function(player: Player, box: Model)
 	end
 
 	local opened = {}
+	local uids: { string } = {}
 	for _, item in order.items do
 		local part = InventoryService.add(player, item.partId, item.condition, {
 			trueCondition = item.trueCondition,
@@ -376,6 +378,7 @@ onOpen = function(player: Player, box: Model)
 		})
 		if part then
 			table.insert(opened, { partId = item.partId, listed = item.condition, condition = item.trueCondition })
+			table.insert(uids, part.uid)
 		end
 	end
 	order.status = "Opened"
@@ -392,9 +395,16 @@ onOpen = function(player: Player, box: Model)
 			part.Anchored = true
 		end
 	end
+	-- A junk PC (large box) goes straight onto an empty bench as a build, so
+	-- the player only has to add the missing part (GDD 5.10 tutorial).
+	local onBench = 0
+	if order.boxType == "Large" and BuildService.isBenchEmpty(player) then
+		onBench = BuildService.autoInstall(player, uids, true)
+	end
+
 	setState(box, "Empty")
 	refreshPrompts(box)
-	event(player, "Opened", box, { title = order.title, parts = opened })
+	event(player, "Opened", box, { title = order.title, parts = opened, onBench = onBench })
 end
 
 onTrash = function(player: Player, box: Model)

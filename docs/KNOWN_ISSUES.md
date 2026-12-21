@@ -8,6 +8,9 @@
 - **Studio MCP test tools:** simulated gamepad buttons (e.g. L3) don't register as gamepad input, so gamepad paths need a real controller. In the Device Simulator, simulated clicks land offset from the target; calibrate before clicking.
 
 ## Game / Studio settings
+- **M5 template changes are in the place only:** the stool is now a Seat, `BuildAnchor` + Build prompt were added and `BuildCase` removed (bedroom template). Save the place (File → Save to Roblox).
+- **Build mode placeholder parts:** simple shapes from `PartVisuals`; RAM sticks are partly hidden behind the GPU on small boards. Phase 5.3 brings detailed models.
+- **Build mode untested on phone and controller** (tray and buttons are 44 px+ and gamepad-selectable, but not tried on a device).
 - **Server command bar / MCP can't reach the playtest server while collaborators are in the live session** ("Another user is already debugging the Server DataModel"; MCP: "Target is not reachable"). Run debug commands when you're alone in the place, or restart the playtest after they leave.
 - **No carry animation yet.** The box is welded in front of the character but the arms stay down. A carry animation has to be uploaded under the group (ASSETS.md).
 - **No inventory screen yet.** Unboxed parts are in the inventory but only show in toasts and the pop effect until M5's build tray.

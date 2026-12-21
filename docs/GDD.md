@@ -231,17 +231,19 @@ export type PartDef = {
 
 Only valid properties per category are set; the rules engine (6.5) reads these fields and does not hard-code brands. Clients `require` PartCatalog directly (it's in ReplicatedStorage and holds no secrets), so there is no CatalogService.
 
-### 6.2 Brands (fictional)
-- CPUs: **Quorin**, **Halvex**. Model names are invented (no real model numbers).
-- Motherboards: **Ostrava**, **Brackline**.
-- RAM: **Dynamo**, **Kettra**.
-- GPUs: **Zephra**, **Brightline**.
-- Storage: **Stackr** (HDD/SSD)
-- PSU: **Voltic**
-- Cases/coolers: **Tower Works**, **Frostline**.
+### 6.2 Brands (fictional parodies, approved 2026-12-20)
+Each brand jokes about a reputation; none is a real name, a one-letter change or a sound-alike, and none uses real logos, colours or model numbers.
+- CPUs: **Toastwell** (runs hot), **Threadbare** (endless cores, budget feel). Model names are invented.
+- Motherboards: **Rainbow Republic** (RGB on everything), **Dragonish** (gamer-dragon branding).
+- RAM: **Pirate Memory**, **DownloadMore** ("download more RAM").
+- GPUs: **Restock Never** (always sold out), **Driverfire** (great value, wobbly drivers).
+- Storage: **Clickodeath** (HDDs that click before dying).
+- PSU: **Boomtronic** (suspiciously cheap).
+- Cases/coolers: **Glass Oven** (all-glass, no airflow), **Hot Air Inc.**
 - Marketplace: **KerbSide**. Suppliers (Stage 3): **Halden Components**, **Quayside Parts Co**, **Brackwater Surplus**.
+- Part ids (`cpu_quorin_…`) keep the old brand words: they are save keys, so they never change.
 
-Sockets: `SKT-AX1` (Quorin / Ostrava, DDR2 and DDR3), `SKT-BR2` (Halvex / Brackline, DDR3 and DDR4). `SKT-CR3` (tier 4, both brands, DDR4) arrives with Stage 3 suppliers.
+Sockets: `SKT-AX1` (Toastwell / Rainbow Republic, DDR2 and DDR3), `SKT-BR2` (Threadbare / Dragonish, DDR3 and DDR4). `SKT-CR3` (tier 4, both brands, DDR4) arrives with Stage 3 suppliers.
 
 ### 6.3 Parts (full list: `src/shared/PartCatalog.luau`, 67 parts)
 
@@ -580,6 +582,8 @@ Key starting values (*tune*):
 - (M3) **Each player has their own KerbSide feed**, rolled for their level and not saved (a rejoin rolls a new one). Players never compete for the same listing; the "other buyers" who take good deals are simulated. Every feed keeps at least 5 listings at $30 or less so a new player can buy within a minute.
 - (M3) A purchase is saved as an `Order` that holds the listed parts (with their hidden truth); M4 delivers it as a box. Buying requires standing within 14 studs of your own desk.
 - (M3) The marketplace shows a "Market est." price at the listed condition, so players can spot deals; the true condition stays hidden.
+- (M5) Build mode starts with the **Build** prompt (keyboard B, gamepad L1, so it never clashes with E prompts on a bench box) and seats you on the bench stool; leaving the stool ends it. The build camera looks into the case from the end of the bench, so the seated player stays in view.
+- (M5) A junk PC (large box) opened while the bench is empty goes straight onto the bench as a build with only its missing part to add; otherwise it unboxes as loose parts.
 - (M4) Opening a box reveals each part's true condition (with a "Not as described" or "Lucky!" toast). Faults stay hidden until testing (M6).
 - (M4) Boxes are put down only at the workbench (small/medium on the bench, large on the floor beside it), one at a time. Dying while carrying returns the box to the door.
 - (M3) While the PC is open the character can't move or jump (`MovementController.freeze`); the HUD stats hide, toasts stay.

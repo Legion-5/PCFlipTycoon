@@ -78,16 +78,34 @@ export type PartView = {
 	revealed: boolean,
 }
 
+-- A PC on a workbench (saved). Installed parts leave the inventory and live
+-- here, in install order (that order decides which RAM / drive slot is which).
 export type Build = {
 	id: string,
-	benchId: string,
-	caseUid: string?,
-	slots: { [string]: string },
+	benchId: string, -- "Bedroom" (Stage 2 adds garage benches)
+	parts: { PartInstance },
+	panelClosed: boolean,
 	poweredOn: boolean,
 	lastTestScore: number?,
 	cableManaged: boolean,
 	cleaned: boolean,
 }
+
+-- What the client sees of a build.
+export type BuildSnapshot = {
+	benchId: string,
+	parts: { PartView },
+	panelClosed: boolean,
+}
+
+export type BuildResult = {
+	ok: boolean,
+	message: string,
+	snapshot: BuildSnapshot?,
+}
+
+-- Server -> client build-mode events.
+export type BuildEventKind = "Enter" | "Exit" | "Changed"
 
 -- One part inside a marketplace listing or an order, with the hidden truth.
 -- Server only: the client sees ListingView.

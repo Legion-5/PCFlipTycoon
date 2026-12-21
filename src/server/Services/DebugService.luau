@@ -17,6 +17,7 @@ local PlotService = require(script.Parent.PlotService)
 local InventoryService = require(script.Parent.InventoryService)
 local MarketService = require(script.Parent.MarketService)
 local DeliveryService = require(script.Parent.DeliveryService)
+local BuildService = require(script.Parent.BuildService)
 local PlayerStateService = require(script.Parent.PlayerStateService)
 local NetServer = require(script.Parent.Parent.Util.NetServer)
 
@@ -148,6 +149,37 @@ local commands: { [string]: Command } = {
 		end
 		return n
 	end,
+	-- giveJunk() -> a free junk PC parcel (large box) at the door within a second.
+	giveJunk = function(player: Player): boolean
+		local data = DataService.getData(player)
+		if not data then
+			return false
+		end
+		local ListingGenerator = require(script.Parent.Parent.Market.ListingGenerator)
+		local listing = ListingGenerator.generate(Random.new(), {
+			now = os.time(),
+			level = 4,
+			newId = function(): string
+				return "debugjunk"
+			end,
+			forceKind = "JunkPC",
+		})
+		if not listing or listing.kind ~= "JunkPC" then
+			return false
+		end
+		table.insert(data.orders, {
+			id = (game:GetService("HttpService"):GenerateGUID(false):gsub("-", "")),
+			listingId = "debug",
+			title = listing.title,
+			items = listing.items,
+			price = 0,
+			orderedAt = os.time(),
+			arriveAt = os.time(),
+			status = "Pending",
+			boxType = "Large",
+		})
+		return true
+	end,
 	arriveAll = function(player: Player): number
 		return DeliveryService.debugArriveAll(player)
 	end,
@@ -157,6 +189,18 @@ local commands: { [string]: Command } = {
 	end,
 	boxes = function(player: Player): { [string]: any }
 		return DeliveryService.debugState(player)
+	end,
+	-- Building (M5) ------------------------------------------------------------
+	-- buildAction(action, uid?): "install" | "remove" | "closePanel" | "openPanel", without sitting
+	buildAction = function(player: Player, action: string, uid: string?): any
+		return BuildService.debugAction(player, action, uid)
+	end,
+	-- Puts every part on the bench back in the inventory.
+	buildClear = function(player: Player): number
+		return BuildService.debugClear(player)
+	end,
+	buildState = function(player: Player): any
+		return BuildService.getSnapshot(player)
 	end,
 	-- Sets XP directly (to test level-gated listings), then rebuilds the feed.
 	setXp = function(player: Player, xp: number): boolean
