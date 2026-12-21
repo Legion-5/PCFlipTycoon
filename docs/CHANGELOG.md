@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-21 · M11 started: minimal style and part icons (Partner, macOS)
+- **Owner playtest of M8 (partial):** steps 1–4 passed. Steps 1–3 were played on the old save, where the tutorial was already finished, so the guided tutorial itself didn't run for them. Steps 5–7 (rejoin and accept, Skip and Jobs, touch and controller) are still open.
+- **Minimal style for the whole game** (owner decision, GDD 12). ForgeGUI style "PCFlipTycoon" v2 made from the owner's reference render.
+- **Part icons:** one ForgeGUI 3×3 sheet for all 9 icons (8 categories and junk PCs), sliced and uploaded under the group by the owner (Asset Manager). IDs in `src/shared/IconConfig.luau`. KerbOS tiles (KerbSide, My Listings, details, Diagnostics) and the bench tray show them; an empty ID falls back to the coloured tile. The icons are interim until the Blender models land.
+- **Credits:** about 2,000 per image on the Free plan (2 images: the GPU style test and the sheet). About 6,000 left.
+- **Tried and reverted:** a checklist version of the tutorial card. It didn't fit phones.
+- **New idea recorded:** U7, the desk PC and its OS upgrade as the player levels (retro → minimal).
+- **Tested:** 140/140 in fresh Play. All 9 images are owned by the group and load in game.
+- **Playtest:** open KerbSide and check each category's icon in the feed, the details panel and My Listings, then sit at the bench and check the tray.
+
 ## 2026-12-21 · Two fixes after reviewing M8 (Legion, on the Mac)
 - **Tutorial:** selling a loose part no longer ends the tutorial or pays the XP for skipped steps. Only selling a PC finishes it.
 - **KerbSide:** RAM and CPUs that fit a loose or ordered motherboard show MATCH, even with a different board on the bench. The details say "Fits your loose DDR3 board, not the one on the bench".

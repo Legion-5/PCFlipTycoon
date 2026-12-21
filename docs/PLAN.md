@@ -99,6 +99,7 @@ Build mode camera, part tray, slot highlights, install with snap tween and sound
 - For each part, use the exact PartCatalog.modelName (`Category_T<tier>_<id>`). Match BuildLayout dimensions in studs and the installed model's -X facing. Include a scale reference and a manifest mapping catalog ID to export and texture files.
 - Test in a staging folder first. In Studio set PrimaryPart and pivot to match Mount, retain the Nameplate and direct SidePanel part where applicable. Verify clips, cable ties, fan clearance, panel movement and slot alignment on small and large boards. Check mobile performance with six populated benches.
 - After review, put approved group-owned models under ReplicatedStorage.Assets.Parts using the exact keys. Check both the assembly preview and final installed model. Record IDs and remaining work in ASSETS.md. Keep fallback generation for missing keys.
+- **Icons follow the models.** The current part icons (M11, ForgeGUI, minimal style) are interim. Once a category's models are in, redo its icon to match, ideally a render of the final model in the minimal style (GDD 12). Swap the IDs in IconConfig only.
 
 ## M6 · Testing / POST — 🧪 built, owner playtest pending
 Power On sequence (beep, fans, BIOS screen, benchmark counter), fault symptoms (NoBoot, Artifacting, RandomShutdown), Diagnostics app hints, part-swap diagnosis.
@@ -121,7 +122,7 @@ XP and tier unlocks at levels 3, 6 and 9, guided first sale, objectives, offline
 
 _M8.5 Phone, M9 Garage and M10 Suppliers moved to `docs/UPDATES.md` (U1–U3)._
 
-## M11 · Art and audio pass (ForgeGUI) — ⬜
+## M11 · Art and audio pass (ForgeGUI) — 🟨 in progress (style locked, part icons in game 2026-12-21)
 Added to CLAUDE.md on 2026-12-20. Work from `docs/ASSETS.md` only. Order of preference per asset: our ForgeGUI library → free Creator Store → ForgeGUI public library → new generation. Lock one style with a single test asset and get the owner's OK first. Before every paid call, tell the owner what, how many and the estimated credits, and wait. Batch generations (sprite sheets / icon sets). Upload under the group; record IDs in ASSETS.md and Config (SoundConfig, an IconConfig), never in scripts. No 3D models unless the owner approves a specific one.
 
 ## M12 · Polish pass — ⬜

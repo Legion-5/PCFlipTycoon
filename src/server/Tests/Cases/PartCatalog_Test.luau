@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local PartCatalog = require(ReplicatedStorage.Shared.PartCatalog)
 local Compatibility = require(ReplicatedStorage.Shared.Compatibility)
+local IconConfig = require(ReplicatedStorage.Shared.IconConfig)
 local RunUnitTest = require(script.Parent.Parent.RunUnitTest)
 
 type PartDef = typeof(PartCatalog.all()[1])
@@ -320,5 +321,16 @@ return function(t: RunUnitTest.Context)
 		view.motherboard = fake
 		local needed = Compatibility.requiredWatts(view)
 		expect.truthy(maxOf("PSU", "outputWatts") >= needed)
+	end)
+
+	-- Every category (and junk PCs) has an icon entry; IDs are empty or asset ids.
+	t.test("IconConfig covers every part category with well-formed ids", function()
+		for _, category in PartCatalog.Categories do
+			expect.truthy(IconConfig.Parts[category] ~= nil)
+		end
+		expect.truthy(IconConfig.Parts.JunkPC ~= nil)
+		for _, id in IconConfig.Parts do
+			expect.truthy(id == "" or string.match(id, "^rbxassetid://%d+$") ~= nil)
+		end
 	end)
 end

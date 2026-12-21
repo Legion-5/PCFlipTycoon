@@ -9,6 +9,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Theme = require(Shared.Theme)
+local IconConfig = require(Shared.IconConfig)
 local TweenUtil = require(Shared.Util.TweenUtil)
 local Trove = require(Shared.Util.Trove)
 
@@ -228,7 +229,8 @@ function Retro.field(props: { [string]: any }?): Frame
 	return frame
 end
 
--- Placeholder part icon: a coloured tile with a short code (docs/ASSETS.md).
+-- A part icon: the uploaded image from IconConfig, or until there is one a
+-- coloured tile with a short code (docs/ASSETS.md).
 function Retro.categoryTile(category: string, size: number): Frame
 	local tile: Frame = make("Frame", {
 		Name = "Icon",
@@ -237,6 +239,18 @@ function Retro.categoryTile(category: string, size: number): Frame
 		BorderSizePixel = 0,
 	})
 	Retro.bevel(tile, true)
+	local image = IconConfig.forCategory(category)
+	if image then
+		make("ImageLabel", {
+			Name = "Image",
+			BackgroundTransparency = 1,
+			Image = image,
+			ScaleType = Enum.ScaleType.Fit,
+			Size = UDim2.fromScale(1, 1),
+			Parent = tile,
+		})
+		return tile
+	end
 	local code = Retro.label({
 		text = R.CategoryCode[category] or "?",
 		size = UDim2.fromScale(1, 1),

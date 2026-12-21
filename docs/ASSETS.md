@@ -3,7 +3,9 @@
 The single list of art and audio the game needs (CLAUDE.md, "Art and audio assets"). Add every need here as soon as a milestone uses a placeholder for it. Nothing gets generated ad hoc: the art and audio pass (PLAN M11) works through this list in planned batches.
 
 **Source order:** 1) our ForgeGUI library/project → 2) free Creator Store / Toolbox → 3) ForgeGUI public library → 4) new ForgeGUI generation (ask first, with count and credit estimate).
-**Style:** not locked yet. One style for the whole game: clean, readable, slightly retro-tech, palette from `src/shared/Theme.luau` (Ink 1E2430, Accent F2A33A, Text F5F2EC, Xp 7C6CF0, Star FFD25E). Generate one test asset, owner approves, then reuse.
+**Style:** ForgeGUI style **"PCFlipTycoon" v2, minimal** (v1 was less minimal) (style id `099b0524-3a61-4367-9580-9211f0be0972`), created 2026-12-21 from the owner's reference render of the plots (soft low-poly 3D, matte sage / off-white / slate blue, wood and cardboard, amber accent F2A33A). Reference image asset `5ee8f936-893b-44d7-9343-688b2918c7d7`. Use type `icon_gfx` with `style_application: text_and_images` so the reference image applies.
+**Style test (2026-12-21):** one `Part_GPU` icon, job `92cd8cce-7742-4ecf-b026-d9d8b8a57b5d`, saved locally as `concepts/forgegui/style_test_part_gpu.png` (1024×1024, no watermark). Owner asked for a minimal style for the whole game (GDD 12), so the style was revised to v2.
+**Part icon sheet (2026-12-21):** one 3×3 sheet of all 9 part icons in style v2, job `685a0edc-7036-4852-b072-004d1b681cb2` (about 2,000 credits each image on the Free plan: 10,000 → 7,986 after the test). Sheet at `concepts/forgegui/part_icon_sheet_3x3.png`, sliced to 256×256 files in `concepts/forgegui/icons/` (named by iconKey). Owner approved the set on 2026-12-21 and uploaded it under the group (Group 967590139, checked in Studio). **These icons are interim:** when the Blender models arrive (PLAN.md, Blender model update), each part's look will change and vary by brand and tier, so the icons may be redone to match, ideally rendered from the final models. Keep icons behind IconConfig keys so swapping them needs no code change. IDs are in `src/shared/IconConfig.luau`.
 **Upload:** under the Roblox group (or public Creator Store assets). Record final IDs here and in Config (SoundConfig / IconConfig), never in scripts.
 
 Status: `placeholder` (in game, temporary) · `chosen` (source picked, not in game) · `final` (in game, ID recorded).
@@ -38,16 +40,16 @@ Each catalog part has `iconKey = "Part_<Category>"` (`src/shared/PartCatalog.lua
 
 | iconKey | Used for | Size | Placeholder now | Source plan | Status | Final ID |
 |---|---|---|---|---|---|---|
-| Part_CPU | marketplace, inventory, shelves | 128×128 | coloured tile with a short code ("CPU"), colours in `Theme.Retro.Category` | one icon set / sprite sheet of all 8 | planned | |
-| Part_Motherboard | 〃 | 128×128 | 〃 | 〃 | planned | |
-| Part_RAM | 〃 | 128×128 | 〃 | 〃 | planned | |
-| Part_GPU | 〃 | 128×128 | 〃 | 〃 | planned | |
-| Part_Storage | 〃 | 128×128 | 〃 | 〃 | planned | |
-| Part_PSU | 〃 | 128×128 | 〃 | 〃 | planned | |
-| Part_Case | 〃 | 128×128 | 〃 | 〃 | planned | |
-| Part_Cooler | 〃 | 128×128 | 〃 | 〃 | planned | |
+| Part_CPU | marketplace, inventory, shelves | 128×128 | coloured tile with a short code ("CPU"), colours in `Theme.Retro.Category` | one icon set / sprite sheet of all 8 | final (interim, see Blender note) | 102741665985168 |
+| Part_Motherboard | 〃 | 128×128 | 〃 | 〃 | final (interim, see Blender note) | 71595575369952 |
+| Part_RAM | 〃 | 128×128 | 〃 | 〃 | final (interim, see Blender note) | 77091981059254 |
+| Part_GPU | 〃 | 128×128 | 〃 | 〃 | final (interim, see Blender note) | 123014017965825 |
+| Part_Storage | 〃 | 128×128 | 〃 | 〃 | final (interim, see Blender note) | 77931200682541 |
+| Part_PSU | 〃 | 128×128 | 〃 | 〃 | final (interim, see Blender note) | 94514794451024 |
+| Part_Case | 〃 | 128×128 | 〃 | 〃 | final (interim, see Blender note) | 135351391076171 |
+| Part_Cooler | 〃 | 128×128 | 〃 | 〃 | final (interim, see Blender note) | 121176784055391 |
 
-| JunkPC | marketplace junk-PC listings | 128×128 | grey tile "PC" | same icon set | placeholder | |
+| JunkPC | marketplace junk-PC listings | 128×128 | grey tile "PC" | same icon set | final (interim, see Blender note) | 98918944845759 |
 
 Brand colours for icons and models are in `BuildLayout.BrandColor` and `BrandTrim` (they hint at real companies; never copy a real logo or exact shade).
 

@@ -105,3 +105,7 @@ After both, $100 of the starting $150 is left, and the dearest guaranteed starte
 
 ## Blender model update · independent artist schedule
 The third contributor can work when available, including before launch. See the [brief in PLAN.md](PLAN.md#blender-model-update) and track deliveries in ASSETS.md. Existing generated models remain available while replacements are reviewed.
+
+## U7 · Desk PC and OS upgrades — ⬜
+Owner idea 2026-12-21. The player's own desk PC starts old, so KerbOS starts retro. At set levels the player can upgrade the desk PC, and the OS look upgrades with it: each step cleaner and more minimal, ending on a modern minimal OS (GDD 12). Needs a plan and the owner's OK: which levels, what each upgrade costs, how many OS looks, and whether upgrades add anything besides looks (for example faster KerbSide refresh). Theme work only for the OS looks; no extra paid art unless approved.
+Effort: Opus **medium**.

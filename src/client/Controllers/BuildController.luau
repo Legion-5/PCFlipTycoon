@@ -24,6 +24,7 @@ local Theme = require(Shared.Theme)
 local Types = require(Shared.Types)
 local Net = require(Shared.Net)
 local PartCatalog = require(Shared.PartCatalog)
+local IconConfig = require(Shared.IconConfig)
 local Compatibility = require(Shared.Compatibility)
 local BuildSteps = require(Shared.BuildSteps)
 local PartVisuals = require(Shared.PartVisuals)
@@ -675,13 +676,26 @@ local function trayCard(view: PartView, order: number): TextButton
 		Position = UDim2.fromOffset(8, 8),
 		Parent = card,
 	}, { Components.corner(Theme.Radius.Small) })
-	Components.label({
-		text = Theme.Retro.CategoryCode[def.category] or "?",
-		size = UDim2.fromScale(1, 1),
-		font = Theme.Fonts.Heavy,
-		textSize = Theme.TextSize.Label,
-		alignX = Enum.TextXAlignment.Center,
-	}).Parent = tile
+	local image = IconConfig.forCategory(def.category)
+	if image then
+		tile.BackgroundTransparency = 1
+		make("ImageLabel", {
+			Name = "Image",
+			BackgroundTransparency = 1,
+			Image = image,
+			ScaleType = Enum.ScaleType.Fit,
+			Size = UDim2.fromScale(1, 1),
+			Parent = tile,
+		}, { Components.corner(Theme.Radius.Small) })
+	else
+		Components.label({
+			text = Theme.Retro.CategoryCode[def.category] or "?",
+			size = UDim2.fromScale(1, 1),
+			font = Theme.Fonts.Heavy,
+			textSize = Theme.TextSize.Label,
+			alignX = Enum.TextXAlignment.Center,
+		}).Parent = tile
+	end
 	local name = Components.label({
 		text = PartCatalog.displayName(def),
 		size = UDim2.new(1, -12, 0, 38),

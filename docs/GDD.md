@@ -560,6 +560,8 @@ Key starting values (*tune*):
 
 ## 12. Art direction and assets
 
+- **Minimal style (owner decision 2026-12-21):** the whole game is minimalist. Simple blocky low-poly shapes with soft bevels, flat matte colours (at most three per object plus a small amber accent), soft even lighting, generous empty space, no decorative detail. The HUD stays clean and quiet: fewer borders, fewer colours, more space. Reference: the owner's render of the plots street (soft sage ground, off-white houses, slate-blue roofs). ForgeGUI style "PCFlipTycoon" v2 (docs/ASSETS.md) is the source of truth for generated art.
+- **Desk PC grows with the player (owner idea 2026-12-21, not built yet):** a starting player's desk PC is old, so KerbOS looks retro. At set levels the player can upgrade their own desk PC, and the OS upgrades with it: a cleaner, more minimal desktop each time, ending on a modern minimal OS. Needs a plan (levels, costs, how many OS looks) and the owner's OK before building; noted in docs/UPDATES.md as U7.
 - **Palette (one, shared):** warm off-white walls `#EDE6DA`, desk oak `#8A5A3B`, carpet teal-grey `#4E6B72`, accent amber `#F2A33A`, cool screen blue `#2D5C8F`, success green `#3FA66B`, warning red `#D9534F`, ink `#1E2430`.
 - **Scale:** Roblox character scale (an R15 avatar is about 5 studs tall). Desk about 5 × 2.5 × 2.6 studs, PC case about 1 × 2 × 2 studs; parts are scaled up roughly 1.5× so they read and are easy to tap on mobile.
 - **Lighting:** warm daytime bedroom with a soft monitor glow; ShadowMap on, Bloom subtle, ColorCorrection neutral.
