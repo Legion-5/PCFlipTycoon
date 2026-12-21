@@ -171,6 +171,8 @@ local function render(player: Player)
 	if not bench or not build then
 		return
 	end
+	local board = viewOf(build).motherboard
+	player:SetAttribute("BenchBoard", if board then board.id else nil)
 	local old = bench:FindFirstChild(MODEL_NAME)
 	if old then
 		old:Destroy()

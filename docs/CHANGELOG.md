@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-21 · KerbSide playtest fixes
+
+- Mint purchases always work. Schema 2 repairs existing Mint parts on load. Good rolls 1–2% per eligible component. One seeded sample of 10,000 random single-part offers produced 0 faults among 1,356 Mint parts and 40 among 3,650 advertised Good parts.
+- The desktop draws text directly. A flat overlay handles fades. The intermittent blur could not be reproduced reliably.
+- 48 offers, shorter rows, 30-second refresh, fewer duplicate models, guaranteed single sticks and two-packs per unlocked RAM generation, both CPU sockets and storage packs. A pack is sold for one total and opened into separate items.
+- Studio passed 138/138 in fresh Play using mock storage. The 100-player simulation reached first sale at 1:57 and garage readiness at 25:47. The simulated builder buys singles for individual slots.
+- Playtest with a G42 board. Check DDR3 and SKT-BR2 warnings, then cancel. DDR2 and SKT-AX1 should match. Buy a two-pack, open the box and check for two unique parts. Reopen the desk PC and check text clarity immediately and after a refresh.
+
 ## 2026-12-21 · M8 progression and onboarding — ready for owner playtest
 
 - The snap animation uses a temporary copy. The installed RAM stayed at identical client and server coordinates after the animation.

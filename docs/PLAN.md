@@ -117,7 +117,7 @@ _M7.6 Repair (part tester and soldering): postponed by the owner on 2026-12-21. 
 
 ## M8 · Progression and onboarding — 🧪 built, awaiting owner playtest
 
-XP and tier unlocks at levels 3, 6 and 9, guided first sale, objectives, offline summary and Jobs are connected. See docs/CHANGELOG.md for test steps. Fresh Play passed 134/134. Verified installed RAM coordinates, rejoining at listing and sale, taking down and relisting, buyer pickup, job payout and cooldown, level banner, desktop and simulated phone Skip. A physical controller and full phone walkthrough remain owner checks.
+XP and tier unlocks at levels 3, 6 and 9, guided first sale, objectives, offline summary and Jobs are connected. See docs/CHANGELOG.md for test steps. Fresh Play passed 138/138 after the KerbSide stock, reliability and compatibility updates. Verified installed RAM coordinates, rejoining at listing and sale, taking down and relisting, buyer pickup, job payout and cooldown, level banner, desktop and simulated phone Skip. A physical controller and full phone walkthrough remain owner checks.
 
 _M8.5 Phone, M9 Garage and M10 Suppliers moved to `docs/UPDATES.md` (U1–U3)._
 

@@ -64,7 +64,7 @@ local BOOT_LINES = {
 }
 
 local screen: ScreenGui
-local fade: CanvasGroup
+local fade: Frame
 local canvas: Frame
 local canvasScale: UIScale
 local windowsLayer: Frame
@@ -603,18 +603,20 @@ function DesktopController.init()
 	screen = UIController.newScreen("PCFlipDesktop", 8, true)
 	screen.Enabled = false
 
-	fade = make("CanvasGroup", {
+	fade = make("Frame", {
 		Name = "Fade",
 		BackgroundColor3 = R.Desktop,
 		BorderSizePixel = 0,
 		Size = UDim2.fromScale(1, 1),
-		GroupTransparency = 1,
+		BackgroundTransparency = 1,
+		ZIndex = 100,
 		Parent = screen,
 	})
 	canvas = make("Frame", {
 		Name = "Canvas",
-		BackgroundTransparency = 1,
-		Parent = fade,
+		BackgroundColor3 = R.Desktop,
+		BorderSizePixel = 0,
+		Parent = screen,
 	})
 	canvasScale = make("UIScale", { Parent = canvas })
 
@@ -799,7 +801,7 @@ function DesktopController.open(onExit: () -> ())
 		boot.BackgroundTransparency = 0
 		bootText.TextTransparency = 0
 		bootText.Text = ""
-		fade.GroupTransparency = 0
+		fade.BackgroundTransparency = 1
 		SoundController.play("PC", "HardDrive")
 		task.spawn(function()
 			for i, line in BOOT_LINES do
@@ -822,8 +824,8 @@ function DesktopController.open(onExit: () -> ())
 		end)
 	else
 		boot.Visible = false
-		fade.GroupTransparency = 1
-		TweenUtil.play(fade, fadeInfo, { GroupTransparency = 0 })
+		fade.BackgroundTransparency = 0
+		TweenUtil.play(fade, fadeInfo, { BackgroundTransparency = 1 })
 	end
 
 	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
@@ -848,7 +850,7 @@ function DesktopController.close(done: (() -> ())?)
 		GuiService.SelectedObject = nil
 	end
 	boot.Visible = false
-	local out = TweenUtil.play(fade, TweenInfo.new(Config.PC.DesktopFadeSeconds, Enum.EasingStyle.Quad), { GroupTransparency = 1 })
+	local out = TweenUtil.play(fade, TweenInfo.new(Config.PC.DesktopFadeSeconds, Enum.EasingStyle.Quad), { BackgroundTransparency = 0 })
 	out.Completed:Once(function()
 		if token == openToken then
 			screen.Enabled = false

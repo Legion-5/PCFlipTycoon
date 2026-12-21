@@ -114,7 +114,7 @@ local function chooseJunk(feed: FeedFiller.Listings, budget: number): Plan?
 		end
 		for _, listing in feed do
 			local def = PartCatalog.get(listing.items[1].partId) :: PartDef
-			if listing.kind == "Part" and listing.category == junk.missing and listing.condition ~= "Broken"
+			if listing.kind == "Part" and #listing.items == 1 and listing.category == junk.missing and listing.condition ~= "Broken"
 				and junk.price + listing.price <= budget and Compatibility.canInstall(view, def) then
 				local all = table.clone(priced)
 				table.insert(all, { def = def, condition = listing.condition })
@@ -136,7 +136,7 @@ local function chooseParts(feed: FeedFiller.Listings, budget: number): Plan?
 		byCategory[category] = {}
 	end
 	for _, listing in feed do
-		if listing.kind == "Part" and listing.condition ~= "Broken" then
+		if listing.kind == "Part" and #listing.items == 1 and listing.condition ~= "Broken" then
 			table.insert(byCategory[listing.category], listing)
 		end
 	end
@@ -313,7 +313,7 @@ function EconomySim.run(seed: number, seconds: number, startCash: number?): Resu
 					for _, listing in feed do
 						local def = PartCatalog.get(listing.items[1].partId) :: PartDef
 						defs[i] = def
-						if listing.kind == "Part" and listing.category == part.def.category and listing.condition ~= "Broken"
+						if listing.kind == "Part" and #listing.items == 1 and listing.category == part.def.category and listing.condition ~= "Broken"
 							and works(defs)
 							and (not replacement or listing.price < replacement.price or (listing.price == replacement.price and listing.id < replacement.id)) then
 							replacement = listing

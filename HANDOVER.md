@@ -18,9 +18,9 @@ The game itself lives in a Roblox group's Team Create place. The code lives in t
 | Handed to | Legion (Windows) |
 | Currently working | Legion (on the Mac "Legion-Mac"), since 2026-12-20 |
 | Rojo connected by | Legion (on the Mac "Legion-Mac"), since 2026-12-20 |
-| Done and tested | M1–M4 and M5.1–5.2 owner tested. M5.3–M8 built. M8 passed 134/134 in a fresh Play server. Desktop tutorial through pickup, rejoin, Jobs and mobile Skip checked. |
+| Done and tested | M1–M4 and M5.1–5.2 owner tested. M5.3–M8 built. M8 and KerbSide updates passed 138/138 in fresh Play. Schema 2 repairs old Mint purchases. Desktop tutorial through pickup, rejoin, Jobs and mobile Skip checked. |
 | In progress | Waiting for owner playtesting. Play stopped and temporary test storage removed. |
-| Next step | Follow docs/CHANGELOG.md for M8, including a real controller. M11 art and audio waits for approval. Phone U1 and repair U6 stay postponed. |
+| Next step | Check desktop clarity and the KerbSide walkthrough, then follow docs/CHANGELOG.md for M8, including a real controller. M11 art and audio waits for approval. Phone U1 and repair U6 stay postponed. |
 | Open items | Verify Studio template save, phone, controller and higher-tier fit. Third contributor can take the Blender update in docs/PLAN.md when available. |
 
 ---

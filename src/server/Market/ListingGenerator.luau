@@ -86,6 +86,16 @@ function ListingGenerator.faultChance(sellerRating: number): number
 	return Market.FaultChanceAt5Stars + (Market.FaultChanceAt1Star - Market.FaultChanceAt5Stars) * t
 end
 
+-- Apply the better of the promised and actual grades, even inside junk PCs.
+function ListingGenerator.risk(rating: number, shown: Condition, actual: Condition): number
+	if shown == "Mint" or actual == "Mint" then
+		return 0
+	elseif shown == "Good" or actual == "Good" then
+		return Market.GoodFaultMin + (Market.GoodFaultMax - Market.GoodFaultMin) * math.clamp((5 - rating) / 4, 0, 1)
+	end
+	return ListingGenerator.faultChance(rating)
+end
+
 local function rollSellerRating(rng: Random): number
 	local weights: { [number]: number } = {}
 	for _, row in Market.SellerRatings do
@@ -170,10 +180,10 @@ local function generatePart(rng: Random, options: Options, forced: PartDef?): Ma
 	local sellerRating = rollSellerRating(rng)
 	local trueCondition = pickWeighted(rng, Market.ConditionWeights) :: Condition
 	local shown = trueCondition
-	if trueCondition ~= "Mint" and rng:NextNumber() < ListingGenerator.misleadChance(sellerRating) then
+	if trueCondition ~= "Mint" and trueCondition ~= "Good" and rng:NextNumber() < ListingGenerator.misleadChance(sellerRating) then
 		shown = ListingGenerator.stepCondition(trueCondition, 1)
 	end
-	local faults = rollFaults(rng, def, trueCondition, ListingGenerator.faultChance(sellerRating))
+	local faults = rollFaults(rng, def, trueCondition, ListingGenerator.risk(sellerRating, shown, trueCondition))
 	local marketValue = Valuation.partValue(def, shown)
 	local price = math.max(1, math.floor(marketValue * priceFactor(rng) + 0.5))
 	local listing: MarketListing = {
@@ -192,6 +202,24 @@ local function generatePart(rng: Random, options: Options, forced: PartDef?): Ma
 		postedAt = options.postedAt or options.now,
 		takeAt = nil,
 	}
+	finishPricing(rng, listing, options.now)
+	return listing
+end
+
+-- One price and one box, with an independent fault roll per unit.
+function ListingGenerator.pack(rng: Random, def: PartDef, options: Options): MarketListing
+	local listing = generatePart(rng, options, def) :: MarketListing
+	local first = listing.items[1]
+	local chance = ListingGenerator.risk(listing.sellerRating, first.condition, first.trueCondition)
+	for _ = 2, Market.BulkQuantity do
+		local item = table.clone(first)
+		item.faults = rollFaults(rng, def, item.trueCondition, chance)
+		table.insert(listing.items, item)
+	end
+	listing.title = `{Market.BulkQuantity}x {listing.title}`
+	listing.price = math.max(1, math.floor(listing.price * Market.BulkQuantity * Market.BulkPriceFactor + 0.5))
+	listing.marketValue *= Market.BulkQuantity
+	listing.takeAt = nil
 	finishPricing(rng, listing, options.now)
 	return listing
 end
@@ -277,10 +305,9 @@ local function generateJunk(rng: Random, options: Options): MarketListing?
 	local sellerRating = rollSellerRating(rng)
 	local base = pickWeighted(rng, Market.JunkPcConditionWeights) :: Condition
 	local shown = base
-	if base ~= "Mint" and rng:NextNumber() < ListingGenerator.misleadChance(sellerRating) then
+	if base ~= "Mint" and base ~= "Good" and rng:NextNumber() < ListingGenerator.misleadChance(sellerRating) then
 		shown = ListingGenerator.stepCondition(base, 1)
 	end
-	local faultChance = ListingGenerator.faultChance(sellerRating) * Market.JunkFaultScale
 
 	local items: { ListedPart } = {}
 	local priced: { Valuation.PricedPart } = {}
@@ -299,7 +326,7 @@ local function generateJunk(rng: Random, options: Options): MarketListing?
 				partId = def.id,
 				condition = shown,
 				trueCondition = trueCondition,
-				faults = rollFaults(rng, def, trueCondition, faultChance),
+				faults = rollFaults(rng, def, trueCondition, ListingGenerator.risk(sellerRating, shown, trueCondition) * Market.JunkFaultScale),
 			})
 			table.insert(priced, { def = def, condition = shown })
 			if def.category == "Case" then

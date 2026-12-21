@@ -46,6 +46,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done (owner playtest passed) 
 
 Newest first. One line each; details are in `docs/CHANGELOG.md`. Keep about the last 10.
 
+- 2026-12-21 · KerbSide reliability and compatibility warnings, 48 offers, two-packs and 30-second refresh. Studio passed 138/138.
 - 2026-12-21 · M8 guided first sale, XP, objectives, offline summary and Jobs. Fixed hovering RAM.
 - 2026-12-21 · Fix: a failed test names the faulty part, and that part stays marked
 - 2026-12-21 · M7 selling: list PCs and parts, haggle in Messages, spot scammers, buyers pick things up

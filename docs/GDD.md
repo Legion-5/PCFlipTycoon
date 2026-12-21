@@ -69,14 +69,16 @@ A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds
 **Performance score** (POST benchmark and buyer pricing): `score = 0.55·CPU.perf + 0.35·GPU.perf (0 if iGPU) + 0.10·RAM.perf`, scaled 0–1000. Score maps to the "tier" label shown to buyers.
 
 ### 5.2 Marketplace (KerbSide)
-- Feed holds **24 listings**. Filters: category (CPU, Motherboard, RAM, GPU, Storage, PSU, Case, Cooler, Junk PC, Lots (Stage 2)). Sort: price, newest.
+- Feed holds **48 listings**. Filters: category (CPU, Motherboard, RAM, GPU, Storage, PSU, Case, Cooler, Junk PC, Lots (Stage 2)). Sort: price, newest.
 - Every listing: icon, title, price, displayed condition (Broken/Poor/Fair/Good/Mint), seller name and rating (1–5★), time posted.
-- **Refresh:** every **90 s** a batch of 4–6 listings expire and 4–6 new ones are added (all categories roll; parts are limited to the tiers the player has unlocked).
-- **Starter PC guarantee:** every time a feed is filled, it's checked for one complete, compatible, fault-free tier 1 PC with every part at no more than 1.1 × base value. It also always holds a working tier 1 listing in **every** category, coolers and graphics cards included. Whatever is missing is added, and a sold listing is replaced at once, so the feed can briefly hold a few more than 24 listings. Hidden faults still exist on other listings.
+- **Refresh:** every **30 s** a batch of 6–9 listings expires and the feed refills (all categories roll; parts are limited to the tiers the player has unlocked).
+- **Starter PC guarantee:** every time a feed is filled, it's checked for one complete, compatible, fault-free tier 1 PC with every part at no more than 1.1 × base value. It also always holds a working tier 1 listing in **every** category, coolers and graphics cards included. Whatever is missing is added, and a sold listing is replaced at once, so the feed can briefly hold a few more than 48 listings. Hidden faults still exist on other listings.
 - **Good deals get taken:** a listing priced < 70 % of market by a seller rated ≥ 3.5★ has a **time-to-live of 60–150 s**. If you have not bought it, an "other buyer" takes it (toast "Gone: someone else bought that").
-- **Misleading listings:** the displayed condition may be **one tier better** than the true condition. Chance = `0.35 × (1 − sellerRating/5)`. The true condition is only revealed after the part is opened/tested.
-- **Faults:** a true-fault roll per listing: 6 % base, up to 22 % at 1★ sellers. Fault types: `NoBoot` (RAM, PSU, Motherboard), `Artifacting` (GPU), `RandomShutdown` (CPU thermal, PSU).
-- Buying: a confirm dialog shows price and delivery time. Server checks cash, stock and ownership, then creates an **Order**.
+- **Misleading listings:** the displayed condition may be **one tier better** than the true condition. Chance = `0.35 × (1 − sellerRating/5)`. A Good part cannot be advertised as Mint. The true condition is only revealed after the part is opened/tested.
+- **Faults:** Mint always works. Good rolls 1–2% per eligible part by seller rating. Both rules cover shown and true grades. Lower grades use 6–22%, with guaranteed faults on eligible Broken parts. Junk PC components halve non-guaranteed chances. Fault types: `NoBoot` (RAM, PSU, Motherboard), `Artifacting` (GPU), `RandomShutdown` (CPU thermal, PSU).
+- The feed favours models with fewer copies. Each unlocked RAM generation gets singles and two-packs, each CPU socket gets a single, and drives get two-packs. Packs cost 90% of the rolled unit price times quantity, rounded to whole dollars. One order delivers separately usable parts. Random offers have a 4% junk PC chance to preserve pacing alongside faster restocks.
+- CPU and RAM labels compare against the bench motherboard first, otherwise loose or incoming boards. Mismatches show the required spec and require Buy anyway. The bench still validates capacity and all other build rules.
+- Buying shows the total price and a compatibility or delivery note. Server checks cash, stock and ownership, then creates an **Order**.
 
 ### 5.3 Delivery and boxes
 - Delivery timer: **20–45 s** *(upgrade in Stage 2: −25 % per level, 2 levels)*.
@@ -162,7 +164,7 @@ A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds
 ### 5.9 Progression
 - Each motherboard earns 15 XP for completing a build, 10 for passing POST and 5 for listing, once each. Its reward history survives removal and rejoining. Sales earn rounded price / 10. Each tutorial step and completed neighbour job earns 10 XP.
 - **Level curve:** `xpForLevel(n) = round(35 × (n − 1)^1.6)` cumulative *(tune)*. Level 3 = 106 XP, Level 5 ≈ 320 XP, Level 6 ≈ 460 XP, Level 9 ≈ 975 XP.
-- In the M8 simulation of 100 players, median first purchase was 0:31 and first sale was 1:57. All sold within five minutes. Median sixth sale was 26:03 and level 5 was 27:51. Later stages still need simulation.
+- In the M8 simulation of 100 players, median first purchase was 0:31 and first sale was 1:57. All sold within five minutes. Median sixth sale was 24:52 and level 5 was 25:47. Later stages still need simulation.
 - **Unlocks by level:**
   - Levels gate **tiers, never categories**: a PC needs a part from nearly every category, so locking one softlocks new players.
   - L1: tier 1 parts in every category, and junk PCs
@@ -366,10 +368,12 @@ export type Order = { id: string, listingId: string, arriveAt: number, status: "
 ```
 Selling uses `PlayerListing` (the item itself: a `Build` or a `PartInstance`, plus price, state `Listed | Stored | Sold`, time left and sale-corner spot) and `Offer` (a buyer's chat with its hidden type, limit and patience). Both are in `src/shared/Types.luau`; clients only get `PlayerListingView` and `OfferView`.
 
-### 6.9 Profile (saved, schema v1)
+### 6.9 Profile (saved, schema v2)
+
+On migration, remove faults and stale fault markers from Mint purchases in inventory, builds, listings and orders. Clear failed results that blamed those parts.
 ```lua
 export type Profile = {
-    schema: number,             -- 1
+    schema: number,             -- 2
     cash: number,
     lifetimeEarned: number,
     lifetimeSales: number,
@@ -489,8 +493,8 @@ Key starting values (*tune*):
 |---|---|
 | Start cash | 150 |
 | Start rating | 3.0 |
-| Market refresh interval | 90 s |
-| Feed size | 24 |
+| Market refresh interval | 30 s |
+| Feed size | 48 |
 | Good-deal TTL | 60–150 s |
 | Delivery timer | 20–45 s |
 | Listing slots (Stage 1) | 2 |
@@ -603,7 +607,7 @@ Key starting values (*tune*):
 ## 15. Decisions made for the typical player (not yet approved)
 
 - Money is integer dollars. Ratings use half-star steps.
-- Marketplace feed of 24 listings, expiry and refresh as in 5.2.
+- Marketplace feed of 48 listings, expiry and refresh as in 5.2.
 - Junk PCs always contain one deliberate gap so the tutorial can teach RAM/PSU installs.
 - The old desktop is a prop, not a sellable item.
 - Scammer offers are shown as normal offers with a "ship first" line. There's no scam detector to make it easy.

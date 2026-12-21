@@ -5,10 +5,15 @@
 export type Band = { Weight: number, Min: number, Max: number }
 
 return table.freeze({
-	FeedSize = 24,
-	RefreshSeconds = 90, -- a batch of old listings expires and new ones arrive
-	RefreshMinCount = 4,
-	RefreshMaxCount = 6,
+	FeedSize = 48,
+	RefreshSeconds = 30, -- a batch of old listings expires and new ones arrive
+	RefreshMinCount = 6,
+	RefreshMaxCount = 9,
+	BulkQuantity = 2,
+	VarietyAttempts = 4,
+	BulkPriceFactor = 0.9,
+	GoodFaultMin = 0.01,
+	GoodFaultMax = 0.02,
 	-- Initial feed: listings look like they were posted up to this long ago.
 	InitialMaxAgeSeconds = 900,
 
@@ -87,7 +92,7 @@ return table.freeze({
 	GoodDealTtlMax = 150,
 
 	-- Junk PCs: whole machines with one part missing (GDD 6.4).
-	JunkPcChance = 0.15, -- share of new listings that are junk PCs
+	JunkPcChance = 0.04, -- share of new listings that are junk PCs
 	JunkPcMaxTier = 2, -- best parts inside a junk PC (and never above the player's level)
 	JunkPcGpuChance = 0.4,
 	JunkPcMaxRamSticks = 2,

@@ -12,6 +12,8 @@ local Config = require(Shared.Config)
 local Theme = require(Shared.Theme)
 local Types = require(Shared.Types)
 local PartCatalog = require(Shared.PartCatalog)
+local BoardFit = require(Shared.BoardFit)
+local Inventory = require(script.Parent.Parent.Parent.Controllers.InventoryController)
 local Format = require(Shared.Util.Format)
 local Trove = require(Shared.Util.Trove)
 local TweenUtil = require(Shared.Util.TweenUtil)
@@ -29,10 +31,10 @@ local player = Players.LocalPlayer
 
 local HEADER_H = 52
 local TABS_H = 56
-local ROW_H = 76
-local ROW_ICON = 56
+local ROW_H = 60
+local ROW_ICON = 46
 local DETAIL_W = 350
-local FOOTER_H = 120
+local FOOTER_H = 134
 local STACK_BELOW = 760 -- content narrower than this shows list and details one at a time
 local GAP = 8
 
@@ -130,6 +132,26 @@ local def: AppTypes.AppDef = {
 		local selectedId: string? = nil
 		local stacked = false
 		local buying = false
+		local boards: { Types.PartDef } = {}
+		local installed = false
+		local function updateBoards()
+			table.clear(boards)
+			local function add(id: string)
+				local board = PartCatalog.get(id)
+				if board and board.category == "Motherboard" then table.insert(boards, board) end
+			end
+			add(player:GetAttribute("BenchBoard") or "")
+			installed = #boards > 0
+			if installed then return end
+			for _, item in Inventory.list() do
+				if item.status ~= "Faulty" then add(item.partId) end
+			end
+			for _, id in string.split(player:GetAttribute("OnTheWay") or "", ",") do add(id) end
+		end
+		local function fit(view: ListingView): BoardFit.Hint?
+			local item = if view.kind == "Part" then PartCatalog.get(view.partIds[1] or "") else nil
+			return if item then BoardFit.check(item, boards, installed) else nil
+		end
 		local shownIds: { [string]: boolean } = {}
 		local ageLabels: { [string]: TextLabel } = {}
 		local tabButtons: { [string]: TextButton } = {}
@@ -402,6 +424,9 @@ local def: AppTypes.AppDef = {
 				local partDef = PartCatalog.get(view.partIds[1] or "")
 				if partDef then
 					infoLines = specLines(partDef)
+					if #view.partIds > 1 then
+						table.insert(infoLines, 1, `Pack of {#view.partIds} · price for all`)
+					end
 				end
 			end
 			-- Specs / contents and the "Missing" line stack in a list, so the
@@ -455,18 +480,22 @@ local def: AppTypes.AppDef = {
 				bold = true,
 				textSize = 32,
 			}).Parent = footer
-			local deliveryText = `Arrives {Config.Market.DeliveryMinSeconds}-{Config.Market.DeliveryMaxSeconds} s after buying`
+			local hint = fit(view)
+			local deliveryText = if view.pinned then `Arrives in {Config.Tutorial.DeliverySeconds} s` else `Arrives in {Config.Market.DeliveryMinSeconds}-{Config.Market.DeliveryMaxSeconds} s`
 			Retro.label({
-				text = deliveryText,
-				size = UDim2.new(1, 0, 0, 20),
-				position = UDim2.fromOffset(0, 30),
-				color = R.TextDim,
+				name = "BoardFit",
+				text = if hint then hint.detail else deliveryText,
+				size = UDim2.new(1, 0, 0, 40),
+				position = UDim2.fromOffset(0, 27),
+				bold = hint ~= nil,
+				wrap = true,
+				color = if hint and hint.match == false then R.Bad elseif hint and hint.match then R.Good else R.Text,
 				textSize = 15,
 			}).Parent = footer
 			local affordable = cash() >= view.price
 			local buyButton = Retro.button({
 				name = "Buy",
-				text = if buying then "Buying..." elseif affordable then `Buy for {Format.money(view.price)}` else "Not enough cash",
+				text = if buying then "Buying..." elseif affordable and hint and hint.match == false then "Mismatch - review" elseif affordable then `Buy for {Format.money(view.price)}` else "Not enough cash",
 				style = if affordable then "Primary" else "Normal",
 				size = UDim2.new(1, 0, 0, Retro.TouchTarget + 8),
 				position = UDim2.fromScale(0, 1),
@@ -487,10 +516,14 @@ local def: AppTypes.AppDef = {
 		end
 
 		doBuy = function(view: ListingView)
+			local hint = fit(view)
+			local mismatch = hint ~= nil and hint.match == false
+			local timing = if view.pinned then tostring(Config.Tutorial.DeliverySeconds) else `{Config.Market.DeliveryMinSeconds}-{Config.Market.DeliveryMaxSeconds}`
+			local note = if hint then hint.detail else `Delivery in {timing} s.`
 			ctx.confirm(
-				"Confirm purchase",
-				`Buy {view.title} ({view.condition}) for {Format.money(view.price)}? It's delivered to your door in {Config.Market.DeliveryMinSeconds}-{Config.Market.DeliveryMaxSeconds} s.`,
-				"Buy",
+				if mismatch then "Incompatible with your board" else "Confirm purchase",
+				`{note}\n{view.title} ({view.condition}) · {Format.money(view.price)} total`,
+				if mismatch then "Buy anyway" else "Buy",
 				function(yes: boolean)
 					if not yes or not alive then
 						return
@@ -559,12 +592,13 @@ local def: AppTypes.AppDef = {
 			local tile = Retro.categoryTile(view.category, ROW_ICON)
 			tile.Position = UDim2.fromOffset(8, (ROW_H - ROW_ICON) / 2)
 			tile.Parent = row
+			local hint = fit(view)
 			local textLeft = ROW_ICON + 18
 			Retro.label({
 				name = "Title",
 				text = view.title,
 				size = UDim2.new(1, -(textLeft + 110), 0, 26),
-				position = UDim2.fromOffset(textLeft, 8),
+				position = UDim2.fromOffset(textLeft, 3),
 				bold = true,
 				color = textColor,
 			}).Parent = row
@@ -572,10 +606,23 @@ local def: AppTypes.AppDef = {
 				Name = "Sub",
 				BackgroundTransparency = 1,
 				Size = UDim2.new(1, -(textLeft + 110), 0, 24),
-				Position = UDim2.fromOffset(textLeft, 40),
+				Position = UDim2.fromOffset(textLeft, 30),
 				ClipsDescendants = true, -- the tag gives way on narrow screens
 				Parent = row,
 			}, { Components.list(Enum.FillDirection.Horizontal, 10) })
+			if hint then
+				local badge = Retro.label({
+					name = "Fit",
+					text = hint.label,
+					bold = true,
+					size = UDim2.fromOffset(0, 24),
+					color = if selected then R.SelectionText elseif hint.match == false then R.Bad elseif hint.match then R.Good else R.Text,
+					textSize = Retro.SmallText,
+					layoutOrder = -1,
+				})
+				badge.AutomaticSize = Enum.AutomaticSize.X
+				badge.Parent = sub
+			end
 			local condition = Retro.label({
 				text = view.condition,
 				size = UDim2.fromOffset(0, 24),
@@ -715,6 +762,7 @@ local def: AppTypes.AppDef = {
 			if not alive then
 				return
 			end
+			updateBoards()
 			Retro.setButtonText(sortButton, SORT_LABEL[sortMode])
 			renderTabs()
 			layout()
@@ -740,6 +788,9 @@ local def: AppTypes.AppDef = {
 			end
 		end)
 		trove:Connect(player:GetAttributeChangedSignal("XP"), renderAll)
+		trove:Connect(player:GetAttributeChangedSignal("BenchBoard"), renderAll)
+		trove:Connect(player:GetAttributeChangedSignal("OnTheWay"), renderAll)
+		trove:Add(Inventory.Changed:Connect(renderAll))
 		trove:Add(MarketController.Changed:Connect(function(removed: { Types.RemovedListing })
 			for _, entry in removed do
 				if entry.id == selectedId then

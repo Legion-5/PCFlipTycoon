@@ -73,7 +73,7 @@ end
 -- Works, and is priced fairly.
 local function reliable(listing: MarketListing, def: PartDef): boolean
 	local item = listing.items[1]
-	return #item.faults == 0 and item.trueCondition ~= "Broken" and listing.price <= FeedFiller.starterMaxPrice(def)
+	return #listing.items == 1 and #item.faults == 0 and item.trueCondition ~= "Broken" and listing.price <= FeedFiller.starterMaxPrice(def)
 end
 
 -- The parts nobody is selling for the starter PC that's closest to complete:
@@ -169,14 +169,82 @@ function FeedFiller.fill(rng: Random, listings: Listings, options: Options): { M
 		end
 	end
 
+	-- Keep a single RAM stick and a pack for each unlocked generation.
+	-- Also stock both CPU sockets and a storage pack.
+	local pools: { [string]: { PartDef } } = {}
+	local singles: { [string]: boolean } = {}
+	local packs: { [string]: boolean } = {}
+	local function group(def: PartDef): string?
+		if def.category == "CPU" then return def.socket end
+		if def.category == "RAM" then return def.ramType end
+		if def.category == "Storage" then return "Storage" end
+		return nil
+	end
+	for _, category in { "RAM", "CPU", "Storage" } do
+		for _, def in PartCatalog.byCategory(category :: Types.Category) do
+			local key = group(def)
+			if key and PartCatalog.isUnlocked(def, options.level) then
+				pools[key] = pools[key] or {}
+				table.insert(pools[key], def)
+			end
+		end
+	end
+	for _, listing in listings do
+		local def = PartCatalog.get(listing.items[1].partId)
+		local key = if listing.kind == "Part" and def then group(def) else nil
+		if key then
+			if #listing.items > 1 then
+				packs[key] = true
+			elseif listing.condition ~= "Broken" then
+				singles[key] = true
+			end
+		end
+	end
+	for key, pool in pools do
+		local def = pool[rng:NextInteger(1, #pool)]
+		if not singles[key] and def.category ~= "Storage" then
+			insert(ListingGenerator.generateStarter(rng, def, listingOptions(), FeedFiller.starterMaxPrice(def)))
+		end
+		if not packs[key] and def.category ~= "CPU" then
+			insert(ListingGenerator.pack(rng, pool[rng:NextInteger(1, #pool)], listingOptions()))
+		end
+	end
+
 	local missingCheap = math.max(0, Market.MinCheapListings - cheapCount(listings))
 	for _ = 1, math.min(missingCheap, Market.FeedSize - FeedFiller.count(listings)) do
 		insert(ListingGenerator.generateCheap(rng, listingOptions()))
 	end
+	-- Among comparable offers prefer models with fewer copies already on sale.
+	local counts: { [string]: number } = {}
+	local function count(listing: MarketListing)
+		if listing.kind == "Part" then
+			local id = listing.items[1].partId
+			counts[id] = (counts[id] or 0) + 1
+		end
+	end
+	for _, listing in listings do count(listing) end
 	local guard = 0
 	while FeedFiller.count(listings) < Market.FeedSize and guard < Market.FeedSize * 2 do
 		guard += 1
-		insert(ListingGenerator.generate(rng, listingOptions()))
+		local offer = ListingGenerator.generate(rng, listingOptions())
+		if offer and offer.kind == "Part" then
+			local best = counts[offer.items[1].partId] or 0
+			for _ = 2, Market.VarietyAttempts do
+				if best == 0 then break end
+				local optionsForPart = listingOptions()
+				optionsForPart.forceKind = "Part"
+				local candidate = ListingGenerator.generate(rng, optionsForPart)
+				if candidate then
+					local copies = counts[candidate.items[1].partId] or 0
+					if copies < best then
+						offer = candidate
+						best = copies
+					end
+				end
+			end
+		end
+		if offer then count(offer) end
+		insert(offer)
 	end
 	return added
 end

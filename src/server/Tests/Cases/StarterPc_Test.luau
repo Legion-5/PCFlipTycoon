@@ -46,7 +46,7 @@ local function cheapestPc(listings: FeedFiller.Listings, owned: { [string]: bool
 		return if owned and owned[listing.id] then 0 else listing.price
 	end
 	for _, listing in listings do
-		if listing.kind == "Part" and #listing.items[1].faults == 0 then
+		if listing.kind == "Part" and #listing.items == 1 and #listing.items[1].faults == 0 then
 			table.insert(byCategory[listing.category], listing)
 		end
 	end
@@ -100,6 +100,35 @@ end
 
 return function(t: RunUnitTest.Context)
 	local expect = t.expect
+	t.test("single sticks and packs restock across unlocked generations", function()
+		local rng = Random.new(109)
+		for _, level in { 1, 9 } do
+			local market: FeedFiller.Listings = {}
+			for _ = 1, 3 do
+				fill(rng, market, level, true)
+				local seen: { [string]: boolean } = {}
+				for id, listing in market do
+					if listing.kind ~= "Part" then continue end
+					local def = defOf(listing)
+					expect.truthy(PartCatalog.isUnlocked(def, level))
+					if #listing.items > 1 then
+						expect.equal(#listing.items, Config.Market.BulkQuantity)
+						expect.equal(listing.items[1].partId, listing.items[2].partId)
+						expect.falsy(listing.items[1].faults == listing.items[2].faults)
+						seen[def.category] = true
+					end
+					if def.ramType and def.category == "RAM" then
+						seen[def.ramType .. tostring(#listing.items)] = true
+						market[id] = nil
+					end
+				end
+				expect.truthy(seen.Storage)
+				expect.truthy(seen.DDR21 and seen.DDR22 and seen.DDR31 and seen.DDR32)
+				expect.equal(seen.DDR41 == true, level == 9)
+			end
+		end
+	end)
+
 
 	t.test("every part category can be bought at level 1", function()
 		for _, category in PartCatalog.Categories do
@@ -188,7 +217,7 @@ return function(t: RunUnitTest.Context)
 			return false
 		end
 		local def = defOf(listing)
-		return def.tier == 1 and #listing.items[1].faults == 0 and listing.price <= FeedFiller.starterMaxPrice(def)
+		return #listing.items == 1 and def.tier == 1 and #listing.items[1].faults == 0 and listing.price <= FeedFiller.starterMaxPrice(def)
 	end
 	local function stock(listings: FeedFiller.Listings): { [string]: { string } }
 		local out: { [string]: { string } } = {}

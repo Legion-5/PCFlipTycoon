@@ -6,6 +6,8 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
+local BoardFit = require(Shared.BoardFit)
+local Migrations = require(script.Parent.Parent.Parent.Data.Migrations)
 local Config = require(Shared.Config)
 local PartCatalog = require(Shared.PartCatalog)
 local Compatibility = require(Shared.Compatibility)
@@ -74,6 +76,59 @@ return function(t: RunUnitTest.Context)
 			expect.truthy(diff == 0 or diff == 1)
 			expect.equal(item.condition, listing.condition)
 		end
+	end)
+
+	t.test("Mint is guaranteed and Good stays low risk at every rating", function()
+		for rating = 1, 5 do
+			expect.equal(ListingGenerator.risk(rating, "Mint", "Good"), 0)
+			expect.equal(ListingGenerator.risk(rating, "Good", "Mint"), 0)
+			for _, actual in { "Fair", "Good" } do
+				local risk = ListingGenerator.risk(rating, "Good", actual :: Types.Condition)
+				expect.truthy(risk >= 0.01 and risk <= 0.02)
+			end
+		end
+		local count = 0
+		for _, listing in many(17, 10) do
+			for _, item in listing.items do
+				if item.condition == "Mint" then expect.equal(item.trueCondition, "Mint") end
+				if item.trueCondition == "Mint" then
+					expect.equal(#item.faults, 0)
+					count += 1
+				end
+			end
+		end
+		expect.truthy(count > 0)
+	end)
+
+	t.test("old Mint purchases are repaired without changing non-Mint faults", function()
+		local function mint(): any
+			return { uid = "a", condition = "Mint", trueCondition = "Good", faults = { "NoBoot" }, knownFaulty = true }
+		end
+		local other = { condition = "Fair", trueCondition = "Fair", faults = { "NoBoot" } }
+		local build: any = { parts = { mint(), other }, lastFaultUid = "a", lastTestOutcome = "NoBoot" }
+		local data: any = { schema = 1, inventory = { a = mint() }, builds = { build }, orders = { { items = { mint() } } }, playerListings = { { part = mint() } } }
+		expect.truthy(Migrations.run(data))
+		for _, part in { data.inventory.a, build.parts[1], data.orders[1].items[1], data.playerListings[1].part } do
+			expect.equal(#part.faults, 0)
+			expect.falsy(part.knownFaulty)
+			expect.equal(part.trueCondition, "Mint")
+		end
+		expect.equal(build.lastTestOutcome, nil)
+		expect.equal(#other.faults, 1)
+	end)
+
+	t.test("shopping compares RAM generation and CPU socket to the board", function()
+		local board = assert(PartCatalog.get("mb_ostrava_harbor2"))
+		local function check(id: string): BoardFit.Hint
+			return assert(BoardFit.check(assert(PartCatalog.get(id)), { board }, true))
+		end
+		expect.equal(check("ram_dynamo_2g_ddr2").match, true)
+		expect.equal(check("cpu_quorin_duet_d210").match, true)
+		expect.equal(check("ram_kettra_2g_ddr3").match, false)
+		expect.contains(check("ram_kettra_2g_ddr3").detail, "DDR2")
+		expect.equal(check("cpu_halvex_bi_b120").match, false)
+		expect.contains(check("cpu_halvex_bi_b120").detail, "SKT-AX1")
+		expect.equal(assert(BoardFit.check(board, {}, false)).label, "SKT-AX1 · DDR2")
 	end)
 
 	t.test("misleading chance falls with seller rating", function()

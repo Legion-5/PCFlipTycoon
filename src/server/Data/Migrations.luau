@@ -11,9 +11,40 @@ local Config = require(ReplicatedStorage.Shared.Config)
 
 type SaveTable = { [string]: any }
 
+-- Honour Mint on previously purchased parts, including unopened boxes.
+local function repairMint(part: SaveTable)
+	if part.condition == "Mint" or part.trueCondition == "Mint" then
+		part.trueCondition = "Mint"
+		part.faults = {}
+		part.knownFaulty = nil
+	end
+end
+
+local function repairBuild(build: SaveTable)
+	for _, part in build.parts do
+		repairMint(part)
+		if part.trueCondition == "Mint" and build.lastFaultUid == part.uid then
+			build.lastFaultUid = nil
+			if build.lastTestOutcome ~= "Pass" then
+				build.lastTestOutcome = nil
+				build.lastTestScore = nil
+			end
+		end
+	end
+end
+
 local Steps: { [number]: (data: SaveTable) -> () } = {
-	-- [1] = function(data) -- v1 -> v2 (Stage 2: garage) goes here in M9
-	-- end,
+	[1] = function(data)
+		for _, part in data.inventory or {} do repairMint(part) end
+		for _, order in data.orders or {} do
+			for _, item in order.items or {} do repairMint(item) end
+		end
+		for _, build in data.builds or {} do repairBuild(build) end
+		for _, listing in data.playerListings or {} do
+			if listing.part then repairMint(listing.part) end
+			if listing.build then repairBuild(listing.build) end
+		end
+	end,
 }
 
 local Migrations = {}
