@@ -11,6 +11,7 @@ local Config = {
 	Input = require(script.Input),
 	Progression = require(script.Progression),
 	Audio = require(script.Audio),
+	Movement = require(script.Movement),
 }
 
 return Config

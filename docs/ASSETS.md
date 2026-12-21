@@ -1,0 +1,48 @@
+# Art and audio assets
+
+The single list of art and audio the game needs (CLAUDE.md, "Art and audio assets"). Add every need here as soon as a milestone uses a placeholder for it. Nothing gets generated ad hoc: the art and audio pass (PLAN M11) works through this list in planned batches.
+
+**Source order:** 1) our ForgeGUI library/project → 2) free Creator Store / Toolbox → 3) ForgeGUI public library → 4) new ForgeGUI generation (ask first, with count and credit estimate).
+**Style:** not locked yet. One style for the whole game: clean, readable, slightly retro-tech, palette from `src/shared/Theme.luau` (Ink 1E2430, Accent F2A33A, Text F5F2EC, Xp 7C6CF0, Star FFD25E). Generate one test asset, owner approves, then reuse.
+**Upload:** under the Roblox group (or public Creator Store assets). Record final IDs here and in Config (SoundConfig / IconConfig), never in scripts.
+
+Status: `placeholder` (in game, temporary) · `chosen` (source picked, not in game) · `final` (in game, ID recorded).
+
+## Images: HUD (M1)
+| Asset | Used for | Size | Placeholder now | Source plan | Status | Final ID |
+|---|---|---|---|---|---|---|
+| Cash icon | HUD cash pill badge | 64×64 | "$" text on accent circle | library → generate (icon set) | placeholder | |
+| XP / level icon | HUD level badge | 64×64 | level number on purple circle | keep number; maybe a frame | placeholder | |
+| Rating star | HUD rating badge, star ratings in apps | 64×64 | "★" text glyph | Creator Store / icon set | placeholder | |
+| Settings gear | Left rail settings button | 64×64 | "⚙" text glyph | icon set | placeholder | |
+| Sprint icon | Mobile SPRINT toggle | 64×64 | "SPRINT" text | icon set (running shoe / chevrons) | placeholder | |
+| Close icon | Panel close buttons | 48×48 | "X" text | icon set | placeholder | |
+
+## Images: branding
+| Asset | Used for | Size | Placeholder now | Source plan | Status | Final ID |
+|---|---|---|---|---|---|---|
+| Game logo | Loading screen title | 1024×512 | "PC FLIP / TYCOON" text | generate (after style lock) | placeholder | |
+| Game icon | Experience icon | 512×512 | none | generate | not started | |
+| Thumbnails | Experience page | 1920×1080 ×3 | none | in-game screenshots + generated overlay | not started | |
+
+## Images: planned (later milestones, listed early so batches can be planned)
+| Asset | Milestone | Notes |
+|---|---|---|
+| Part category icons (CPU, GPU, RAM, motherboard, PSU, storage, cooler, case) | M2/M3 | one icon set (sprite sheet), used in marketplace and inventory |
+| In-game PC app icons (Marketplace, My Listings, Messages, Bank) + wallpaper | M3 | retro old-OS style, matches Theme.Retro |
+
+## Audio (M1, all free Creator Store, in `src/shared/SoundConfig.luau`)
+Every sound is currently a free Creator Store sound. Community uploads (marked in SoundConfig) need the owner's listen-check before release. No generation planned unless a sound can't be found for free.
+
+| Key | Status | Note |
+|---|---|---|
+| UI.Click / Open / Close | final (Roblox) | |
+| UI.Hover | placeholder (community) | check |
+| UI.Toast / Error | final (ProSoundEffects) | |
+| UI.Success / LevelUp | placeholder (community) | check |
+| UI.Cash | final (ProSoundEffects) | |
+| PC.* | chosen | used from M3/M6; Fan, HardDrive, ShortCircuit are community |
+| Delivery.* | chosen | used from M4; TapeRip is community |
+| Build.* | chosen | used from M5 |
+| Phone.Vibrate | chosen (community) | used from M9 |
+| Music.Bedroom / Garage | final (APM) | Garage used from M9 |

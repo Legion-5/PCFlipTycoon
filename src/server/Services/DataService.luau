@@ -54,13 +54,13 @@ local saveQueued: { [Player]: boolean } = {}
 
 local function deepCopy<T>(value: T): T
 	if type(value) ~= "table" then
-		return value
+		return value :: any
 	end
 	local copy = {}
 	for k, v in value :: any do
 		copy[k] = deepCopy(v)
 	end
-	return (copy :: any) :: T
+	return copy :: any
 end
 
 local function keyFor(player: Player): string
@@ -161,7 +161,9 @@ end
 
 function DataService.init()
 	ProfileStore.SetConstant("AUTO_SAVE_PERIOD", Config.Save.AutosaveSeconds)
-	store = ProfileStore.New(Config.Save.StoreName, deepCopy(Template))
+	-- ProfileStore's template type is a generic JSON-like table; our typed
+	-- template is one, so the cast is safe.
+	store = ProfileStore.New(Config.Save.StoreName, deepCopy(Template) :: any)
 end
 
 function DataService.start()

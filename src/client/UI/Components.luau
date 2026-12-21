@@ -139,7 +139,8 @@ local STYLES: { [ButtonStyle]: StyleColors } = {
 -- A button with hover, press and gamepad selection feedback. Its height should
 -- be at least Theme.TouchTarget so it stays tappable on phones.
 function Components.button(options: ButtonOptions): TextButton
-	local style = STYLES[options.style or "Secondary"]
+	local styleName: ButtonStyle = options.style or "Secondary"
+	local style = STYLES[styleName]
 	local scale = make("UIScale", { Scale = 1 })
 	local button: TextButton = make("TextButton", {
 		Name = options.name or "Button",
@@ -281,6 +282,8 @@ function Components.slider(options: SliderOptions): Slider
 
 	local function snap(v: number): number
 		local stepped = options.min + math.floor((v - options.min) / options.step + 0.5) * options.step
+		-- Round off float noise (0.85000000000001) before it's shown or saved.
+		stepped = math.floor(stepped * 1e4 + 0.5) / 1e4
 		return math.clamp(stepped, options.min, options.max)
 	end
 

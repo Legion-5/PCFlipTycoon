@@ -13,8 +13,8 @@ The design is in `docs/GDD.md`. Milestones follow the order in CLAUDE.md. After 
 - ✅ Owner answered the questions (see the end of this file) and approved the GDD and plan
 - ⏸ Push to GitHub: this Claude Code session can't authenticate to GitHub (see KNOWN_ISSUES). The owner pushes for now.
 
-## M1 · Project skeleton and saving — 🟨 built and self-tested, waiting for the owner's playtest
-1. ✅ Folder layout: `src/server/{Services,Data,Util,Vendor}`, `src/client/{Controllers,UI}`, `src/shared/{Config,Util}`. Server and client entry scripts rewritten. ⬜ `src/shared/Hello.luau` still to delete (see KNOWN_ISSUES).
+## M1 · Project skeleton and saving — ✅ (owner playtest passed 2026-12-20; rejoin saving verified with real DataStores)
+1. ✅ Folder layout: `src/server/{Services,Data,Util,Vendor}`, `src/client/{Controllers,UI}`, `src/shared/{Config,Util}`. Server and client entry scripts rewritten. Rojo `Hello` stub deleted.
 2. ✅ Util: `Trove`, `Signal`, `Guard` (argument checks), `Format`, `TweenUtil`; server `RateLimiter` (token bucket).
 3. ✅ `Net` + server `NetServer`: remotes created at runtime under `ReplicatedStorage.Remotes`; every handler goes rate limit → validator → handler, and rejections are counted.
 4. ✅ `Config` (Economy, Save, Plots, Net, UI, Input, Progression, Audio), `Theme`, `SoundConfig` (Creator Store IDs with descriptions), `Types`, `Progression`.
@@ -26,7 +26,10 @@ The design is in `docs/GDD.md`. Milestones follow the order in CLAUDE.md. After 
 10. ✅ Studio-only `DebugService` (`DebugHook` BindableFunction) for MCP tests.
 
 **Done when:** join → loading screen → spawn on own plot, HUD shows $150. Cash change via a test command persists across rejoin. Two clients get two plots. Leaving and `BindToClose` save without errors.
-**Self-test results:** see CHANGELOG. Rejoin persistence and the two-client test need Studio API access turned on and a multi-client test (owner playtest steps in CHANGELOG).
+**Self-test results:** see CHANGELOG.
+
+## M1.5 · Sprint (owner request before M2) — ✅ built and self-tested
+`Config.Movement`, `Gameplay` input context (`SprintHold` LeftShift, `SprintToggle` ButtonL3 + touch button), `MovementController` (speed/FOV tweens, `blockSprint`, server `SprintBlocked` attribute), mobile SPRINT button above the jump button, Shift Lock disabled in StarterPlayer. Strict `luau-lsp` check now runs clean on `src/` (Vendor excluded).
 
 ## M2 · Part catalog and inventory — ⬜
 1. `PartCatalog` with all Stage 1–3 parts (≈ 60 parts, 8 categories, tiers 1–4, fictional brands per GDD §6.2).
@@ -40,7 +43,7 @@ The design is in `docs/GDD.md`. Milestones follow the order in CLAUDE.md. After 
 
 ## M3 · In-game PC and marketplace — ⬜
 1. Studio: bedroom template (walls, door, bed, desk, old desktop, monitor, bench with open case, trash can) per the GDD palette, under `Assets.Templates.Bedroom`.
-2. `PCController`: "Use PC" prompt, camera tween to monitor, exit with back/B/escape.
+2. `PCController`: "Use PC" prompt, camera tween to monitor, exit with back/B/escape. Calls `MovementController.blockSprint("PC")` while open (also M4 carrying, M5 build mode).
 3. Retro desktop: boot screen and sound, taskbar, clock, draggable windows (mouse, touch, gamepad focus).
 4. `MarketService` + Marketplace app: feed of 24, category filter, sort, listing detail, buy confirm, refresh timer, good-deal takeover, misleading conditions, fault rolls.
 5. Bank app (balance, ledger, sparkline). Shells for My Listings and Messages.
@@ -68,10 +71,13 @@ Unlock event (phone message, fly-through, plot expands), 2 → 4 benches, shelvi
 ## M10 · Suppliers (Stage 3) — ⬜
 Supplier email, contract builder UI, pallet deliveries to the garage, pause on low cash, cancellation penalty, storefront "Coming soon" teaser. Schema v3 migration.
 
-## M11 · Polish pass — ⬜
+## M11 · Art and audio pass (ForgeGUI) — ⬜
+Added to CLAUDE.md on 2026-12-20. Work from `docs/ASSETS.md` only. Order of preference per asset: our ForgeGUI library → free Creator Store → ForgeGUI public library → new generation. Lock one style with a single test asset and get the owner's OK first. Before every paid call, tell the owner what, how many and the estimated credits, and wait. Batch generations (sprite sheets / icon sets). Upload under the group; record IDs in ASSETS.md and Config (SoundConfig, an IconConfig), never in scripts. No 3D models unless the owner approves a specific one.
+
+## M12 · Polish pass — ⬜
 Tween everything, hover and press states, particles, sounds for every action, mobile and controller pass (44 px targets, PreferredInput glyphs), performance pass (no per-frame loops where events work, Trove cleanup audit), zero errors or warnings in a full playthrough, edge cases (leave mid-action, shutdown, missing data).
 
-## M12 · Balance simulation — ⬜
+## M13 · Balance simulation — ⬜
 `tools/` or a server-only test module that simulates a typical player using the real `Config` and `Valuation` and prints a timeline. Tune Config until: first purchase < 60 s, first sale ≈ 5 min, garage 25–35 min, supplier 60–90 min, no softlock.
 
 ---

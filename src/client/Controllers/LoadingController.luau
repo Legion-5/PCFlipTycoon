@@ -104,7 +104,7 @@ end
 -- Waits until the character is in the world on the player's plot (or a
 -- timeout), so the fade-out reveals the bedroom rather than the default spawn.
 local function waitForSpawn(deadline: number)
-	local character = player.Character
+	local character: Model? = player.Character
 	if not character then
 		local thread = coroutine.running()
 		local done = false
@@ -118,7 +118,7 @@ local function waitForSpawn(deadline: number)
 		end
 		connection = player.CharacterAdded:Connect(finish)
 		task.delay(math.max(0, deadline - os.clock()), finish, nil)
-		character = coroutine.yield()
+		character = coroutine.yield() :: Model?
 	end
 	if character then
 		character:WaitForChild("HumanoidRootPart", math.max(0, deadline - os.clock()))

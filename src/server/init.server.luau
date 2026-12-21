@@ -18,13 +18,14 @@ local DebugService = require(Services.DebugService)
 
 type Service = { init: (() -> ())?, start: (() -> ())? }
 
+-- Cast each module: they have more fields than Service, and only init/start matter here.
 local ORDER: { Service } = {
-	DataService,
-	WalletService,
-	PlayerStateService,
-	SettingsService,
-	PlotService,
-	DebugService,
+	DataService :: any,
+	WalletService :: any,
+	PlayerStateService :: any,
+	SettingsService :: any,
+	PlotService :: any,
+	DebugService :: any,
 }
 
 for _, service in ORDER do

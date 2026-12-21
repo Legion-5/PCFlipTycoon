@@ -1,6 +1,6 @@
 # PCFlipTycoon: Game Design Document (Stages 1–3)
 
-Status: v0.2, approved by the owner on 2026-12-20 (names OK for now; may change after review of §6.2). Values marked *(tune)* are starting points that the balance simulation (M12) will confirm or change. Every tunable number lives in `src/shared/Config` (see section 9).
+Status: v0.2, approved by the owner on 2026-12-20 (names OK for now; may change after review of §6.2). Values marked *(tune)* are starting points that the balance simulation (M13) will confirm or change. Every tunable number lives in `src/shared/Config` (see section 9).
 
 Working title: PCFlipTycoon. All brands, sites and suppliers are fictional.
 
@@ -153,7 +153,7 @@ A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds
 ### 5.9 Progression
 - **XP sources:** list a PC +5; a sale +round(sale/10); a build completed +15; POST success +10; first-time tutorial steps +10 each; neighbour side job +10.
 - **Level curve:** `xpForLevel(n) = round(40 × (n − 1)^1.6)` cumulative *(tune)*. Level 5 ≈ 370 XP, Level 9 ≈ 1,110 XP.
-- **Pacing check:** one bedroom PC cycle (buy → build → test → list → sell) earns about 40 XP and takes 3–4 min, plus about 70 XP from the tutorial. That gives Level 5 and 6–7 sales at about 25–30 min. With 2+ garage benches the XP rate roughly doubles, so Level 9 lands at about 60–80 min. M12 verifies this.
+- **Pacing check:** one bedroom PC cycle (buy → build → test → list → sell) earns about 40 XP and takes 3–4 min, plus about 70 XP from the tutorial. That gives Level 5 and 6–7 sales at about 25–30 min. With 2+ garage benches the XP rate roughly doubles, so Level 9 lands at about 60–80 min. M13 (balance simulation) verifies this.
 - **Unlocks by level:**
   - L1: CPU, Motherboard, RAM, Storage, PSU (tiers 1)
   - L2: Cooler, Case; tier-2 parts
@@ -516,6 +516,13 @@ Key starting values (*tune*):
 - **Decided:** input uses the **Input Action System** (InputContext / InputAction / InputBinding, one binding per device), built at runtime from `Config.Input` by `InputController`. `Workspace.PlayerScriptsUseInputActionSystem` is Enabled.
 - **Decided:** audio uses classic `Sound` objects with Music and SFX `SoundGroup`s; every ID lives in `SoundConfig` with a description.
 - `UserInputService.PreferredInput` chooses button prompts (keyboard labels, gamepad glyphs, touch buttons).
+
+### 13.1 Sprint (added before M2, owner request)
+- Unlimited sprint, no stamina. Walk 16, sprint 26 (`Config.Movement`); speed tweens over 0.25 s and the camera FOV widens 70 → 78 while sprinting.
+- Keyboard: hold **Left Shift** (`Gameplay.SprintHold`). Gamepad: **click the left stick** to toggle (`Gameplay.SprintToggle`); it switches off after you stand still for 0.4 s. Touch: a round **SPRINT** toggle button placed just above Roblox's jump button (same action, through an `InputBinding.UIButton`).
+- **Shift Lock is disabled** (`StarterPlayer.EnableMouseLockOption = false`) so Left Shift doesn't toggle mouse lock. Keep it off.
+- "Can sprint" flag: `MovementController.blockSprint(reason)` on the client (returns an unblock function), or the server sets the player attribute `SprintBlocked = true`. M3 (in-game PC), M4 (carrying a box) and M5 (build mode) must block sprint while active. Blocking also cancels a sprint toggle.
+- Considered and not used for now: Roblox's Character Controller Library (built-in Sprinting ability). It's a Studio beta that every collaborator would have to enable and it replaces the whole movement system; revisit when it leaves beta.
 
 ---
 

@@ -70,6 +70,17 @@ function InputController.init()
 	end
 end
 
+-- Adds the touch binding for an action whose Config entry has Touch = true:
+-- pressing `button` drives the action like a key would.
+function InputController.bindUiButton(contextName: string, actionName: string, button: GuiButton)
+	local action = actions[contextName .. "." .. actionName]
+	assert(action, `unknown input action {contextName}.{actionName}`)
+	local binding = Instance.new("InputBinding")
+	binding.Name = "Touch"
+	binding.UIButton = button
+	binding.Parent = action
+end
+
 function InputController.getAction(contextName: string, actionName: string): InputAction?
 	return actions[contextName .. "." .. actionName]
 end

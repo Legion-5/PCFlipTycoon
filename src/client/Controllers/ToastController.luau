@@ -101,7 +101,8 @@ local VALID_KINDS: { [string]: boolean } = { Info = true, Success = true, Warnin
 
 function ToastController.show(text: string, kind: Types.ToastKind?)
 	local trimmed = string.sub(text, 1, Config.UI.ToastMaxLength)
-	table.insert(queue, { text = trimmed, kind = kind or "Info" })
+	local entry: QueuedToast = { text = trimmed, kind = kind or "Info" }
+	table.insert(queue, entry)
 	showNext()
 end
 

@@ -25,10 +25,13 @@ local function cleanItem(item: any)
 			pcall(task.cancel, item)
 		end
 	elseif kind == "table" then
-		if type(item.Destroy) == "function" then
-			item:Destroy()
-		elseif type(item.Disconnect) == "function" then
-			item:Disconnect()
+		local object = item :: { [string]: any }
+		local destroy: any = object.Destroy
+		local disconnect: any = object.Disconnect
+		if type(destroy) == "function" then
+			(destroy :: (any) -> ())(object)
+		elseif type(disconnect) == "function" then
+			(disconnect :: (any) -> ())(object)
 		end
 	end
 end

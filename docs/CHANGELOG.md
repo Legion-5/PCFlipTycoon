@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-20 · Sprint, strict type check, cleanup
+- **Sprint** (GDD §13.1): hold Left Shift; gamepad click left stick (toggle, ends when you stand still); mobile SPRINT toggle button above the jump button. Walk 16 / sprint 26 in `Config.Movement`, tweened speed, FOV 70 → 78. Unlimited, no stamina.
+- New `Gameplay` InputContext (`SprintHold`, `SprintToggle`); `InputController.bindUiButton` for touch bindings.
+- "Can sprint" flag: `MovementController.blockSprint(reason)` (client) and the `SprintBlocked` player attribute (server).
+- **Shift Lock disabled**: `StarterPlayer.EnableMouseLockOption` set to false in Studio (the only change outside our folders, as requested).
+- Deleted the Rojo `Hello` stub. Ran `luau-lsp analyze` in strict mode: fixed 12 type errors (Trove, Components, Loading/Toast controllers, DataService, server boot); now 0 errors.
+- Slider values are rounded so saved settings don't carry float noise.
+
+**Self-test:** Shift → speed 26 and FOV 78, release → 16 / 70. Server `SprintBlocked` stops a held sprint and it resumes when cleared. iPhone 17 Pro simulator: SPRINT button 56 px, centred 12 px above the jump button, no overlap; tap toggles on (orange, 26) and off. Rejoin with real DataStores (API access now on) kept cash and settings. No errors or warnings. Gamepad L3 could not be simulated by the test tools; please test with a controller.
+
+**How to playtest sprint**
+1. Play. Hold W + Left Shift: you speed up and the view widens slightly; release Shift to slow down. Shift should no longer toggle Shift Lock.
+2. With a controller: click the left stick while moving to sprint; stop moving and it turns off.
+3. Device Simulator → a phone → Play: a round SPRINT button sits above the jump button. Tap to toggle (it turns orange while on).
+4. Server command bar during Play: `game.Players:GetPlayers()[1]:SetAttribute("SprintBlocked", true)` → sprint stops and won't start; set it to `nil` to allow it again.
+
 ## 2026-12-20 · M1 project skeleton and saving
 **Server** (`src/server`)
 - `init.server.luau` boots services in order: Data → Wallet → PlayerState → Settings → Plot → Debug.
