@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-21 · M14 pass IDs added (Partner, macOS)
+- The three passes exist under the group, and their IDs are in `Config/Monetisation.luau`: 2x Cash 2129572420 (149 Robux), Express Delivery 2129850666 (49), VIP Seller 2132334730 (199). Roblox returns the right name, price and group for each, and all are for sale.
+- Pass pictures were made from the HUD icons, with a flat 2D truck for Express Delivery. The in-game Store still shows the sprint shoe for Express Delivery.
+- **Tested:** 151/151 in fresh Play, no errors. The Store shows 149, 199 and 49 Robux to a player without the passes and "Owned" to one who has them.
+- **The group owner (Partner) owns every pass automatically**, so the test purchase needs another account: Legion, in Studio. Steps are under "Owner playtest, once the IDs are in" below.
+- **Balance playtests by the group owner** now run with all three passes on. To play as a free player, run this in the Server command bar after each Play start, once for each of `DoubleCash`, `ExpressDelivery` and `VipSeller`:
+  `game.ServerScriptService.Server.DebugHook:Invoke("pass", game.Players:GetPlayers()[1].UserId, "DoubleCash", false)`
+
 ## 2026-12-21 · M14 Store and game passes (Legion, on the Mac)
 **Waiting for the three pass IDs.** Until they're in `Config/Monetisation.luau` the Store shows "Soon", and the Store button is hidden in live servers.
 - **Store:** a button on the left rail opens the three passes. It never opens by itself and stays hidden during the tutorial. Prices come from Roblox on the player's own device, so regional prices are right.

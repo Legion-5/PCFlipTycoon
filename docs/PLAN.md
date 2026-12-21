@@ -139,14 +139,14 @@ Tween everything, hover and press states, particles, sounds for every action, mo
 Extra reactions (celebrations, head-scratch, cash and level-up moments, screwdriver work) are update U5 in `docs/UPDATES.md`.
 Use the R15 Animator with animation assets listed in `docs/ASSETS.md` (free Creator Store or uploaded under the group; IDs in an `AnimationConfig`, never in scripts). Roblox's `generate_animation` tool in Studio can make placeholders. Follow current Roblox best practice (Animation Graphs, the Avatar Joint Upgrade) and check it before starting. Earlier milestones may add simple versions (e.g. the M4 carry pose); this pass makes them consistent and polished.
 
-## M13 · Balance simulation — 🧪 built, owner playtest pending
+## M13 · Balance simulation — 🧪 built, playtest left for Legion
 **Result:** `EconomySim` plays three styles for up to three hours, with and without the M14 passes. The shop's tier mix and the XP curve were retuned, and `Economy_Test` guards the pacing. Numbers in docs/PRICES.md. The garage and suppliers join the simulation with U2 and U3.
 
 Started early: `Tests/EconomySim` covers the bedroom (Stage 1) with the selling rules and M8 tutorial, XP and job settings. Still to do: add the garage, suppliers and passes. Check that $3,000 revenue by 60–90 min still works at the new prices.
 `tools/` or a server-only test module that simulates a typical player using the real `Config` and `Valuation` and prints a timeline. Tune Config until: first purchase < 60 s, first sale ≈ 5 min, a satisfying level curve through the Stage 1 content, no softlock. (Garage 25–35 min and supplier 60–90 min targets apply when U2 and U3 ship.) Also simulate a player who owns the M14 passes (2x Cash, Express Delivery, extra slots) and check that free players are not left far behind.
 
-## M14 · Monetisation (game passes) — 🟨 built, waiting for the pass IDs
-**Left to do:** a human creates the three passes (steps in docs/CHANGELOG.md), the IDs go into `Config/Monetisation.luau`, then a test purchase in Studio.
+## M14 · Monetisation (game passes) — 🟨 pass IDs in, test purchase left
+**Left to do:** a test purchase in Studio by Legion, because the group owner already owns the passes (steps in docs/CHANGELOG.md). The three passes exist and their IDs are in `Config/Monetisation.luau`.
 
 **Extra Listing Slot moved to the garage update** (owner decision 2026-12-21): in the M13 simulation one bench never fills two slots, so it would do nothing. See docs/UPDATES.md, U2. M14 is the three game passes. 2x Cash works but has little to buy in Stage 1.
 

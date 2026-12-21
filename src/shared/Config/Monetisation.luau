@@ -14,21 +14,21 @@ export type Pass = {
 
 local Passes: { [string]: Pass } = {
 	DoubleCash = {
-		Id = 0,
+		Id = 2129572420,
 		Name = "2x Cash",
 		Description = "Buyers pay you double for every PC and part.",
 		Price = 149,
 		Icon = "Cash",
 	},
 	ExpressDelivery = {
-		Id = 0,
+		Id = 2129850666,
 		Name = "Express Delivery",
 		Description = "Your KerbSide parcels arrive in half the time.",
 		Price = 49,
 		Icon = "Sprint",
 	},
 	VipSeller = {
-		Id = 0,
+		Id = 2132334730,
 		Name = "VIP Seller",
 		Description = "Buyers offer 10% more, and your name turns gold.",
 		Price = 199,
