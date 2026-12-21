@@ -252,14 +252,39 @@ end
 
 function hints.Sell(): Hint
 	local onTheWay = false
+	local stored: string? = nil
+	local listed = false
 	for _, listing in SellingController.listings() do
 		onTheWay = onTheWay or listing.state == "Sold"
+		if listing.category == "JunkPC" then
+			if listing.state == "Stored" then
+				stored = listing.uid
+			elseif listing.state == "Listed" then
+				listed = true
+			end
+		end
 	end
 	if onTheWay then
 		if DesktopController.isOpen() then
 			return { text = "Sold! Shut down and watch the buyer pick it up.", gui = DesktopController.exitButton() }
 		end
 		return { text = "Here comes your buyer!", world = part(room("SaleMat")) }
+	end
+	if not listed then
+		if not stored then
+			return hints.List()
+		elseif not DesktopController.isOpen() then
+			return atDesk("Your PC is stored. Put it back up for sale.")
+		end
+		local window, open = app("MyListings", "Open My Listings to sell your stored PC.")
+		if open then
+			return open
+		end
+		local relist = find(window, "Sell again")
+		return {
+			text = if relist then "Sell your PC again." else "Select your stored PC in My Listings.",
+			gui = relist or find(window, stored) or find(window, "Mode"),
+		}
 	end
 	local waiting = nil
 	for _, offer in SellingController.offers() do

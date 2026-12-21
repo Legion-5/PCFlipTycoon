@@ -13,6 +13,7 @@ local PostTest = require(Shared.PostTest)
 local Progression = require(Shared.Progression)
 local Selling = require(Shared.Selling)
 local Types = require(Shared.Types)
+local ProgressionService = require(script.Parent.Parent.Parent.Services.ProgressionService)
 local JobService = require(script.Parent.Parent.Parent.Services.JobService)
 local ProfileTemplate = require(script.Parent.Parent.Parent.Data.ProfileTemplate)
 local RunUnitTest = require(script.Parent.Parent.RunUnitTest)
@@ -139,6 +140,29 @@ return function(t: RunUnitTest.Context)
 		local xp = #T.Steps * R.TutorialStep + R.Build + R.TestPass + R.ListPc
 		expect.truthy(Progression.levelForXp(xp) >= 2)
 		expect.truthy(Progression.levelForXp(xp + 70 * R.SalePerDollar) >= 3)
+	end)
+
+	t.test("the same motherboard earns each PC reward once, even after reloading", function()
+		local board: Types.PartInstance = {
+			uid = "board", partId = FULL_PC[2], condition = "Good", trueCondition = "Good",
+			revealed = true, faults = {}, cleanliness = 60, pasteFresh = false,
+			cableManaged = false, acquiredAt = 0,
+		}
+		expect.falsy(ProgressionService.claim({}, "Build"))
+		for _, kind in { "Build", "Test", "List" } do
+			expect.truthy(ProgressionService.claim({ board }, kind))
+			local http = game:GetService("HttpService")
+			board = http:JSONDecode(http:JSONEncode(board))
+			expect.falsy(ProgressionService.claim({ board }, kind))
+		end
+	end)
+
+	t.test("job cooldown follows the save and expires at the deadline", function()
+		local data: Types.ProfileData = table.clone(ProfileTemplate)
+		expect.equal(JobService.cooldown(data, 100), 0)
+		data.jobReadyAt = 100 + Config.Jobs.CooldownSeconds
+		expect.equal(JobService.cooldown(table.clone(data), 110), Config.Jobs.CooldownSeconds - 10)
+		expect.equal(JobService.cooldown(data, 100 + Config.Jobs.CooldownSeconds), 0)
 	end)
 
 	t.test("the side job opens for broke players only", function()

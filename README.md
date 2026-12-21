@@ -18,7 +18,7 @@ A Roblox tycoon about buying used PC parts, building PCs and flipping them (earl
 
 ## Progress
 
-> **M7 (selling) is built and tested in Studio; owner playtest pending.** Test steps are in docs/CHANGELOG.md. Next: M8.
+> **M8 is built and ready for owner playtesting.** See [the walkthrough](docs/CHANGELOG.md). M11 awaits approval.
 
 Last updated: 2026-12-21 by Legion (on the Mac "Legion-Mac")
 
@@ -33,7 +33,7 @@ Last updated: 2026-12-21 by Legion (on the Mac "Legion-Mac")
 | M5 | Building and compatibility | 🧪 | Catalog models, guided installs and removals, optional cable management. 77/77 tests passed. |
 | M6 | Testing / POST | 🧪 | Power On, test monitor, 4 symptoms, spinning fans, Diagnostics app. 100/100 tests passed. |
 | M7 | Listings, offers and negotiation | 🧪 | Sale corner, price slider, 5 buyer types, haggling, scams, pickup walk, offline offers. 121/121 tests passed. |
-| M8 | Progression and onboarding | 🟨 | |
+| M8 | Progression and onboarding | 🧪 | 134/134 tests passed |
 | M9 | Garage (Stage 2) | ⬜ | |
 | M10 | Suppliers (Stage 3) | ⬜ | |
 | M11 | Art and audio pass (ForgeGUI) | ⬜ | |
@@ -46,6 +46,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done (owner playtest passed) 
 
 Newest first. One line each; details are in `docs/CHANGELOG.md`. Keep about the last 10.
 
+- 2026-12-21 · M8 guided first sale, XP, objectives, offline summary and Jobs. Fixed hovering RAM.
 - 2026-12-21 · Fix: a failed test names the faulty part, and that part stays marked
 - 2026-12-21 · M7 selling: list PCs and parts, haggle in Messages, spot scammers, buyers pick things up
 - 2026-12-21 · All 67 parts renamed after real naming patterns, with tags and brand colours

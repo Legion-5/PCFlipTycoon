@@ -1,12 +1,26 @@
 # Changelog
 
-## 2026-12-21 · M8 Progression and onboarding, IN PROGRESS (Legion, on the Mac)
-Not ready for an owner playtest. What's left is in docs/PLAN.md, M8.
+## 2026-12-21 · M8 progression and onboarding — ready for owner playtest
+
+- The snap animation uses a temporary copy. The installed RAM stayed at identical client and server coordinates after the animation.
+- Taking down a tutorial PC now points to Sell again. Job cooldowns persist across servers. Added tests for saved cooldowns and duplicate motherboard XP.
+- Fresh Studio Play passed 134/134. All 115 project scripts compiled. Edit mode retained an obsolete Config, so run the suite in fresh Play after Rojo sync.
+- Tested in isolated saves. Desktop purchase through pickup included debug-assisted box handling and travel. Rejoined at steps 6 and 7, received an offline offer, accepted in Messages and reached level 3. Also checked relisting, Jobs, the level 6 banner and Skip on desktop and simulated Galaxy A16.
+
+### Owner walkthrough
+
+1. Use a fresh test account in Studio Play. Returning sellers bypass the guide. Check the camera releases and only one instruction appears.
+2. Open the desk PC, buy the pinned $45 KerbSide PC, shut down, collect the delivery and open it on the bench.
+3. Install the loose RAM and finish the assembly prompts. Check that the stick sits in the slot. Close the panel, power on and wait for a pass.
+4. Restart Play. Follow My Listings → Sell something → bench PC → Put it up for sale. Take it down once and follow Sell again.
+5. Leave for two minutes, rejoin, dismiss the away summary and accept in Messages. Watch pickup, cash, XP and the next objective.
+6. On another fresh test profile, press Skip twice. Below $100 in combined means, use Jobs at the desk and answer three questions. Confirm $55 and 10 XP, then check the cooldown after rejoining.
+7. Repeat on touch and a real controller. Check focus, Skip, the narrow bench controls and accepting the offer.
+
 - **Written:** XP and levels with tier unlocks, level-up banner, 7-step skippable tutorial (beam, arrow, outline, pulsing frame), objective tracker, "While you were away" window, Jobs app for broke players.
 - **Bench:** a finished build offers "Close panel" on the message strip; the button at the end of the parts list was easy to miss.
 - Players spawn facing their house.
 - **Economy simulation** uses the real tutorial, XP and job numbers: first purchase 0:31, first sale 1:57, level 5 at 27:51.
-- **Tested:** 132/132 unit tests, no errors or warnings. Tutorial played up to installing the RAM.
 
 ## 2026-12-21 · Fix: "replaced the part, same fault" (Legion, on the Mac)
 Owner playtest: a PC kept failing after the CPU and PSU were replaced.

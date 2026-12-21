@@ -115,19 +115,9 @@ _M7.5 Phone: postponed by the owner on 2026-12-21. The plan is in `docs/UPDATES.
 
 _M7.6 Repair (part tester and soldering): postponed by the owner on 2026-12-21. The plan is in `docs/UPDATES.md` (U6)._
 
-## M8 · Progression and onboarding — 🟨 in progress (code written, playtest half done)
-**Checked in Studio:** 132/132 tests; tutorial steps 1–4 as a new player on desktop, up to installing the RAM.
-**Left to do:**
-1. Fix the RAM stick that stays about 0.9 studs above its slot after installing (only seen on the client; `animateInstalled` in BuildController; the server's position is right; cause not found yet).
-2. Check the last two fixes in the game: the "Close panel" button on the bench strip, and the tutorial card over the title bar on the desk PC.
-3. Play tutorial steps 4–7 (close, test, list, sell), Skip, and rejoining halfway.
-4. Never opened yet: Jobs app, level-up banner, "While you were away" window, first-join camera flight. The objective tracker was seen once.
-5. Phone sizes and controller.
-6. GDD 5.9–5.12, 8 and 15, ASSETS, README and the owner playtest steps.
-**Testing as a new player:** `DebugHook:Invoke("newPlayer", userId)`, stop and start Play. `"oldPlayer"` brings the real save back; always run it at the end.
+## M8 · Progression and onboarding — 🧪 built, awaiting owner playtest
 
-XP, levels, tier unlocks, rating stars, the 7-step skippable tutorial with beams and highlights, objective tracker, "While you were away" window, neighbour side job (softlock guard).
-At launch, levels unlock part tiers only (every category is open from level 1; tell the player at L3, L6 and L9 what's new). Story unlocks (garage, supplier) come with their updates; the objective tracker's last goal can tease "More coming soon".
+XP and tier unlocks at levels 3, 6 and 9, guided first sale, objectives, offline summary and Jobs are connected. See docs/CHANGELOG.md for test steps. Fresh Play passed 134/134. Verified installed RAM coordinates, rejoining at listing and sale, taking down and relisting, buyer pickup, job payout and cooldown, level banner, desktop and simulated phone Skip. A physical controller and full phone walkthrough remain owner checks.
 
 _M8.5 Phone, M9 Garage and M10 Suppliers moved to `docs/UPDATES.md` (U1–U3)._
 
@@ -147,7 +137,7 @@ Extra reactions (celebrations, head-scratch, cash and level-up moments, screwdri
 Use the R15 Animator with animation assets listed in `docs/ASSETS.md` (free Creator Store or uploaded under the group; IDs in an `AnimationConfig`, never in scripts). Roblox's `generate_animation` tool in Studio can make placeholders. Follow current Roblox best practice (Animation Graphs, the Avatar Joint Upgrade) and check it before starting. Earlier milestones may add simple versions (e.g. the M4 carry pose); this pass makes them consistent and polished.
 
 ## M13 · Balance simulation — ⬜
-Started early: `Tests/EconomySim` covers the bedroom (Stage 1) with the real selling rules and GDD numbers for XP. Still to do: switch it to the real M8 code, add the garage, suppliers and passes. Check that $3,000 revenue by 60–90 min still works at the new prices.
+Started early: `Tests/EconomySim` covers the bedroom (Stage 1) with the selling rules and M8 tutorial, XP and job settings. Still to do: add the garage, suppliers and passes. Check that $3,000 revenue by 60–90 min still works at the new prices.
 `tools/` or a server-only test module that simulates a typical player using the real `Config` and `Valuation` and prints a timeline. Tune Config until: first purchase < 60 s, first sale ≈ 5 min, a satisfying level curve through the Stage 1 content, no softlock. (Garage 25–35 min and supplier 60–90 min targets apply when U2 and U3 ship.) Also simulate a player who owns the M14 passes (2x Cash, Express Delivery, extra slots) and check that free players are not left far behind.
 
 ## M14 · Monetisation (game passes and developer products) — ⬜

@@ -50,18 +50,25 @@ end
 
 -- Pays once per PC and kind. The motherboard keeps the score: it's the one part
 -- a PC can't swap without becoming a different PC.
-local function once(player: Player, build: Types.Build, kind: string, amount: number)
-	for _, part in build.parts do
+function ProgressionService.claim(parts: { Types.PartInstance }, kind: string): boolean
+	for _, part in parts do
 		local def = PartCatalog.get(part.partId)
 		if def and def.category == "Motherboard" then
 			local earned = part.earned or {}
 			if not earned[kind] then
 				earned[kind] = true
 				part.earned = earned
-				ProgressionService.addXp(player, amount)
+				return true
 			end
-			return
+			return false
 		end
+	end
+	return false
+end
+
+local function once(player: Player, build: Types.Build, kind: string, amount: number)
+	if ProgressionService.claim(build.parts, kind) then
+		ProgressionService.addXp(player, amount)
 	end
 end
 

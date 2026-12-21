@@ -776,10 +776,29 @@ local function animateInstalled(uid: string)
 		end
 		local target = model:GetPivot()
 		local lift = (mountCFrame() or target).UpVector * B.SnapLift
-		model:PivotTo(target + lift)
+		-- Never offset the replicated part. Even an interrupted tween must
+		-- leave the bench exactly where the server assembled it.
+		local ghost = model:Clone()
+		local hidden: { [BasePart]: number } = {}
+		for _, item in model:GetDescendants() do
+			if item:IsA("BasePart") then
+				hidden[item] = item.LocalTransparencyModifier
+				item.LocalTransparencyModifier = 1
+			end
+		end
+		ghost:PivotTo(target + lift)
+		ghost.Parent = model
+		task.delay(B.SnapSeconds, function()
+			ghost:Destroy()
+			for part, previous in hidden do
+				if part.Parent then
+					part.LocalTransparencyModifier = previous
+				end
+			end
+		end)
 		TweenUtil.number(0, 1, TweenInfo.new(B.SnapSeconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In), function(alpha: number)
-			if model.Parent then
-				model:PivotTo(target + lift * (1 - alpha))
+			if ghost.Parent then
+				ghost:PivotTo(target + lift * (1 - alpha))
 			end
 		end)
 		task.delay(B.SnapSeconds, function()

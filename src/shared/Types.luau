@@ -356,6 +356,7 @@ export type ProfileData = {
 	ledger: { Transaction },
 	unlocks: { [string]: boolean },
 	tutorialStep: number, -- 0 = not started, 99 = finished or skipped
+	jobReadyAt: number?, -- Unix time, absent until first payout
 	settings: Settings,
 	firstJoin: number,
 	lastSeen: number,

@@ -17,6 +17,9 @@ Status: `placeholder` (in game, temporary) · `chosen` (source picked, not in ga
 | Asset | Used for | Size | Placeholder now | Source plan | Status | Final ID |
 |---|---|---|---|---|---|---|
 | Cash icon | HUD cash pill badge | 64×64 | "$" text on accent circle | library → generate (icon set) | placeholder | |
+| Tutorial pointer | Guide players to the desk, parcel and bench | 64×64 | Arrow glyph and Beam | Free icon set or retain glyph | placeholder | |
+| Level-up banner | Show unlocked parts | 512×128 | Theme frame and text | Keep live text, free decorative frame | placeholder | |
+| Jobs icon | Neighbour help on KerbOS | 64×64 | JOB text tile | Shared desktop icon sheet | placeholder | |
 | XP / level icon | HUD level badge | 64×64 | level number on purple circle | keep number; maybe a frame | placeholder | |
 | Rating star | HUD rating badge, star ratings in apps | 64×64 | "★" text glyph | Creator Store / icon set | placeholder | |
 | Settings gear | Left rail settings button | 64×64 | "⚙" text glyph | icon set | placeholder | |

@@ -3,12 +3,12 @@
 ## Tooling
 - **GitHub access from Claude Code sessions (one machine so far).** `git` is not on PATH; sessions use the copy bundled with GitHub Desktop (`%LOCALAPPDATA%\GitHubDesktop\app-<version>\resources\app\git\cmd\git.exe`). Fetch, pull and push over HTTPS fail with "could not read Username" because the session can't prompt for credentials. Workaround: the owner pulls and pushes from GitHub Desktop. A permanent fix is to install Git for Windows with Git Credential Manager, or to sign in with the GitHub CLI, so git can authenticate without a prompt.
 - **Strict type check** uses `luau-lsp analyze` with a Rojo sourcemap (`sourcemap.json`, gitignored) and Roblox definitions, excluding `src/server/Vendor`. The `luau-lsp` binary isn't in `rokit.toml` yet; adding it there (ask first) would let both collaborators run the same check.
-- **Unit tests run in Play only** (they live in ServerScriptService), from the Server command bar or the Studio MCP. Rojo must have synced before Play starts: a playtest copies the place as it is at that moment, so a file saved just before pressing Play may be missing from that run.
+- **Run tests in fresh Play** (Edit cached pre-M8 Config and reported six false failures) (they live in ServerScriptService), from the Server command bar or the Studio MCP. Rojo must have synced before Play starts: a playtest copies the place as it is at that moment, so a file saved just before pressing Play may be missing from that run.
 - **Studio MCP `execute_luau` on the Client** gets its own copy of required modules, so it can't read the live `InventoryController` state; tests check the remotes directly instead.
 - **Studio MCP test tools:** simulated gamepad buttons (e.g. L3) don't register as gamepad input, so gamepad paths need a real controller. In the Device Simulator, simulated clicks land offset from the target; calibrate before clicking.
 
 ## Game / Studio settings
-- **RAM hovers after installing (M8 playtest):** the stick stays about 0.9 studs above its slot on the client; the server's position is right. Cause not found yet.
+- **M8 device checks.** Skip worked on simulated Galaxy A16 in landscape. Test the full tutorial on touch and a physical controller. Studio classified simulated Button A as keyboard input.
 - **M5 template changes are in the place only:** the stool is now a Seat, `BuildAnchor` + Build prompt were added and `BuildCase` removed (bedroom template). Save the place (File → Save to Roblox).
 - **M5 owner checks.** Desktop bench checked with starter parts. Check higher tiers, small-board clearance, and label readability. Steps use animated targets and previews. Individual moving hardware awaits the Blender update. The preview currently generates geometry, so match it to any imported replacements.
 - **Prices are a December 2026 snapshot.** Many cheap parts, all cases and DDR2 are estimates (docs/PRICES.md). RAM is unusually expensive right now. Recheck before release.
@@ -16,7 +16,7 @@
 - **Buyers are plain coloured avatars** with Roblox's default walk and no carry pose until the art and polish passes.
 - **`UI/Apps/Placeholder.luau` is unused** since M7; delete it when the owner agrees.
 - **Playtests use real saves.** Use the debug commands `backup` / `restore` (or `exportSave` / `importSave` across a rejoin) around tests that sell or give things.
-- **Economy timings are simulated.** XP (M8) isn't built, and Stage 2–3 targets aren't covered. Garage and refurb costs in the GDD haven't been retuned for the new prices.
+- **Economy timings are simulated.** M8 includes XP. Stage 2–3 targets remain unverified. Garage and refurb costs in the GDD haven't been retuned for the new prices.
 - **Built-in graphics rule and old saves:** a PC closed before 2026-12-20 with a CPU that now needs a card stays closed and still boots; the rule applies once it's opened.
 - **M6 checks left:** the test monitor is untested on phone and controller; beeps, fan loop and shutdown sound need a listen; fans on another player's PC need a second player.
 - **Strict type check not run on M5.4–M6 from the Mac:** `luau-lsp` isn't installed there.

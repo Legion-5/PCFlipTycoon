@@ -34,7 +34,11 @@ type Job = {
 }
 
 local jobs: { [Player]: Job } = {}
-local readyAt: { [Player]: number } = {} -- os.clock() when the next job may start
+
+function JobService.cooldown(data: Types.ProfileData?, now: number): number
+	return math.max(0, ((data and data.jobReadyAt) or 0) - now)
+end
+
 local rng = Random.new()
 
 local function worth(part: Types.PartInstance): number
@@ -116,14 +120,15 @@ local function view(player: Player, message: string?, right: boolean?): Types.Jo
 		solved = if job then job.solved else 0,
 		total = J.Questions,
 		pay = J.Pay,
-		waitSeconds = math.ceil(math.max(0, (readyAt[player] or 0) - os.clock())),
+		waitSeconds = JobService.cooldown(DataService.getData(player), os.time()),
 		message = message,
 		right = right,
 	}
 end
 
 local function act(player: Player, action: string, choice: string?): Types.JobView?
-	if not DataService.getData(player) or not PlotService.isAtPc(player) then
+	local data = DataService.getData(player)
+	if not data or not PlotService.isAtPc(player) then
 		return nil
 	end
 	local now = os.clock()
@@ -135,7 +140,7 @@ local function act(player: Player, action: string, choice: string?): Types.JobVi
 			return view(player)
 		elseif not available(player) then
 			return view(player, "Nobody needs help right now.")
-		elseif now < (readyAt[player] or 0) then
+		elseif JobService.cooldown(data, os.time()) > 0 then
 			return view(player, "Nobody needs help yet. Try again in a moment.")
 		end
 		local created: Job = {
@@ -164,7 +169,7 @@ local function act(player: Player, action: string, choice: string?): Types.JobVi
 		return view(player, "That's it! But now something else is wrong.", true)
 	end
 	jobs[player] = nil
-	readyAt[player] = now + J.CooldownSeconds
+	data.jobReadyAt = os.time() + J.CooldownSeconds
 	WalletService.add(player, J.Pay, "Job", `Fixed {job.neighbour}'s PC`)
 	ProgressionService.addXp(player, Config.Progression.Rewards.SideJob)
 	return view(player, `It works! {job.neighbour} paid you ${J.Pay}.`, true)
@@ -173,7 +178,6 @@ end
 function JobService.init()
 	Players.PlayerRemoving:Connect(function(player: Player)
 		jobs[player] = nil
-		readyAt[player] = nil
 	end)
 	local ACTIONS: { [string]: boolean } = { look = true, start = true, answer = true }
 	NetServer.onInvoke("JobAction", function(_: Player, ...: unknown): boolean

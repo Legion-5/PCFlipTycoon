@@ -160,9 +160,9 @@ A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds
 - Your rating affects buyers only (see 5.7). Misleading marketplace listings depend on the *seller's* rating, not yours.
 
 ### 5.9 Progression
-- **XP sources:** list a PC +5; a sale +round(sale/10); a build completed +15; POST success +10; first-time tutorial steps +10 each; neighbour side job +10.
+- Each motherboard earns 15 XP for completing a build, 10 for passing POST and 5 for listing, once each. Its reward history survives removal and rejoining. Sales earn rounded price / 10. Each tutorial step and completed neighbour job earns 10 XP.
 - **Level curve:** `xpForLevel(n) = round(35 × (n − 1)^1.6)` cumulative *(tune)*. Level 3 = 106 XP, Level 5 ≈ 320 XP, Level 6 ≈ 460 XP, Level 9 ≈ 975 XP.
-- **Pacing check:** one bedroom PC cycle (buy → build → test → list → sell) earns about 40 XP and takes 3–4 min, plus about 70 XP from the tutorial. That gives Level 5 and 6 sales at about 28 min (`Tests/EconomySim`: 28:22 and 27:31, see docs/PRICES.md; a cycle there takes about 5 min). With 2+ garage benches the XP rate roughly doubles, so Level 9 lands at about 60–80 min. M13 (balance simulation) verifies this.
+- In the M8 simulation of 100 players, median first purchase was 0:31 and first sale was 1:57. All sold within five minutes. Median sixth sale was 26:03 and level 5 was 27:51. Later stages still need simulation.
 - **Unlocks by level:**
   - Levels gate **tiers, never categories**: a PC needs a part from nearly every category, so locking one softlocks new players.
   - L1: tier 1 parts in every category, and junk PCs
@@ -175,26 +175,26 @@ A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds
 - Seller Rating and XP are separate: XP is for unlocks; rating is for trust and offers.
 
 ### 5.10 Onboarding (tutorial)
-- First join: loading screen → short intro camera → bedroom. A skip button is always visible ("Skip tutorial").
+- First join: loading screen → short intro camera → bedroom. Tap Skip twice within three seconds to leave the guide.
 - Steps, one instruction at a time, with arrow beams and highlight outlines:
   1. Use the PC (ProximityPrompt on desk).
-  2. Buy a junk PC listing (highlights it in the feed).
+  2. Buy the pinned $45 Fair junk PC. Delivery takes eight seconds.
   3. Pick up the box when the doorbell rings.
   4. Open the box and install the missing RAM stick. The tutorial junk PC arrives with its RAM stick loose in the box ("seller pulled it out"), so no second purchase is needed (see 6.4).
   5. Boot it (Power On).
   6. List it.
-  7. Accept an offer.
+  7. Accept a Fair offer in Messages and watch pickup. The first buyer responds after eight seconds. Stored PCs get a Sell again prompt.
 - After the tutorial: **objective tracker** in the top-left corner: one active goal with a short hint (e.g., "Build your next PC: buy a CPU ($24)").
-- The tutorial state is saved so it resumes after rejoin.
+- The saved step resumes after rejoin. Existing sellers bypass the guide. The tracker shows the next tier unlock and a goal based on current offers, boxes, inventory and bench state.
 
 ### 5.11 Offline earnings
 - While the player is away, each active listing can accumulate offers at the same rates, capped: **max 3 pending offers per listing, max 8 total**, and only from the last **2 hours**.
 - Offers queue as "unread". On join: a **"While you were away"** window lists offers received and their best value. No money is paid automatically; the player still accepts each offer.
-- If the player has nothing listed, nothing accrues.
+- The summary also counts deliveries that arrived while away. It opens once if anything happened.
 
 ### 5.12 Softlock prevention
-- Check each time cash changes: if `cash + sellable inventory value < cheapest buildable PC ($90)`, the **neighbour side job board** appears on the PC desktop as a "Jobs" app icon and a toast suggests it.
-- Side job "Fix the neighbour's PC": a short fault-finding task using the same POST and part swap; pays **$55**, +10 XP, once per 3 minutes. Repeatable.
+- After the tutorial, every five seconds check cash plus 70% of estimated stock value, including inventory, builds, listings and unopened orders. Below $100, show Jobs on the desk PC.
+- Identify the faulty category from four choices for three symptoms. A wrong answer pauses input for three seconds. Success pays $55 and 10 XP. The three-minute cooldown persists across rejoins in the optional jobReadyAt Unix timestamp.
 - Shelf or box clutter can never block: trash is always available.
 
 ---
@@ -437,7 +437,7 @@ Transaction: `{ t: number, kind: string, amount: number, note: string }`.
 **Shared HUD (modern style)**
 1. Loading screen (logo, progress, tip)
 2. HUD top bar: cash (animated count), rating stars, level and XP bar
-3. Objective tracker (top-left, collapsible)
+3. Objective tracker under the HUD with the next tier unlock
 4. Toast stack (bottom-centre, queued, max 3 visible)
 5. Floating "+$" numbers (world-space and HUD)
 6. Settings panel: music volume, SFX volume, UI scale (50–120 %)
@@ -454,7 +454,7 @@ Transaction: `{ t: number, kind: string, amount: number, note: string }`.
 15. Messages: buyer chat list, chat thread with Accept / Counter / Decline, counter entry box
 16. Bank: balance, transaction list, earnings sparkline (last 24 in-game hours)
 17. Diagnostics (Stage 1 help): symptom to suspect-group hint
-18. Jobs (neighbour side job board, appears when softlock threshold hit)
+18. Jobs with symptom, four choices, progress and payout
 19. Power button and BIOS/POST screen
 
 **Build mode (world UI)**
@@ -608,7 +608,7 @@ Key starting values (*tune*):
 - The old desktop is a prop, not a sellable item.
 - Scammer offers are shown as normal offers with a "ship first" line. There's no scam detector to make it easy.
 - Garage unlock uses level, rating and sales count (not only cash) so pacing does not depend on a lucky week.
-- Neighbour side job is available only when stuck, so it never shows as a free money loop.
+- A broke player can diagnose a neighbour’s symptoms without buying a replacement part. The quiz needs no repair station.
 - (M3) **Each player has their own KerbSide feed**, rolled for their level and not saved (a rejoin rolls a new one). Players never compete for the same listing; the "other buyers" who take good deals are simulated. Every feed keeps at least 5 listings at $30 or less so a new player can buy within a minute.
 - (M3) A purchase is saved as an `Order` that holds the listed parts (with their hidden truth); M4 delivers it as a box. Buying requires standing within 14 studs of your own desk.
 - (M3) The marketplace shows a "Market est." price at the listed condition, so players can spot deals; the true condition stays hidden.
