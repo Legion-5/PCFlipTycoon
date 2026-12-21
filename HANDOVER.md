@@ -16,11 +16,11 @@ The game itself lives in a Roblox group's Team Create place. The code lives in t
 | Last updated | 2026-12-21 (Partner, mid-session) |
 | Handed over by | Legion (Legion-Mac) |
 | Handed to | Partner (macOS) |
-| Currently working | Partner (macOS), 2026-12-21 |
+| Currently working | Partner (macOS, Codex), 2026-12-21 |
 | Rojo connected by | Partner (macOS), 2026-12-21 |
 | Done and tested | M1–M4 and M5.1–5.2 owner tested. M5.3–M8 built. M8 and KerbSide updates passed 138/138 in fresh Play. Schema 2 repairs old Mint purchases. Desktop tutorial through pickup, rejoin, Jobs and mobile Skip checked. Review fixes (tutorial ending early, false WRONG labels) passed 139/139. |
-| In progress | **M12 phase 2, player animations (paused mid-step, see "Phase 2 notes" below).** 6 animations generated and owned by the group; IDs in `src/shared/AnimationConfig.luau`. Next: build the Animation Graph in Studio from code, owner publishes it, then wire it in. Nothing animates in game yet. |
-| Next step | High effort. **Read `CODEX_HANDOFF.md` first** (full state and steps for phase 2), then the "Phase 2 notes" below. |
+| In progress | M12 phase 1 approved. Phase 2 has six group-owned clips wired into `ServerStorage.RBX_ANIMSAVES.Rig.PCFlipActions`. The client does not play the graph yet. |
+| Next step | High effort. Follow `CODEX_HANDOFF.md` section 5, Step A. The owner adds Layer, Hold, Shot and Fire in the Graph Editor, checks the preview and mask, then publishes under the group and supplies the graph ID for Step B. |
 | Open items | Decide whether KerbSide should always stock a junk PC (docs/CHANGELOG.md). Verify full touch and controller playthroughs and higher-tier fit. Third contributor can take the Blender update in docs/PLAN.md when available. |
 
 ---
