@@ -28,7 +28,7 @@ Target feel: calm, readable tycoon rhythm with a satisfying hands-on loop (buy �
 | First purchase | < 60 s | Cheap RAM stick or junk PC, shown in tutorial |
 | First PC built and listed | ~ 3–4 min | Tutorial path |
 | First PC sold | ~ 5 min | One NPC offer accepted |
-| Level 5 + rating ≥ 3.5★ | ~ 20 min | Garage prerequisites |
+| Level 6, seven sales, rating ≥ 3.5★ | ~ 25 min | Garage prerequisites (simulated, M13) |
 | Garage unlock event | 25–35 min | Phone message, fly-through, plot expands |
 | Supplier email | 60–90 min | Reputation threshold |
 | Storefront teaser | End of Stage 3 | "Coming soon" |
@@ -78,7 +78,8 @@ A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds
 - **Good deals get taken:** a listing priced < 70 % of market by a seller rated ≥ 3.5★ has a **time-to-live of 60–150 s**. If you have not bought it, an "other buyer" takes it (toast "Gone: someone else bought that").
 - **Misleading listings:** the displayed condition may be **one tier better** than the true condition. Chance = `0.35 × (1 − sellerRating/5)`. A Good part cannot be advertised as Mint. The true condition is only revealed after the part is opened/tested.
 - **Faults:** Mint always works. Good rolls 1–2% per eligible part by seller rating. Both rules cover shown and true grades. Lower grades use 6–22%, with guaranteed faults on eligible Broken parts. Junk PC components halve non-guaranteed chances. Fault types: `NoBoot` (RAM, PSU, Motherboard), `Artifacting` (GPU), `RandomShutdown` (CPU thermal, PSU).
-- The feed favours models with fewer copies. Each unlocked RAM generation gets singles and two-packs, each CPU socket gets a single, and drives get two-packs. Packs cost 90% of the rolled unit price times quantity, rounded to whole dollars. One order delivers separately usable parts. Random offers have a 4% junk PC chance to preserve pacing alongside faster restocks.
+- The feed favours models with fewer copies. Each unlocked RAM generation gets singles and two-packs, each CPU socket gets a single, and drives get two-packs. Packs cost 90% of the rolled unit price times quantity, rounded to whole dollars. One order delivers separately usable parts. Random offers have a 4% junk PC chance, and at least one junk PC is always in stock.
+- **Tier mix (M13):** a random listing first picks its tier by the player's best unlocked tier, then the part by rarity. Best tier 2: 45/55. Best tier 3: 25/30/45. Best tier 4: 15/20/30/35. Without this, new tiers were too rare to ever build a PC from.
 - CPU and RAM labels compare against the bench motherboard first, otherwise loose or incoming boards. Mismatches show the required spec and require Buy anyway. The bench still validates capacity and all other build rules.
 - Buying shows the total price and a compatibility or delivery note. Server checks cash, stock and ownership, then creates an **Order**.
 
@@ -166,17 +167,16 @@ A PC with a hidden fault sells for its market value minus 30 % *(the buyer finds
 
 ### 5.9 Progression
 - Each motherboard earns 15 XP for completing a build, 10 for passing POST and 5 for listing, once each. Its reward history survives removal and rejoining. Sales earn rounded price / 10. Each tutorial step and completed neighbour job earns 10 XP.
-- **Level curve:** `xpForLevel(n) = round(35 × (n − 1)^1.6)` cumulative *(tune)*. Level 3 = 106 XP, Level 5 ≈ 320 XP, Level 6 ≈ 460 XP, Level 9 ≈ 975 XP.
-- In the M8 simulation of 100 players, median first purchase was 0:31 and first sale was 1:57. All sold within five minutes. Median sixth sale was 24:52 and level 5 was 25:47. Later stages still need simulation.
+- **Level curve:** `xpForLevel(n) = round(35 × (n − 1)^1.41)` cumulative (tuned in M13). Level 3 = 93 XP, Level 6 = 339 XP, Level 9 = 657 XP.
+- Simulated typical player (M13): first purchase 0:31, first sale 1:57, level 6 at 24:43, seventh sale at 26:06, level 9 at 51:00. Takings grow from about $350 to $1,000 per 15 minutes. Details in docs/PRICES.md.
 - **Unlocks by level:**
   - Levels gate **tiers, never categories**: a PC needs a part from nearly every category, so locking one softlocks new players.
   - L1: tier 1 parts in every category, and junk PCs
-  - L3: tier 2 parts (106 XP, about the first sale)
-  - L5: Garage unlock prerequisite (also needs rating ≥ 3.5★ and 6 sales)
-  - L6: tier 3 parts (460 XP, soon after the garage); lots (Stage 2)
+  - L3: tier 2 parts (93 XP, with the first sale)
+  - L6: tier 3 parts (339 XP, about 25 min); garage prerequisite (with rating ≥ 3.5★ and seven sales); lots (Stage 2)
   - L7 (later, with the phone in U1): "KerbSide Mobile", a phone upgrade to shop from anywhere. Same feed and prices as the desk PC.
-  - L9: tier 4 parts; supplier prerequisite
-  - M13 checks these timings; change them in `Config.Catalog.UnlockLevelByTier`.
+  - L9: tier 4 parts (657 XP, about 51 min); supplier prerequisite
+  - `Tests/Economy_Test` checks these timings; change them in `Config.Catalog.UnlockLevelByTier`.
 - Seller Rating and XP are separate: XP is for unlocks; rating is for trust and offers.
 
 ### 5.10 Onboarding (tutorial)
@@ -514,7 +514,7 @@ Key starting values (*tune*):
 
 ## 10. Stage 2: The Garage
 
-**Unlock (event):** Garage unlock needs **Level 5, rating ≥ 3.5★, 6 lifetime sales**. The phone buzzes with a message from a relative (Aunt Rosa) offering her garage. The camera flies through the garage, then the plot grows to attach it (a second template, `Garage`, built in Studio, cloned on unlock and tween-in from the side).
+**Unlock (event):** Garage unlock needs **Level 6, rating ≥ 3.5★, 7 lifetime sales** (M13; was level 5 and 6 sales). The phone buzzes with a message from a relative (Aunt Rosa) offering her garage. The camera flies through the garage, then the plot grows to attach it (a second template, `Garage`, built in Studio, cloned on unlock and tween-in from the side).
 
 **Workbenches:** start with **2** (the bedroom bench plus one garage bench). Buy a 3rd for **$350**, 4th for **$600**. Each bench has its own build case.
 

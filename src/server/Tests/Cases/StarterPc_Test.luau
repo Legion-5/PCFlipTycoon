@@ -100,6 +100,30 @@ end
 
 return function(t: RunUnitTest.Context)
 	local expect = t.expect
+	t.test("new tiers fill the shop, and there's always a junk PC", function()
+		local rng = Random.new(211)
+		for tier, level in { 1, 3, 6, 9 } do
+			local parts, top = 0, 0
+			for _ = 1, 12 do
+				local market: FeedFiller.Listings = {}
+				fill(rng, market, level, true)
+				local junk = 0
+				for _, listing in market do
+					if listing.kind == "JunkPC" then
+						junk += 1
+					else
+						parts += 1
+						top += if defOf(listing).tier == tier then 1 else 0
+					end
+				end
+				expect.truthy(junk >= 1)
+			end
+			if top / parts < 0.18 then
+				error(`level {level}: only {math.floor(top / parts * 100)}% of the parts are tier {tier}`)
+			end
+		end
+	end)
+
 	t.test("single sticks and packs restock across unlocked generations", function()
 		local rng = Random.new(109)
 		for _, level in { 1, 9 } do

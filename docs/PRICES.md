@@ -92,16 +92,25 @@
 
 ## Economy check
 
-The 2026-12-21 Studio run of `Tests/EconomySim` simulated 100 players for one hour using M8 onboarding, selling, XP and the expanded KerbSide feed. Each simulated builder buys singles for individual slots. All 100 sold within five minutes.
+`Tests/EconomySim`, 60 simulated players, 2026-12-21 (M13). Medians for a typical player. Print it in Play with `require(game.ServerScriptService.Server.Tests.EconomySim).compare()`.
 
-| Metric | Earlier pricing run | Current median | Target |
+| Metric | Before M13 | Now | Target |
 |---|---|---|---|
-| Starting cash | $150 | $150 | |
 | First purchase | 0:31 | 0:31 | under 1:00 |
-| First PC sold | 3:27 | 1:57 | within about 5:00 |
-| Profit per PC | $29 | $35 | |
-| Level 5 | 28:22 | 25:47 | garage at 25–35 min |
-| Sixth sale | 27:31 | 24:52 | garage at 25–35 min |
-| Cash after an hour | $393 | $546 | |
+| First PC sold | 1:57 | 1:57 | within about 5:00 |
+| Level 6 (tier 3) | 39:01 | 24:43 | |
+| Seventh sale | about 28 min | 26:06 | garage at 25–35 min, with level 6 |
+| Level 9 (tier 4) | 91:12 | 51:00 | |
+| Takings, minutes 15–30 | $391 | $432 | |
+| Takings, minutes 60–75 | $531 | $903 | grows with the tiers |
+| Takings, after 90 minutes | flat, $475–615 per 15 min | about $1,000 per 15 min | |
+| $3,000 takings in total | about 100 min | about 77 min | supplier at 60–90 min |
 
-The later of level 5 and six sales is the simulation's garage readiness estimate. The garage event and supplier timing still need testing when those updates ship.
+| Player | First sale | Level 6 | Level 9 | Cash after 3 h | Side jobs |
+|---|---|---|---|---|---|
+| Careful (haggles, ties cables) | 2:51 | 28:10 | 58:38 | $3,591 | 0 |
+| Typical | 1:57 | 24:43 | 51:00 | $3,232 | 0 |
+| Careless (buys anything, falls for scams) | 2:37 | 37:39 | 83:43 | $203 | 0.9, at most 6 |
+| Typical with every M14 pass | 1:57 | 21:04 | 45:32 | $16,261 | 0 |
+
+Income levels off at about $1,000 per 15 minutes once tier 4 is open. That's where the garage (U2) comes in.

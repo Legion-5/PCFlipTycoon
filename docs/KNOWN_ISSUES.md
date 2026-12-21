@@ -21,7 +21,7 @@
 - **Buyers are plain coloured avatars** with Roblox's default walk and no carry pose until the art and polish passes.
 - **`UI/Apps/Placeholder.luau` is unused** since M7; delete it when the owner agrees.
 - **Playtests use real saves.** Use the debug commands `backup` / `restore` (or `exportSave` / `importSave` across a rejoin) around tests that sell or give things.
-- **Economy timings are simulated.** M8 includes XP. Stage 2–3 targets remain unverified. Garage and refurb costs in the GDD haven't been retuned for the new prices.
+- **Economy timings are simulated** (M13), not measured with real players. Garage and refurb costs in the GDD haven't been retuned for the new prices.
 - **Built-in graphics rule and old saves:** a PC closed before 2026-12-20 with a CPU that now needs a card stays closed and still boots; the rule applies once it's opened.
 - **M6 checks left:** the test monitor is untested on phone and controller; beeps, fan loop and shutdown sound need a listen; fans on another player's PC need a second player.
 - **Strict type check not run on M5.4–M6 from the Mac:** `luau-lsp` isn't installed there.

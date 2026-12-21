@@ -51,6 +51,16 @@ return table.freeze({
 		Cooler = 7,
 	} :: { [string]: number }),
 
+	-- Which tiers random listings are, by the best tier the player has unlocked.
+	-- New parts must be common enough to build a whole PC from them (M13);
+	-- rarity then decides between the parts of one tier.
+	TierWeights = table.freeze({
+		{ 100 },
+		{ 45, 55 },
+		{ 25, 30, 45 },
+		{ 15, 20, 30, 35 },
+	} :: { { number } }),
+
 	-- True condition of a single part.
 	ConditionWeights = table.freeze({
 		Broken = 5,

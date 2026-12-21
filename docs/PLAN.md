@@ -125,7 +125,7 @@ _M8.5 Phone, M9 Garage and M10 Suppliers moved to `docs/UPDATES.md` (U1–U3)._
 ## M11 · Art and audio pass (ForgeGUI) — 🟨 in progress (style locked, part icons in game 2026-12-21)
 Added to CLAUDE.md on 2026-12-20. Work from `docs/ASSETS.md` only. Order of preference per asset: our ForgeGUI library → free Creator Store → ForgeGUI public library → new generation. Lock one style with a single test asset and get the owner's OK first. Before every paid call, tell the owner what, how many and the estimated credits, and wait. Batch generations (sprite sheets / icon sets). Upload under the group; record IDs in ASSETS.md and Config (SoundConfig, an IconConfig), never in scripts. No 3D models unless the owner approves a specific one.
 
-## M12 · Polish pass — 🧪 built, owner playtest pending
+## M12 · Polish pass — ✅ done (owner approved 2026-12-21)
 Phases, one owner playtest each: 1) minimal UI and phone layout (HUD, bench, desk PC and Settings approved 2026-12-21), 2) player animations (approved 2026-12-21), 3) feel: tweens, sounds, particles (built), 4) stability and performance (built, 143/143 passed). One owner playtest for phases 3 and 4: docs/CHANGELOG.md.
 
 Tween everything, hover and press states, particles, sounds for every action, mobile and controller pass (44 px targets, PreferredInput glyphs), performance pass (no per-frame loops where events work, Trove cleanup audit), zero errors or warnings in a full playthrough, edge cases (leave mid-action, shutdown, missing data).
@@ -139,11 +139,15 @@ Tween everything, hover and press states, particles, sounds for every action, mo
 Extra reactions (celebrations, head-scratch, cash and level-up moments, screwdriver work) are update U5 in `docs/UPDATES.md`.
 Use the R15 Animator with animation assets listed in `docs/ASSETS.md` (free Creator Store or uploaded under the group; IDs in an `AnimationConfig`, never in scripts). Roblox's `generate_animation` tool in Studio can make placeholders. Follow current Roblox best practice (Animation Graphs, the Avatar Joint Upgrade) and check it before starting. Earlier milestones may add simple versions (e.g. the M4 carry pose); this pass makes them consistent and polished.
 
-## M13 · Balance simulation — ⬜
+## M13 · Balance simulation — 🧪 built, owner playtest pending
+**Result:** `EconomySim` plays three styles for up to three hours, with and without the M14 passes. The shop's tier mix and the XP curve were retuned, and `Economy_Test` guards the pacing. Numbers in docs/PRICES.md. The garage and suppliers join the simulation with U2 and U3.
+
 Started early: `Tests/EconomySim` covers the bedroom (Stage 1) with the selling rules and M8 tutorial, XP and job settings. Still to do: add the garage, suppliers and passes. Check that $3,000 revenue by 60–90 min still works at the new prices.
 `tools/` or a server-only test module that simulates a typical player using the real `Config` and `Valuation` and prints a timeline. Tune Config until: first purchase < 60 s, first sale ≈ 5 min, a satisfying level curve through the Stage 1 content, no softlock. (Garage 25–35 min and supplier 60–90 min targets apply when U2 and U3 ship.) Also simulate a player who owns the M14 passes (2x Cash, Express Delivery, extra slots) and check that free players are not left far behind.
 
 ## M14 · Monetisation (game passes and developer products) — ⬜
+**From the M13 simulation, decide before building:** Extra Listing Slot has no effect in the bedroom, since one bench never fills two slots. Sell it only once the garage ships, or replace it. 2x Cash works but has little to buy in Stage 1.
+
 Added 2026-12-20 (partner request, confirmed by Legion; replaces the earlier "no monetisation in Stages 1–3" decision, see Questions answer 7). Prices are in Robux:
 
 | Item | Type | Price | Effect |

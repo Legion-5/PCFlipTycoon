@@ -53,7 +53,7 @@ Added 2026-12-20 (partner request). Ships before or with U2, because the garage 
 - Effort: Opus **medium**.
 
 ## U2 · Garage (Stage 2) — ⬜ (was M9; GDD §10)
-Unlock event (phone message, fly-through, plot expands), 2 → 4 benches, shelving with capacity and matching shelf UI, hand cart, refurb station (scrub, paste, capacitor), junk lots and mystery bundles, part-tester bench, upgrades (delivery speed, listing slots, price-history insight). Schema migration. Balance target: garage unlocks at about 25–35 minutes of play (re-run the M13 simulation).
+Unlock event (phone message, fly-through, plot expands), 2 → 4 benches, shelving with capacity and matching shelf UI, hand cart, refurb station (scrub, paste, capacitor), junk lots and mystery bundles, part-tester bench, upgrades (delivery speed, listing slots, price-history insight). Schema migration. Unlock needs level 6, rating ≥ 3.5★ and seven sales, which lands at about 26 minutes in the M13 simulation. Add the garage's benches, slots and costs to `EconomySim`.
 Effort: Opus **high** (new rules and saving changes).
 
 ## U3 · Suppliers (Stage 3) — ⬜ (was M10; GDD §11)

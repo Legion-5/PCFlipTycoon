@@ -210,6 +210,17 @@ function FeedFiller.fill(rng: Random, listings: Listings, options: Options): { M
 		end
 	end
 
+	-- The Junk PCs tab is never empty.
+	local hasJunk = false
+	for _, listing in listings do
+		hasJunk = hasJunk or listing.kind == "JunkPC"
+	end
+	if not hasJunk then
+		local junkOptions = listingOptions()
+		junkOptions.forceKind = "JunkPC"
+		insert(ListingGenerator.generate(rng, junkOptions))
+	end
+
 	local missingCheap = math.max(0, Market.MinCheapListings - cheapCount(listings))
 	for _ = 1, math.min(missingCheap, Market.FeedSize - FeedFiller.count(listings)) do
 		insert(ListingGenerator.generateCheap(rng, listingOptions()))

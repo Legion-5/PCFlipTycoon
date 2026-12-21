@@ -5,6 +5,7 @@
 --
 -- One seed is one player. Print a summary (during Play, Server command bar):
 --   require(game.ServerScriptService.Server.Tests.EconomySim).report()
+--   require(game.ServerScriptService.Server.Tests.EconomySim).compare() -- styles and passes
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -39,17 +40,49 @@ local PLAYER = {
 	SwapPart = 30, -- open up, swap one suspect, close
 	ListPc = 15,
 	AnswerOffer = 6,
-	MinOffer = 0.85, -- accepts offers from this share of market value
 	CashReserve = 0.1, -- keeps this share of their cash back
 	RepairWaits = 8, -- looks this many times for a spare that fits, then gives up
 	RepairWaitSeconds = 30,
 	ScrapShare = 0.5, -- of the parts' value, when giving up on a PC
 	NeighbourSeconds = 60, -- side job when stuck
+	TidyCables = 12,
+	CounterOffer = 8, -- type a counter, read the answer
 }
+
+-- How different people play. Typical is the one the targets are for.
+export type Style = {
+	pace: number, -- all hands-on time × this
+	minOffer: number, -- accepts offers from this share of the estimate
+	haggles: boolean, -- asks for the full price first
+	tidies: boolean, -- ties the cables for the bonus
+	random: boolean, -- buys any PC that fits together, not the best deal
+	scamFall: number, -- chance to believe a scammer
+}
+
+EconomySim.Styles = table.freeze({
+	Typical = { pace = 1, minOffer = 0.85, haggles = false, tidies = false, random = false, scamFall = 0 },
+	Careful = { pace = 1.1, minOffer = 0.95, haggles = true, tidies = true, random = false, scamFall = 0 },
+	Careless = { pace = 1.5, minOffer = 0.6, haggles = false, tidies = false, random = true, scamFall = 0.5 },
+} :: { [string]: Style })
+
+-- What the M14 passes will do (docs/PLAN.md, M14). Not built yet, so these
+-- live here until Config.Monetisation exists.
+export type Passes = { cash: number, delivery: number, offers: number, slots: number }
+
+EconomySim.NoPasses = { cash = 1, delivery = 1, offers = 1, slots = 0 } :: Passes
+EconomySim.AllPasses = { cash = 2, delivery = 0.5, offers = 1.1, slots = 10 } :: Passes
+EconomySim.Passes = table.freeze({
+	["2x Cash"] = { cash = 2, delivery = 1, offers = 1, slots = 0 },
+	["Express Delivery"] = { cash = 1, delivery = 0.5, offers = 1, slots = 0 },
+	["VIP Seller"] = { cash = 1, delivery = 1, offers = 1.1, slots = 0 },
+	["+2 slots"] = { cash = 1, delivery = 1, offers = 1, slots = 2 },
+} :: { [string]: Passes })
+
+export type Options = { startCash: number?, style: string?, passes: Passes? }
 
 local Rewards = Config.Progression.Rewards
 
-export type Sale = { t: number, price: number, cost: number }
+export type Sale = { t: number, price: number, cost: number, tier: number, change: number, scam: boolean? }
 
 export type Result = {
 	firstPurchase: number,
@@ -60,6 +93,9 @@ export type Result = {
 	cash: number, -- at the end
 	partsReplaced: number,
 	givenUp: number, -- PCs stripped because no spare turned up
+	scams: number,
+	rating: number,
+	longestDry: number, -- longest time between two sales, seconds
 }
 
 local function tagged(def: PartDef, item: Types.ListedPart): Owned
@@ -99,8 +135,9 @@ local function handsOn(plan: Plan): number
 end
 
 -- The best junk PC plus the part it's missing, by what the listings show.
-local function chooseJunk(feed: FeedFiller.Listings, budget: number): Plan?
+local function chooseJunk(feed: FeedFiller.Listings, budget: number, score: (Plan) -> number): Plan?
 	local best: Plan? = nil
+	local bestScore = -math.huge
 	for _, junk in feed do
 		if junk.kind ~= "JunkPC" or junk.condition == "Broken" then
 			continue
@@ -120,8 +157,10 @@ local function chooseJunk(feed: FeedFiller.Listings, budget: number): Plan?
 				table.insert(all, { def = def, condition = listing.condition })
 				local cost = junk.price + listing.price
 				local profit = Valuation.pcValue(all, { finished = true }) - cost
-				if not best or profit > best.profit then
-					best = { listings = { junk, listing }, cost = cost, profit = profit, installs = 1 }
+				local plan: Plan = { listings = { junk, listing }, cost = cost, profit = profit, installs = 1 }
+				local points = score(plan)
+				if points > bestScore then
+					best, bestScore = plan, points
 				end
 			end
 		end
@@ -130,7 +169,7 @@ local function chooseJunk(feed: FeedFiller.Listings, budget: number): Plan?
 end
 
 -- The PC to build from parts: the best estimated profit they can afford.
-local function chooseParts(feed: FeedFiller.Listings, budget: number): Plan?
+local function chooseParts(feed: FeedFiller.Listings, budget: number, score: (Plan) -> number): Plan?
 	local byCategory: { [string]: { MarketListing } } = {}
 	for _, category in PartCatalog.Categories do
 		byCategory[category] = {}
@@ -147,6 +186,7 @@ local function chooseParts(feed: FeedFiller.Listings, budget: number): Plan?
 		end)
 	end
 	local best: Plan? = nil
+	local bestScore = -math.huge
 	for _, case in byCategory.Case do
 		for _, board in byCategory.Motherboard do
 			for _, cpu in byCategory.CPU do
@@ -185,8 +225,9 @@ local function chooseParts(feed: FeedFiller.Listings, budget: number): Plan?
 				end
 				if ok and Compatibility.canClosePanel(view) then
 					plan.profit = Valuation.pcValue(priced, { finished = true }) - plan.cost
-					if not best or plan.profit > best.profit then
-						best = plan
+					local points = score(plan)
+					if points > bestScore then
+						best, bestScore = plan, points
 					end
 				end
 			end
@@ -196,27 +237,36 @@ local function chooseParts(feed: FeedFiller.Listings, budget: number): Plan?
 end
 
 -- Goes for whichever earns more for the time it takes.
-local function choosePc(feed: FeedFiller.Listings, budget: number): Plan?
-	local junk, parts = chooseJunk(feed, budget), chooseParts(feed, budget)
+local function choosePc(feed: FeedFiller.Listings, budget: number, score: (Plan) -> number): Plan?
+	local junk, parts = chooseJunk(feed, budget, score), chooseParts(feed, budget, score)
 	if junk and parts then
 		return if junk.profit / handsOn(junk) > parts.profit / handsOn(parts) then junk else parts
 	end
 	return junk or parts
 end
 
-function EconomySim.run(seed: number, seconds: number, startCash: number?): Result
+function EconomySim.run(seed: number, seconds: number, options: Options?): Result
+	local setup: Options = options or {}
+	local style = EconomySim.Styles[setup.style or "Typical"]
+	local passes = setup.passes or EconomySim.NoPasses
+	local slots = Config.Offers.ListingSlots + passes.slots
 	local rng = Random.new(seed)
+	local taste = Random.new(seed + 77777) -- separate, so a style doesn't change the feed's dice
+	local function score(plan: Plan): number
+		return if style.random then taste:NextNumber() else plan.profit
+	end
+	local rating = Config.Economy.StartRating
 	local idCounter = 0
 	local function newId(): string
 		idCounter += 1
 		return "E" .. idCounter
 	end
 	local t = PLAYER.Join
-	local cash = startCash or Config.Economy.StartCash
+	local cash = setup.startCash or Config.Economy.StartCash
 	local xp = 0
 	local feed: FeedFiller.Listings = {}
 	local nextRefresh = Config.Market.RefreshSeconds
-	local result: Result = { firstPurchase = 0, firstSale = 0, sales = {}, levelAt = {}, jobs = 0, cash = 0, partsReplaced = 0, givenUp = 0 }
+	local result: Result = { firstPurchase = 0, firstSale = 0, sales = {}, levelAt = {}, jobs = 0, cash = 0, partsReplaced = 0, givenUp = 0, scams = 0, rating = 0, longestDry = 0 }
 	local pending: { Sale } = {}
 
 	local function fill(initial: boolean)
@@ -229,8 +279,13 @@ function EconomySim.run(seed: number, seconds: number, startCash: number?): Resu
 			result.levelAt[level] = t
 		end
 	end
+	-- Hands-on time, at this player's pace.
+	local pass: (number) -> ()
+	local function act(dt: number)
+		pass(dt * style.pace)
+	end
 	-- Moves time on: the feed refreshes and finished sales pay out.
-	local function pass(dt: number)
+	pass = function(dt: number)
 		t += dt
 		while nextRefresh <= t do
 			nextRefresh += Config.Market.RefreshSeconds
@@ -248,7 +303,14 @@ function EconomySim.run(seed: number, seconds: number, startCash: number?): Resu
 			local sale = pending[i]
 			if sale.t <= t then
 				table.remove(pending, i)
-				cash += sale.price
+				rating = math.clamp(rating + sale.change, Config.Economy.RatingMin, Config.Economy.RatingMax)
+				if sale.scam then
+					result.scams += 1
+					continue
+				end
+				cash += sale.price * passes.cash
+				local last = result.sales[#result.sales]
+				result.longestDry = math.max(result.longestDry, sale.t - (if last then last.t else 0))
 				table.insert(result.sales, sale)
 				if result.firstSale == 0 then
 					result.firstSale = sale.t
@@ -273,7 +335,7 @@ function EconomySim.run(seed: number, seconds: number, startCash: number?): Resu
 		fill(false)
 	end
 	local function delivery(): number
-		return rng:NextInteger(Config.Market.DeliveryMinSeconds, Config.Market.DeliveryMaxSeconds)
+		return rng:NextInteger(Config.Market.DeliveryMinSeconds, Config.Market.DeliveryMaxSeconds) * passes.delivery
 	end
 	-- Waits for a sale, or does the side job when nothing is on its way.
 	local function earnMore()
@@ -283,13 +345,17 @@ function EconomySim.run(seed: number, seconds: number, startCash: number?): Resu
 		else
 			result.jobs += 1
 			cash += Config.Jobs.Pay
-			pass(PLAYER.NeighbourSeconds)
+			gainXp(Rewards.SideJob)
+			pass(math.max(PLAYER.NeighbourSeconds * style.pace, if result.jobs > 1 then Config.Jobs.CooldownSeconds else 0))
 		end
 	end
 
 	-- Powers on, swaps faulty parts until it passes, then lists the PC.
 	local function finishPc(parts: { Owned }, spent: number)
-		pass(PLAYER.ClosePanel)
+		if style.tidies then
+			act(PLAYER.TidyCables)
+		end
+		act(PLAYER.ClosePanel)
 		gainXp(Rewards.Build)
 		local waits = 0
 		while true do
@@ -298,7 +364,8 @@ function EconomySim.run(seed: number, seconds: number, startCash: number?): Resu
 				table.insert(tested, { uid = tostring(#tested + 1), def = part.def, faults = part.faults })
 			end
 			local plan, blame = PostTest.plan(tested, rng:NextNumber())
-			pass(plan.seconds + PLAYER.ReadResult)
+			pass(plan.seconds)
+			act(PLAYER.ReadResult)
 			if plan.outcome == "Pass" then
 				break
 			end
@@ -341,7 +408,9 @@ function EconomySim.run(seed: number, seconds: number, startCash: number?): Resu
 					buy(bought)
 					spent += bought.price
 					result.partsReplaced += 1
-					pass(PLAYER.WalkToPc + PLAYER.PickListing + delivery() + PLAYER.HandleBox + PLAYER.SwapPart)
+					act(PLAYER.WalkToPc + PLAYER.PickListing)
+					pass(delivery())
+					act(PLAYER.HandleBox + PLAYER.SwapPart)
 					parts[i] = tagged(PartCatalog.get(bought.items[1].partId) :: PartDef, bought.items[1])
 					break
 				end
@@ -349,16 +418,18 @@ function EconomySim.run(seed: number, seconds: number, startCash: number?): Resu
 		end
 		gainXp(Rewards.TestPass)
 
-		while #pending >= Config.Offers.ListingSlots do
+		while #pending >= slots do
 			pass(math.max(1, nextSaleAt() - t))
 		end
-		pass(PLAYER.ListPc)
+		act(PLAYER.ListPc)
 		gainXp(Rewards.ListPc)
 		local priced: { Valuation.PricedPart } = {}
 		local cpu: PartDef?, gpu: PartDef? = nil, nil
 		local ram: { PartDef } = {}
+		local tier = 1
 		for _, part in parts do
 			table.insert(priced, { def = part.def, condition = part.condition })
+			tier = math.max(tier, part.def.tier)
 			if part.def.category == "CPU" then
 				cpu = part.def
 			elseif part.def.category == "GPU" then
@@ -371,36 +442,61 @@ function EconomySim.run(seed: number, seconds: number, startCash: number?): Resu
 			id = newId(),
 			parts = priced,
 			isPc = true,
+			quality = if style.tidies then { cableManaged = true } else nil,
 			passed = true,
 			declaredFaulty = false,
 			hasFault = false,
 			score = Valuation.benchmarkScore(cpu, gpu, ram),
 		}
-		-- Listed at market price. Offers come in until one is good enough; this
-		-- player spots scammers and doesn't haggle.
+		-- Listed at market price. Offers come in until one is good enough.
 		local estimate = Selling.estimate(goods)
 		local at = t
 		while true do
 			-- The first sale is the tutorial's: one quick, fair buyer.
 			local tutorial = #result.sales == 0 and #pending == 0
-			at += if tutorial and at == t then Config.Tutorial.FirstOfferSeconds else Selling.offerInterval(rng, estimate, estimate, Config.Economy.StartRating)
+			at += if tutorial and at == t then Config.Tutorial.FirstOfferSeconds else Selling.offerInterval(rng, estimate, estimate, rating)
 			local buyerType = if tutorial then Config.Tutorial.Buyer else Selling.rollBuyer(rng, goods.score, #result.sales >= Config.Offers.ScamMinSales)
-			local deal = Selling.open(rng, buyerType, Selling.value(goods), estimate, estimate)
-			if not deal.scam and deal.price >= estimate * PLAYER.MinOffer then
-				at += PLAYER.AnswerOffer + Selling.pickupSeconds(1)
-				table.insert(pending, { t = at, price = deal.price, cost = spent })
+			local deal = Selling.open(rng, buyerType, Selling.value(goods) * passes.offers, estimate, estimate)
+			local answered = at + PLAYER.AnswerOffer * style.pace
+			local handover = Selling.pickupSeconds(1)
+			if deal.scam then
+				if taste:NextNumber() < style.scamFall then
+					table.insert(pending, { t = answered + handover, price = 0, cost = spent, tier = tier, change = Config.Offers.RatingScammed, scam = true })
+					return
+				end
+				continue
+			end
+			local price = deal.price
+			-- Ask for the full price until they agree, hold firm or leave.
+			local left = false
+			if style.haggles and not tutorial and price < estimate then
+				for _ = 1, 4 do
+					local answer = Selling.counter(rng, deal, estimate)
+					answered += PLAYER.CounterOffer * style.pace
+					deal.patience, deal.price = answer.patience, answer.price
+					price = answer.price
+					if answer.kind == "WalkedAway" then
+						left = true
+						break
+					elseif answer.kind ~= "CounterBack" then
+						break
+					end
+				end
+			end
+			if not left and price >= estimate * style.minOffer then
+				table.insert(pending, { t = answered + handover, price = price, cost = spent, tier = tier, change = Selling.ratingChange(goods, buyerType) })
 				return
 			end
 		end
 	end
 
 	fill(true)
-	pass(PLAYER.WalkToPc)
+	act(PLAYER.WalkToPc)
 
 	-- The tutorial (Config.Tutorial): a working junk PC with its RAM in the box.
 	do
 		local T = Config.Tutorial
-		pass(PLAYER.PickListing)
+		act(PLAYER.PickListing)
 		cash -= T.Price
 		result.firstPurchase = t
 		local parts: { Owned } = {}
@@ -409,31 +505,33 @@ function EconomySim.run(seed: number, seconds: number, startCash: number?): Resu
 		for _, id in ids do
 			table.insert(parts, { def = PartCatalog.get(id) :: PartDef, condition = T.Condition :: Types.Condition, faults = {} })
 		end
-		pass(T.DeliverySeconds + PLAYER.HandleBox + PLAYER.InstallPart)
+		pass(T.DeliverySeconds)
+		act(PLAYER.HandleBox + PLAYER.InstallPart)
 		gainXp(#T.Steps * Rewards.TutorialStep)
 		finishPc(parts, T.Price)
 	end
 
 	while t < seconds do
-		pass(PLAYER.WalkToPc)
-		local plan = choosePc(feed, math.floor(cash * (1 - PLAYER.CashReserve)))
+		act(PLAYER.WalkToPc)
+		local plan = choosePc(feed, math.floor(cash * (1 - PLAYER.CashReserve)), score)
 		if not plan then
 			earnMore()
 			continue
 		end
 		local parts: { Owned } = {}
 		for _, listing in plan.listings do
-			pass(PLAYER.PickListing)
+			act(PLAYER.PickListing)
 			buy(listing)
 			for _, item in listing.items do
 				table.insert(parts, tagged(PartCatalog.get(item.partId) :: PartDef, item))
 			end
 		end
 		pass(delivery())
-		pass(#plan.listings * PLAYER.HandleBox + plan.installs * PLAYER.InstallPart)
+		act(#plan.listings * PLAYER.HandleBox + plan.installs * PLAYER.InstallPart)
 		finishPc(parts, plan.cost)
 	end
 	result.cash = cash
+	result.rating = rating
 	return result
 end
 
@@ -448,73 +546,138 @@ export type Summary = {
 	firstSaleWithin5: number, -- share of players
 	profitPerSale: number,
 	salePrice: number,
-	level3: number,
-	level5: number,
-	level6: number,
-	sixSales: number,
+	levels: { number }, -- median seconds to reach each level, 1..12
+	sevenSales: number, -- the garage needs level 6 and seven sales (GDD 10)
 	endCash: number,
 	jobsPerPlayer: number,
+	mostJobs: number, -- the unluckiest player
 	sales: number,
+	scams: number, -- per player
+	rating: number,
+	longestDry: number, -- median of each player's longest wait for a sale
+	-- Per quarter of an hour: median takings, sale price and best part tier.
+	revenue: { number },
+	prices: { number },
+	tiers: { number },
 }
 
+local QUARTER = 900
+local LEVELS = 12
+
 -- Medians over many players.
-function EconomySim.summary(players: number, seconds: number, startCash: number?): Summary
-	local purchases, firsts, profits, prices, l3, l5, l6, six, cash, counts = {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
-	local quick, jobs = 0, 0
+function EconomySim.summary(players: number, seconds: number, options: Options?): Summary
+	local values: { [string]: { number } } = {}
+	local function note(key: string, value: number)
+		values[key] = values[key] or {}
+		table.insert(values[key], value)
+	end
+	local quick, jobs, mostJobs, scams = 0, 0, 0, 0
+	local quarters = math.ceil(seconds / QUARTER)
 	for seed = 1, players do
-		local r = EconomySim.run(seed, seconds, startCash)
-		table.insert(purchases, r.firstPurchase)
-		table.insert(firsts, r.firstSale)
+		local r = EconomySim.run(seed, seconds, options)
+		note("purchase", r.firstPurchase)
+		note("first", r.firstSale)
 		quick += if r.firstSale <= 300 then 1 else 0
 		jobs += r.jobs
+		mostJobs = math.max(mostJobs, r.jobs)
+		scams += r.scams
+		local revenue: { number } = table.create(quarters, 0)
 		for i, sale in r.sales do
-			table.insert(profits, sale.price - sale.cost)
-			table.insert(prices, sale.price)
-			if i == 6 then
-				table.insert(six, sale.t)
+			note("profit", sale.price - sale.cost)
+			note("price", sale.price)
+			if i == 7 then
+				note("seven", sale.t)
+			end
+			local q = math.floor(sale.t / QUARTER) + 1
+			if q <= quarters then
+				revenue[q] += sale.price
+				note("price" .. q, sale.price)
+				note("tier" .. q, sale.tier)
 			end
 		end
-		table.insert(l3, r.levelAt[3] or math.huge)
-		table.insert(l5, r.levelAt[5] or math.huge)
-		table.insert(l6, r.levelAt[6] or math.huge)
-		table.insert(cash, r.cash)
-		table.insert(counts, #r.sales)
-		if seed % 10 == 0 then
+		for q, amount in revenue do
+			note("revenue" .. q, amount)
+		end
+		for level = 2, LEVELS do
+			note("level" .. level, r.levelAt[level] or math.huge)
+		end
+		note("cash", r.cash)
+		note("count", #r.sales)
+		note("rating", r.rating)
+		note("dry", r.longestDry)
+		if seed % 5 == 0 then
 			task.wait() -- long runs mustn't freeze the server
 		end
 	end
+	local function of(key: string): number
+		return median(values[key] or {})
+	end
+	local levels, revenue, prices, tiers = { 0 }, {}, {}, {}
+	for level = 2, LEVELS do
+		levels[level] = of("level" .. level)
+	end
+	for q = 1, quarters do
+		revenue[q], prices[q], tiers[q] = of("revenue" .. q), of("price" .. q), of("tier" .. q)
+	end
 	return {
-		firstPurchase = median(purchases),
-		firstSale = median(firsts),
+		firstPurchase = of("purchase"),
+		firstSale = of("first"),
 		firstSaleWithin5 = quick / players,
-		profitPerSale = median(profits),
-		salePrice = median(prices),
-		level3 = median(l3),
-		level5 = median(l5),
-		level6 = median(l6),
-		sixSales = median(six),
-		endCash = median(cash),
+		profitPerSale = of("profit"),
+		salePrice = of("price"),
+		levels = levels,
+		sevenSales = of("seven"),
+		endCash = of("cash"),
 		jobsPerPlayer = jobs / players,
-		sales = median(counts),
+		mostJobs = mostJobs,
+		sales = of("count"),
+		scams = scams / players,
+		rating = of("rating"),
+		longestDry = of("dry"),
+		revenue = revenue,
+		prices = prices,
+		tiers = tiers,
 	}
 end
 
-function EconomySim.report(players: number?, minutes: number?, startCash: number?): string
+local function clock(seconds: number): string
+	return if seconds == math.huge then "-" else string.format("%d:%02d", seconds // 60, seconds % 60)
+end
+
+function EconomySim.report(players: number?, minutes: number?, options: Options?): string
 	local m = minutes or 40
-	local s = EconomySim.summary(players or 60, m * 60, startCash)
-	local function at(seconds: number): string
-		return if seconds == math.huge then "not reached" else string.format("%d:%02d", seconds // 60, seconds % 60)
+	local s = EconomySim.summary(players or 60, m * 60, options)
+	local levels = {}
+	for level = 2, LEVELS do
+		table.insert(levels, `L{level} {clock(s.levels[level])}`)
+	end
+	local quarters = {}
+	for q, revenue in s.revenue do
+		table.insert(quarters, `{q * 15}m: ${revenue} (${s.prices[q]} each, tier {s.tiers[q]})`)
 	end
 	local text = table.concat({
-		`start cash ${startCash or Config.Economy.StartCash}, {m} minutes`,
-		`first purchase {at(s.firstPurchase)}`,
-		`first sale {at(s.firstSale)} ({math.floor(s.firstSaleWithin5 * 100 + 0.5)}% within 5:00)`,
-		`sale price ${s.salePrice}, profit ${s.profitPerSale}`,
-		`level 3 {at(s.level3)}, level 5 {at(s.level5)}, level 6 {at(s.level6)}, sixth sale {at(s.sixSales)}`,
-		`{s.sales} sales, cash ${s.endCash}, side jobs per player {string.format("%.2f", s.jobsPerPlayer)}`,
+		`{if options and options.style then options.style else "Typical"}, {m} minutes`,
+		`first purchase {clock(s.firstPurchase)}, first sale {clock(s.firstSale)} ({math.floor(s.firstSaleWithin5 * 100 + 0.5)}% within 5:00)`,
+		`levels {table.concat(levels, ", ")}`,
+		`seventh sale {clock(s.sevenSales)}, {s.sales} sales at ${s.salePrice}, profit ${s.profitPerSale}, longest wait for a sale {clock(s.longestDry)}`,
+		`takings per 15 min: {table.concat(quarters, " · ")}`,
+		`cash ${s.endCash}, rating {string.format("%.1f", s.rating)}, scammed {string.format("%.1f", s.scams)}×, side jobs {string.format("%.2f", s.jobsPerPlayer)} (most {s.mostJobs})`,
 	}, "\n")
 	print(text)
 	return text
+end
+
+-- Every play style, then every pass, side by side.
+function EconomySim.compare(players: number?, minutes: number?): string
+	local out = {}
+	for _, style in { "Careful", "Typical", "Careless" } do
+		table.insert(out, EconomySim.report(players, minutes, { style = style }))
+	end
+	for name, passes in EconomySim.Passes do
+		table.insert(out, `[{name}] ` .. EconomySim.report(players, minutes, { passes = passes }))
+	end
+	table.insert(out, "[all passes] " .. EconomySim.report(players, minutes, { passes = EconomySim.AllPasses }))
+	return table.concat(out, "\n\n")
 end
 
 return EconomySim

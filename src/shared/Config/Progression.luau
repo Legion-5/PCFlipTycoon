@@ -4,7 +4,7 @@
 
 return table.freeze({
 	XpBase = 35,
-	XpExponent = 1.6,
+	XpExponent = 1.41,
 	MaxLevel = 50,
 
 	-- XP rewards. Building, testing and listing count once per PC (its

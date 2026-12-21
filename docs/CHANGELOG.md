@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-21 · M13 Balance (Legion, on the Mac)
+The owner approved M12. M13 was done before M14; the planned pass values are simulated.
+- **Problem found:** income stopped growing after 30 minutes. Takings stayed at $450–550 per 15 minutes for hours and a PC sold for about $130, even with tier 4 unlocked. Only about 5% of listings were tier 4 at level 9, so nobody could build a tier 4 PC.
+- **Shop:** a random listing picks its tier by the player's best unlocked tier (`Config.Market.TierWeights`), then the part by rarity. At level 9 about a third is tier 4. The cheap starter parts stay guaranteed.
+- **Junk PCs:** at least one is always in stock (the open question from the M8 review).
+- **Levels:** `XpExponent` 1.6 → 1.41. Tier 3 opens at about 25 minutes (was 39), tier 4 at 51 (was 91), with a level about every 7–10 minutes. Existing players may find themselves a level higher.
+- **Garage requirement (for U2):** level 6 and seven sales instead of level 5 and six, so it still lands at 25–35 minutes.
+- **Simulator:** up to three hours, three play styles (careful, typical, careless), changing ratings, haggling, scams, and the M14 passes. `EconomySim.compare()` prints everything.
+- **Passes, for M14:** all of them together make a player about 10% faster to level 9, so free players aren't left behind. **Extra Listing Slot does nothing in the bedroom:** with one bench the two slots never fill. 2x Cash mostly piles up, because Stage 1 has little to spend it on.
+- **Tested:** 148/148 in fresh Play, no errors or warnings. Five new balance tests. A full tier 4 PC was put on the bench: everything fits.
+- **Owner playtest**
+  1. Open KerbSide. With tier 2 unlocked, about half of the parts should be tier 2, and Junk PCs should never be empty.
+  2. Play on to level 6. Do the levels come at a nice pace? Do the new parts feel like a step up?
+  3. Look at your sale prices over time. Do they climb?
+
 ## 2026-12-21 · M12 phase 4: stability and performance (Legion, on the Mac)
 - **Fixed: no sound after dying (since M1).** The sounds and music lived in a folder in PlayerGui, which Roblox clears on respawn. They're in SoundService now.
 - **Fixed: invisible prompt cards after dying (since M4).** Same cause; the keys still worked, but "E · Use PC" wasn't drawn.

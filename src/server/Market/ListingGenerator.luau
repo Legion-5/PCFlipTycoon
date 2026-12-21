@@ -162,13 +162,28 @@ local function pickPart(rng: Random, level: number): PartDef?
 	if not category then
 		return nil
 	end
-	local parts = byCategory[category]
+	-- First the tier, by how far the player is, then the part, by rarity.
+	local byTier: { [number]: { PartDef } } = {}
+	local best = 1
+	for _, def in byCategory[category] do
+		byTier[def.tier] = byTier[def.tier] or {}
+		table.insert(byTier[def.tier], def)
+		best = math.max(best, def.tier)
+	end
+	local tierWeights: { [number]: number } = {}
+	for tier in byTier do
+		tierWeights[tier] = Market.TierWeights[best][tier]
+	end
+	local tier = pickWeighted(rng, tierWeights)
+	if not tier then
+		return nil
+	end
 	local partWeights: { [number]: number } = {}
-	for i, def in parts do
+	for i, def in byTier[tier] do
 		partWeights[i] = Config.Catalog.RarityWeights[def.rarity] or 1
 	end
 	local index = pickWeighted(rng, partWeights)
-	return if index then parts[index] else nil
+	return if index then byTier[tier][index] else nil
 end
 
 -- A listing for `forced`, or for a random unlocked part.
