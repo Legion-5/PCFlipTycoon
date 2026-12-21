@@ -16,8 +16,8 @@ The game itself lives in a Roblox group's Team Create place. The code lives in t
 | Last updated | 2026-12-21 |
 | Handed over by | Legion (Legion-Mac, Claude Code) |
 | Handed to | Partner, or Legion next time |
-| Currently working | Nobody |
-| Rojo connected by | Nobody |
+| Currently working | Partner (macOS), 2026-12-21 |
+| Rojo connected by | Partner (macOS), 2026-12-21 |
 | Done and tested | M1–M4 and M5.1–5.2 owner tested. M5.3–M8 built. M11 assets ready. M12 approved. M13 balance and M14 Store built, 151/151 passed in fresh Play. |
 | In progress | No code in progress. M14 waits for the three pass IDs; M13 awaits the owner playtest. Rojo stopped and Play stopped. Legion saves the place in Studio. |
 | Next step | A human creates the three passes (docs/CHANGELOG.md, M14) and gives Claude the IDs for Config/Monetisation.luau. Then a free test purchase in Studio. Extra Listing Slot waits for the garage (U2). |
